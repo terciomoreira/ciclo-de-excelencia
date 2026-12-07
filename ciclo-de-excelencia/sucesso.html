@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acesso Liberado | Ciclo de Excelência & Vio</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { background-color: #FAF7F2; color: #2A0810; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .card-bordo { background: linear-gradient(135deg, #2A0810 0%, #4A1220 100%); }
+    .btn-champanhe { background: linear-gradient(135deg, #C59B5F 0%, #DFC191 50%, #B88B4E 100%); color: #2A0810; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 antialiased">
+  <div class="max-w-xl w-full bg-white border border-[#E2D4C5] rounded-3xl overflow-hidden shadow-2xl">
+    <div class="card-bordo text-[#FAF7F2] px-8 py-6 border-b border-[#C59B5F]/40 flex items-center gap-4">
+      <img
+        src="assets/img/logo_circulo_de_excelencia_bordo.svg"
+        onerror="this.src='assets/img/logo_circulo_de_excelencia_claro.svg'"
+        alt="Ciclo de Excelência"
+        class="w-12 h-12 rounded-xl object-cover border border-[#C59B5F]/50 shrink-0"
+      />
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.22em] text-[#DFC191] font-semibold">Ciclo de Excelência + Vio</p>
+        <h1 class="font-editorial text-3xl font-semibold leading-tight">Acesso e Parceria Liberados!</h1>
+      </div>
+    </div>
+
+    <div class="p-8 space-y-5">
+      <p class="text-xs sm:text-sm text-[#2A0810]/85 leading-relaxed">
+        Faça o seu <strong>login normal</strong> na plataforma do Ciclo de Excelência (com a <strong>Sala de Treinamento</strong> liberada no início; demais salas liberadas pelas ADMs), use o <strong>Vio</strong> no WhatsApp e divulgue o seu link comercial com <strong>10% de comissão</strong>.
+      </p>
+
+      <div class="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E2D4C5] space-y-2">
+        <p class="text-[11px] uppercase tracking-wider font-bold text-[#A37B42]">1. Vio para Uso Próprio no WhatsApp</p>
+        <p class="text-xs text-[#2A0810]/80">
+          Número Oficial do Vio: <span class="font-mono font-bold text-[#4A1220]">+1 (754) 324-4066</span>
+        </p>
+        <a id="btn-wa-vio" href="https://wa.me/17543244066?text=Ol%C3%A1!%20Acabei%20de%20ativar%20minha%20conta." target="_blank" rel="noopener noreferrer"
+           class="btn-champanhe block w-full text-center font-bold py-3 px-5 rounded-xl text-xs uppercase tracking-wider transition">
+          Iniciar no WhatsApp com o Vio
+        </a>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-[#FAF7F2] border border-[#C59B5F]/60 space-y-2">
+        <p class="text-[11px] uppercase tracking-wider font-bold text-[#A37B42]">2. Link de Divulgação Comercial do Vio (10% de Comissão)</p>
+        <input id="input-link-vio" type="text" readonly value="https://vio.creariscoretech.com/#precos"
+               class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E2D4C5] text-xs font-mono text-[#4A1220]" />
+        <p id="texto-iban-sucesso" class="text-[11px] text-[#2A0810]/75">
+          Site oficial: <a href="https://vio.creariscoretech.com/" target="_blank" rel="noopener noreferrer" class="underline">https://vio.creariscoretech.com/</a> • IBAN: <strong class="font-mono">A preencher no cadastro/perfil</strong>
+        </p>
+      </div>
+
+      <div class="space-y-2.5">
+        <a id="btn-ir-login" href="index.html?tela=login"
+           class="block w-full text-center bg-[#4A1220] hover:bg-[#631A2C] text-[#FAF7F2] font-bold py-3.5 px-5 rounded-xl text-xs uppercase tracking-wider transition">
+          Fazer Login na Plataforma Ciclo de Excelência →
+        </a>
+        <a href="https://buy.stripe.com/8x24gz3J6cA384d9461Nu03" target="_blank" rel="noopener noreferrer"
+           class="block w-full text-center border border-[#4A1220] text-[#4A1220] hover:bg-[#FAF7F2] font-bold py-2.5 px-5 rounded-xl text-xs uppercase tracking-wider transition">
+          Link de Pagamento Stripe
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      const email = (params.get('email') || '').trim().toLowerCase();
+      const ibanParam = (params.get('iban') || '').replace(/\s+/g, '').toUpperCase();
+
+      let userMatch = null;
+      try {
+        const rawUsers = localStorage.getItem('ce_users_v1');
+        if (rawUsers) {
+          const users = JSON.parse(rawUsers);
+          if (email) userMatch = users.find(u => (u.email || '').toLowerCase() === email) || null;
+          if (!userMatch && users.length > 0) userMatch = users[users.length - 1];
+        }
+      } catch (e) {}
+
+      const cleanBase = (email || (userMatch && userMatch.email) || 'membro').toLowerCase();
+      let hash = 0;
+      for (let i = 0; i < cleanBase.length; i++) {
+        hash = ((hash << 5) - hash) + cleanBase.charCodeAt(i);
+        hash |= 0;
+      }
+      const code = (userMatch && userMatch.affiliateCode) || ('VIO10-' + Math.abs(hash).toString(16).toUpperCase().padStart(8, '0').slice(0, 8));
+      const linkDivulgacao = 'https://vio.creariscoretech.com/#precos?ref=' + encodeURIComponent(code);
+      const ibanFinal = ibanParam || (userMatch && userMatch.iban) || '';
+
+      document.getElementById('input-link-vio').value = linkDivulgacao;
+      if (ibanFinal) {
+        document.getElementById('texto-iban-sucesso').innerHTML =
+          'Site oficial: <a href="https://vio.creariscoretech.com/" target="_blank" rel="noopener noreferrer" class="underline">https://vio.creariscoretech.com/</a> • IBAN: <strong class="font-mono">' + ibanFinal + '</strong>';
+      }
+
+      const msg = 'Olá! Acabei de ativar minha conta no Ciclo de Excelência + Vio. Meu link de 10%: ' + linkDivulgacao;
+      document.getElementById('btn-wa-vio').href = 'https://wa.me/17543244066?text=' + encodeURIComponent(msg);
+
+      const targetEmail = email || (userMatch && userMatch.email) || '';
+      document.getElementById('btn-ir-login').href = targetEmail
+        ? 'index.html?tela=login&email=' + encodeURIComponent(targetEmail)
+        : 'index.html?tela=login';
+    })();
+  </script>
+</body>
+</html>

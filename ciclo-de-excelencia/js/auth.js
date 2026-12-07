@@ -1,0 +1,126 @@
+const STORAGE_KEYS = {
+  USERS: 'ce_users_v1',
+  ROOMS: 'ce_rooms_v1',
+  VIDEOS: 'ce_videos_v1',
+  CHAT: 'ce_chat_v1',
+  COMMISSIONS: 'ce_commissions_v1'
+};
+
+const VIO_WHATSAPP_NUMBER = '17543244066';
+const VIO_WHATSAPP_DISPLAY = '+1 (754) 324-4066';
+const VIO_BASE_URL = 'https://vio.creariscoretech.com';
+const STRIPE_PAYMENT_LINK = 'https://buy.stripe.com/8x24gz3J6cA384d9461Nu03';
+const INITIAL_ROOM_ID = 'sala-treinamento';
+
+function normalizeIban(iban) {
+  return (iban || '').replace(/\s+/g, '').toUpperCase();
+}
+
+function generateAffiliateCode(email) {
+  const clean = (email || 'membro').trim().toLowerCase();
+  let hash = 0;
+  for (let i = 0; i < clean.length; i++) {
+    hash = ((hash << 5) - hash) + clean.charCodeAt(i);
+    hash |= 0;
+  }
+  const hex = Math.abs(hash).toString(16).toUpperCase().padStart(8, '0').slice(0, 8);
+  return 'VIO10-' + hex;
+}
+
+function getAffiliateLinkForUser(user) {
+  const code = (user && user.affiliateCode) || generateAffiliateCode(user && user.email);
+  return `${VIO_BASE_URL}/?ref=${encodeURIComponent(code)}`;
+}
+
+function buildStripeCheckoutUrl(userOrEmail = '') {
+  const email = typeof userOrEmail === 'string'
+    ? userOrEmail.trim().toLowerCase()
+    : ((userOrEmail && userOrEmail.email) || '').trim().toLowerCase();
+  return email
+    ? `${STRIPE_PAYMENT_LINK}?prefilled_email=${encodeURIComponent(email)}`
+    : STRIPE_PAYMENT_LINK;
+}
+
+const DEFAULT_USERS = [
+  {
+    id: 'adm-1',
+    name: 'Administradora Crearis Core Tech',
+    email: 'adm@ciclodeexcelencia.pt',
+    password: '123',
+    role: 'ADMIN',
+    iban: 'PT50003300004521987654321',
+    affiliateCode: 'VIO10-CREARIS',
+    subscriptionStatus: 'ATIVA',
+    monthlyPriceEur: 30,
+    rooms: ['sala-treinamento', 'sala-negocios', 'sala-lideranca', 'sala-conexoes', 'sala-mastermind']
+  },
+  {
+    id: 'usr-1',
+    name: 'Maria Silva',
+    email: 'maria@ciclodeexcelencia.pt',
+    password: '123',
+    role: 'MEMBER',
+    iban: 'PT50001800001234567890123',
+    affiliateCode: generateAffiliateCode('maria@ciclodeexcelencia.pt'),
+    subscriptionStatus: 'ATIVA',
+    monthlyPriceEur: 30,
+    rooms: ['sala-treinamento']
+  }
+];
+
+function getAllUsers() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.USERS);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(DEFAULT_USERS));
+  return JSON.parse(JSON.stringify(DEFAULT_USERS));
+}
+
+function saveAllUsers(users) {
+  localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+}
+
+function registerMemberWithIban({ name, email, password, iban }) {
+  const cleanEmail = (email || '').trim().toLowerCase();
+  const cleanIban = normalizeIban(iban);
+  const users = getAllUsers();
+
+  if (users.some(u => u.email.toLowerCase() === cleanEmail)) {
+    return { ok: false, error: 'Este e-mail já está cadastrado.' };
+  }
+
+  const newUser = {
+    id: 'usr-' + Date.now(),
+    name: (name || '').trim(),
+    email: cleanEmail,
+    password: (password || '').trim(),
+    role: 'MEMBER',
+    iban: cleanIban,
+    affiliateCode: generateAffiliateCode(cleanEmail),
+    subscriptionStatus: 'ATIVA',
+    monthlyPriceEur: 30,
+    rooms: [INITIAL_ROOM_ID]
+  };
+
+  users.push(newUser);
+  saveAllUsers(users);
+  return { ok: true, user: newUser };
+}
+
+function updateUserIban(userId, iban) {
+  const cleanIban = normalizeIban(iban);
+  const users = getAllUsers();
+  const updated = users.map(u => {
+    if (u.id === userId) {
+      return {
+        ...u,
+        iban: cleanIban,
+        affiliateCode: u.affiliateCode || generateAffiliateCode(u.email)
+      };
+    }
+    return u;
+  });
+  saveAllUsers(updated);
+  return updated.find(u => u.id === userId) || null;
+}

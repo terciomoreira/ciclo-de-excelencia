@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="pt-PT" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ciclo de Excelência | Comunidade Privada de Mulheres</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bordo: {
+              DEFAULT: '#4A1220',
+              light: '#631A2C',
+              dark: '#380C17',
+            },
+            ameixa: {
+              DEFAULT: '#2A0810',
+              deep: '#1D040A',
+            },
+            champanhe: {
+              DEFAULT: '#C59B5F',
+              light: '#DFC191',
+              gold: '#D4AF37',
+              dark: '#A37B42',
+            },
+            perola: {
+              DEFAULT: '#FAF7F2',
+              pure: '#FFFFFF',
+            },
+            nude: {
+              DEFAULT: '#EFE6DC',
+              dark: '#E2D4C5',
+            }
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'luxury': '0 20px 50px -15px rgba(42, 8, 16, 0.14)',
+            'gold': '0 10px 30px -10px rgba(197, 155, 95, 0.35)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #2A0810;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .font-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EFE6DC;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C59B5F;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4A1220;
+    }
+
+    .gold-arc-bg {
+      background-image:
+        radial-gradient(circle at 0% 50%, rgba(197, 155, 95, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 100% 10%, rgba(197, 155, 95, 0.18) 0%, transparent 40%),
+        linear-gradient(135deg, #2A0810 0%, #4A1220 55%, #340B15 100%);
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #DFC191 0%, #C59B5F 50%, #E7CE9F 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #C59B5F 0%, #D7B47E 50%, #B88B4E 100%);
+      color: #2A0810;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .gold-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px -6px rgba(197, 155, 95, 0.5);
+      filter: brightness(1.05);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-champanhe selection:text-ameixa">
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="app" class="min-h-screen flex flex-col"></div>
+
+  <script>
+    const STORAGE_KEY = 'ciclo_excelencia_platform_v4';
+    const ADMIN_INVITE_CODE = 'CREARIS-ADM-2026';
+    const STRIPE_PAYMENT_LINK = 'https://buy.stripe.com/8x24gz3J6cA384d9461Nu03';
+    const VIO_WHATSAPP_NUMBER = '17543244066';
+    const VIO_WHATSAPP_DISPLAY = '+1 (754) 324-4066';
+    const VIO_BASE_URL = 'https://vio.creariscoretech.com';
+    const VIO_PRICING_URL = 'https://vio.creariscoretech.com/#precos';
+    const INITIAL_ROOM_ID = 'room-treinamento';
+
+    function normalizeIban(iban) {
+      return (iban || '').replace(/\s+/g, '').toUpperCase();
+    }
+
+    function generateAffiliateCode(email) {
+      const clean = (email || 'membro').trim().toLowerCase();
+      let hash = 0;
+      for (let i = 0; i < clean.length; i++) {
+        hash = ((hash << 5) - hash) + clean.charCodeAt(i);
+        hash |= 0;
+      }
+      const hex = Math.abs(hash).toString(16).toUpperCase().padStart(8, '0').slice(0, 8);
+      return 'VIO10-' + hex;
+    }
+
+    function getUserAffiliateLink(user) {
+      const code = (user && user.affiliateCode) || generateAffiliateCode(user && user.email);
+      return `${VIO_BASE_URL}/?ref=${encodeURIComponent(code)}#precos`;
+    }
+
+    function getVioWhatsAppUrl(user) {
+      const link = user ? getUserAffiliateLink(user) : VIO_PRICING_URL;
+      const msg = `Olá! Acabei de ativar minha conta no Ciclo de Excelência + Vio. Meu link comercial de 10%: ${link}`;
+      return `https://wa.me/${VIO_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    }
+
+    const DEFAULT_DATA = {
+      users: [
+        {
+          id: 'usr-adm-1',
+          name: 'Administradora Crearis',
+          email: 'adm@ciclodeexcelencia.com',
+          password: '123',
+          role: 'admin',
+          specialty: 'Gestão Executiva & Comunidade',
+          iban: 'PT50003300004521987654321',
+          affiliateCode: 'VIO10-CREARIS',
+          bio: 'Curadoria oficial e direção estratégica do Ciclo de Excelência.',
+          joinedAt: '10/01/2026',
+          avatarInitials: 'AC',
+          roomIds: ['room-treinamento', 'room-negocios', 'room-lideranca', 'room-conexoes', 'room-mastermind'],
+          completedVideos: ['vid-1', 'vid-2']
+        },
+        {
+          id: 'usr-mem-1',
+          name: 'Maria Silva',
+          email: 'maria@ciclodeexcelencia.com',
+          password: '123',
+          role: 'member',
+          specialty: 'CEO & Consultora de Negócios',
+          iban: 'PT50001800001234567890123',
+          affiliateCode: generateAffiliateCode('maria@ciclodeexcelencia.com'),
+          bio: 'Empreendedora apaixonada por escalar marcas femininas com propósito e autoridade.',
+          joinedAt: '14/02/2026',
+          avatarInitials: 'MS',
+          roomIds: ['room-treinamento'],
+          completedVideos: ['vid-1']
+        },
+        {
+          id: 'usr-mem-2',
+          name: 'Helena Vasconcelos',
+          email: 'helena@ateliervasconcelos.pt',
+          password: '123',
+          role: 'member',
+          specialty: 'Arquitetura & Design de Luxo',
+          iban: 'PT50000700009876543210987',
+          affiliateCode: generateAffiliateCode('helena@ateliervasconcelos.pt'),
+          bio: 'Fundadora do Atelier Vasconcelos, focada em projetos residenciais exclusivos.',
+          joinedAt: '22/02/2026',
+          avatarInitials: 'HV',
+          roomIds: ['room-treinamento', 'room-negocios', 'room-mastermind'],
+          completedVideos: ['vid-1', 'vid-3']
+        },
+        {
+          id: 'usr-mem-3',
+          name: 'Beatriz Monteiro',
+          email: 'beatriz@monteiroadv.com',
+          password: '123',
+          role: 'member',
+          specialty: 'Direito Empresarial & Governança',
+          iban: 'PT50003500001122334455667',
+          affiliateCode: generateAffiliateCode('beatriz@monteiroadv.com'),
+          bio: 'Sócia-diretora auxiliando mulheres líderes na estruturação societária.',
+          joinedAt: '03/03/2026',
+          avatarInitials: 'BM',
+          roomIds: ['room-treinamento', 'room-lideranca', 'room-conexoes'],
+          completedVideos: []
+        },
+        {
+          id: 'usr-mem-4',
+          name: 'Camila Alencar',
+          email: 'camila@alencarcapital.com',
+          password: '123',
+          role: 'member',
+          specialty: 'Investimentos & Gestão Patrimonial',
+          iban: 'PT50004500006655443322110',
+          affiliateCode: generateAffiliateCode('camila@alencarcapital.com'),
+          bio: 'Mentora de educação financeira executiva para fundadoras.',
+          joinedAt: '18/03/2026',
+          avatarInitials: 'CA',
+          roomIds: ['room-treinamento', 'room-negocios', 'room-mastermind', 'room-conexoes'],
+          completedVideos: ['vid-2']
+        }
+      ],
+      rooms: [
+        {
+          id: 'room-treinamento',
+          name: 'Sala de Treinamento',
+          subtitle: 'Único acesso liberado no início: como usar o Vio (+1 754 324-4066) no WhatsApp e divulgar o Vio com 10% de comissão.',
+          tag: 'Acesso Imediato',
+          schedule: 'Disponível 24/7',
+          icon: 'graduation-cap',
+          activities: [
+            {
+              id: 'act-train-1',
+              title: 'Vio no WhatsApp (+1 754 324-4066) & Link Comercial de 10%',
+              date: 'Liberado Agora',
+              description: 'Use o Vio no WhatsApp para uso próprio e divulgue seu link comercial com 10% de comissão para o seu IBAN.',
+              participantsConfirmed: ['usr-mem-1']
+            }
+          ]
+        },
+        {
+          id: 'room-negocios',
+          name: 'Sala de Negócios',
+          subtitle: 'Estratégia, escala, parcerias comerciais e rodadas de oportunidades.',
+          tag: 'Alta Performance',
+          schedule: 'Terças-feiras • 19h30',
+          icon: 'briefcase',
+          activities: [
+            {
+              id: 'act-1',
+              title: 'Rodada de Pitch & Alianças Estratégicas',
+              date: 'Próxima Terça, 19h30',
+              description: 'Apresentação estruturada de 3 minutos do seu negócio para gerar indicações qualificadas dentro do clube.',
+              participantsConfirmed: ['usr-mem-1', 'usr-mem-2', 'usr-mem-4']
+            },
+            {
+              id: 'act-2',
+              title: 'Desafio: Mapeamento de Margem & Ticket Premium',
+              date: 'Entrega até Sexta-feira',
+              description: 'Revisão prática da oferta principal com foco em posicionamento de alto valor.',
+              participantsConfirmed: ['usr-mem-1']
+            }
+          ]
+        },
+        {
+          id: 'room-lideranca',
+          name: 'Sala de Liderança',
+          subtitle: 'Desenvolvimento executivo, comunicação assertiva e gestão de equipas.',
+          tag: 'Liderança Feminina',
+          schedule: 'Quintas-feiras • 19h00',
+          icon: 'crown',
+          activities: [
+            {
+              id: 'act-3',
+              title: 'Workshop: Presença Executiva e Tomada de Decisão',
+              date: 'Quinta-feira, 19h00',
+              description: 'Dinâmica guiada sobre postura de comando, negociação de alto nível e equilíbrio emocional.',
+              participantsConfirmed: ['usr-mem-1', 'usr-mem-3']
+            }
+          ]
+        },
+        {
+          id: 'room-conexoes',
+          name: 'Sala de Conexões',
+          subtitle: 'Networking intencional, acolhimento de novas membras e café virtual.',
+          tag: 'Networking',
+          schedule: 'Quartas-feiras • 09h00',
+          icon: 'users',
+          activities: [
+            {
+              id: 'act-4',
+              title: 'Café & Conexão: Boas-vindas às Novas Membras',
+              date: 'Quarta-feira, 09h00',
+              description: 'Encontro íntimo para fortalecer laços, partilhar histórias e criar sinergias reais.',
+              participantsConfirmed: ['usr-mem-1', 'usr-mem-3', 'usr-mem-4']
+            }
+          ]
+        },
+        {
+          id: 'room-mastermind',
+          name: 'Sala Mastermind',
+          subtitle: 'Conselho consultivo entre pares para resolução de desafios complexos.',
+          tag: 'Conselho Exclusivo',
+          schedule: 'Sábados Quinzenais • 10h00',
+          icon: 'sparkles',
+          activities: [
+            {
+              id: 'act-5',
+              title: 'Hot Seat Executivo: Expansão Internacional',
+              date: 'Sábado, 10h00',
+              description: 'Análise profunda de dois casos reais de expansão com mentoria coletiva.',
+              participantsConfirmed: ['usr-mem-2', 'usr-mem-4']
+            }
+          ]
+        }
+      ],
+      videos: [
+        {
+          id: 'vid-1',
+          title: 'Posicionamento de Autoridade e Marca Pessoal de Alto Valor',
+          category: 'Posicionamento Estratégico',
+          mentor: 'Dra. Carolina Mendonça',
+          duration: '34:20',
+          description: 'Como alinhar imagem, discurso e entrega para se tornar referência incontestável no seu setor sem competir por preço.',
+          videoUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+          addedAt: '15/02/2026'
+        },
+        {
+          id: 'vid-2',
+          title: 'Liderança Feminina: Como Conduzir Equipas de Alta Performance',
+          category: 'Liderança Feminina',
+          mentor: 'Sofia Albuquerque',
+          duration: '42:15',
+          description: 'Ferramentas práticas de delegação estratégica, cultura organizacional forte e comunicação que inspira resultados.',
+          videoUrl: 'https://www.youtube.com/watch?v=LXb3EKWsInQ',
+          addedAt: '01/03/2026'
+        },
+        {
+          id: 'vid-3',
+          title: 'Arquitetura de Ofertas Premium e Escala Sustentável',
+          category: 'Escala de Negócios',
+          mentor: 'Mariana Tavares',
+          duration: '28:50',
+          description: 'Estruture produtos e serviços recorrentes que aumentam o LTV e libertam a sua agenda como fundadora.',
+          videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+          addedAt: '19/03/2026'
+        }
+      ],
+      messages: [
+        {
+          id: 'msg-1',
+          channel: 'geral',
+          userId: 'usr-adm-1',
+          userName: 'Administradora Crearis',
+          userRole: 'admin',
+          text: 'Sejam muito bem-vindas ao espaço exclusivo do Ciclo de Excelência! Usem este canal para partilhar conquistas, dúvidas e oportunidades.',
+          time: '09:30'
+        },
+        {
+          id: 'msg-2',
+          channel: 'geral',
+          userId: 'usr-mem-2',
+          userName: 'Helena Vasconcelos',
+          userRole: 'member',
+          text: 'Bom dia, mulheres! A mentoria sobre Posicionamento Estratégico transformou a apresentação da minha proposta comercial esta semana.',
+          time: '10:12'
+        },
+        {
+          id: 'msg-3',
+          channel: 'geral',
+          userId: 'usr-mem-1',
+          userName: 'Maria Silva',
+          userRole: 'member',
+          text: 'Que inspiração, Helena! Nos vemos hoje às 19h30 na Sala de Negócios para a nossa rodada de conexões.',
+          time: '10:45'
+        },
+        {
+          id: 'msg-4',
+          channel: 'room-negocios',
+          userId: 'usr-mem-4',
+          userName: 'Camila Alencar',
+          userRole: 'member',
+          text: 'Preparei o pitch de 3 minutos com os indicadores do último trimestre. Ansiosa pela troca!',
+          time: '11:05'
+        },
+        {
+          id: 'msg-5',
+          channel: 'room-lideranca',
+          userId: 'usr-mem-3',
+          userName: 'Beatriz Monteiro',
+          userRole: 'member',
+          text: 'Alguém já aplicou a matriz de delegação da aula 2? Tive excelentes resultados com a minha equipa jurídica.',
+          time: '11:20'
+        }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.warn('Erro ao ler localStorage:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.data));
+      } catch (e) {
+        console.warn('Erro ao salvar localStorage:', e);
+      }
+    }
+
+    const appState = {
+      data: loadState(),
+      currentUser: null,
+      view: 'landing',
+      authPortal: 'member',
+      authMode: 'login',
+      registeredSuccessEmail: '',
+      activeTab: 'dashboard',
+      selectedRoomId: INITIAL_ROOM_ID,
+      selectedVideoId: 'vid-1',
+      videoCategoryFilter: 'Todas',
+      chatChannel: 'geral',
+      mobileMenuOpen: false
+    };
+
+    function applyQueryNavigation() {
+      const params = new URLSearchParams(window.location.search);
+      const emailParam = (params.get('email') || '').trim().toLowerCase();
+      if (params.get('pos_pagamento') === '1' || params.get('sucesso') === '1') {
+        appState.view = 'success';
+        if (emailParam) appState.registeredSuccessEmail = emailParam;
+      } else if (params.get('tela') === 'login') {
+        appState.view = 'auth';
+        appState.authPortal = 'member';
+        appState.authMode = 'login';
+        const resolvedEmail = emailParam || (localStorage.getItem('ce_last_registered_email') || '').trim().toLowerCase();
+        if (resolvedEmail) {
+          appState.registeredSuccessEmail = resolvedEmail;
+        }
+      }
+    }
+
+    function showToast(message, type = 'gold') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      const bgClass = type === 'error'
+        ? 'bg-red-950 border-red-400 text-perola'
+        : 'bg-ameixa border-champanhe text-perola';
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border ${bgClass} shadow-luxury animate-fade-in max-w-sm`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-champanhe shrink-0"></span>
+        <p class="text-sm font-medium leading-snug">${escapeHtml(message)}</p>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, '');
+    }
+
+    function getInitials(name) {
+      return name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(n => n[0]?.toUpperCase() || '')
+        .join('');
+    }
+
+    function renderMonogramSVG(sizeClass = 'w-11 h-11') {
+      return `
+        <img
+          src="assets/img/logo_circulo_de_excelencia_bordo.svg"
+          onerror="this.src='assets/img/logo_circulo_de_excelencia_claro.svg'"
+          alt="Logo Ciclo de Excelência"
+          class="${sizeClass} rounded-xl object-cover border border-champanhe/50 shrink-0"
+        />
+      `;
+    }
+
+    function renderVisibleBannerSection() {
+      return `
+        <section aria-label="Banner da Comunidade" class="w-full bg-perola border-b border-nude-dark">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="w-full rounded-2xl overflow-hidden bg-ameixa border border-champanhe/35 shadow-luxury flex items-center justify-center">
+              <img
+                src="assets/img/thumbnail-topo.jpg"
+                onerror="this.src='assets/img/thumbnail-topo.jpg.jpeg'"
+                alt="Banner Ciclo de Excelência"
+                class="w-full max-h-[340px] object-contain object-center block"
+              />
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderVideoPlayer(url, title) {
+      if (!url) {
+        return `<div class="aspect-video bg-ameixa rounded-2xl flex items-center justify-center text-champanhe">Link de vídeo não disponível</div>`;
+      }
+
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch && ytMatch[1]) {
+        return `
+          <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-ameixa shadow-luxury border border-champanhe/30">
+            <iframe
+              class="w-full h-full"
+              src="https://www.youtube.com/embed/${ytMatch[1]}?rel=0"
+              title="${escapeHtml(title)}"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
+          </div>
+        `;
+      }
+
+      const vimeoMatch = url.match(/vimeo\.com\/(\d+)/);
+      if (vimeoMatch && vimeoMatch[1]) {
+        return `
+          <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-ameixa shadow-luxury border border-champanhe/30">
+            <iframe
+              class="w-full h-full"
+              src="https://player.vimeo.com/video/${vimeoMatch[1]}"
+              title="${escapeHtml(title)}"
+              frameborder="0"
+              allow="autoplay; fullscreen; picture-in-picture"
+              allowfullscreen>
+            </iframe>
+          </div>
+        `;
+      }
+
+      if (url.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
+        return `
+          <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-ameixa shadow-luxury border border-champanhe/30">
+            <video controls class="w-full h-full object-cover" src="${escapeHtml(url)}">
+              Seu navegador não suporta a reprodução de vídeo.
+            </video>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="relative w-full aspect-video rounded-2xl overflow-hidden gold-arc-bg shadow-luxury border border-champanhe/40 flex flex-col items-center justify-center p-8 text-center">
+          <div class="w-16 h-16 rounded-full bg-champanhe/20 border border-champanhe flex items-center justify-center mb-4">
+            <i data-lucide="play" class="w-7 h-7 text-champanhe fill-champanhe"></i>
+          </div>
+          <h4 class="font-editorial text-2xl text-perola mb-2">${escapeHtml(title)}</h4>
+          <p class="text-sm text-nude/80 max-w-md mb-6">Este treinamento está hospedado em um link externo dedicado.</p>
+          <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="gold-btn px-6 py-3 rounded-full text-xs font-bold uppercase tracking-widest inline-flex items-center gap-2">
+            Assistir no Link Direto <i data-lucide="external-link" class="w-4 h-4"></i>
+          </a>
+        </div>
+      `;
+    }
+
+    function navigateTo(view, authMode = 'login', authPortal = 'member') {
+      appState.view = view;
+      if (view === 'auth') {
+        appState.authMode = authMode;
+        appState.authPortal = authPortal;
+      }
+      appState.mobileMenuOpen = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function setActiveTab(tab) {
+      appState.activeTab = tab;
+      appState.mobileMenuOpen = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function openPortalWithTab(tab) {
+      if (!appState.currentUser) {
+        navigateTo('auth', 'login', 'member');
+        return;
+      }
+      appState.view = 'app';
+      appState.activeTab = tab;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const form = e.target;
+      const isAdminPortal = appState.authPortal === 'admin';
+      const name = form.name.value.trim();
+      const email = form.email.value.trim().toLowerCase();
+      const password = form.password.value.trim();
+      const specialty = form.specialty.value.trim();
+      const iban = form.iban ? normalizeIban(form.iban.value) : '';
+
+      if (!name || !email || !password || !specialty) {
+        showToast('Por favor, preencha todos os campos do cadastro.', 'error');
+        return;
+      }
+
+      if (isAdminPortal) {
+        const inviteCode = form.inviteCode.value.trim();
+        if (inviteCode !== ADMIN_INVITE_CODE) {
+          showToast('Chave exclusiva de ADM inválida. Cadastro de administradora bloqueado.', 'error');
+          return;
+        }
+      }
+
+      const exists = appState.data.users.some(u => u.email.toLowerCase() === email);
+      if (exists) {
+        showToast('Este e-mail já está cadastrado. Faça login na aba correspondente.', 'error');
+        appState.authMode = 'login';
+        appState.registeredSuccessEmail = email;
+        render();
+        return;
+      }
+
+      const affiliateCode = generateAffiliateCode(email);
+      const newUser = {
+        id: 'usr-' + Date.now(),
+        name,
+        email,
+        password,
+        role: isAdminPortal ? 'admin' : 'member',
+        specialty,
+        iban,
+        affiliateCode,
+        bio: isAdminPortal
+          ? `Administradora autorizada do Ciclo de Excelência (${specialty}).`
+          : `Membra do Ciclo de Excelência (${specialty}) • Link 10%: ${VIO_BASE_URL}/?ref=${affiliateCode}#precos`,
+        joinedAt: new Date().toLocaleDateString('pt-PT'),
+        avatarInitials: getInitials(name),
+        roomIds: isAdminPortal
+          ? appState.data.rooms.map(r => r.id)
+          : [INITIAL_ROOM_ID],
+        completedVideos: []
+      };
+
+      appState.data.users.push(newUser);
+      saveState();
+      localStorage.setItem('ce_last_registered_email', email);
+
+      if (isAdminPortal) {
+        appState.authMode = 'login';
+        appState.registeredSuccessEmail = email;
+        showToast('Cadastro exclusivo de ADM concluído! Faça o login exclusivo de ADM.');
+        render();
+        return;
+      }
+
+      const checkoutUrl = `${STRIPE_PAYMENT_LINK}?prefilled_email=${encodeURIComponent(email)}`;
+      showToast('Cadastro concluído! Direcionando para o pagamento...');
+      window.location.href = checkoutUrl;
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const form = e.target;
+      const isAdminPortal = appState.authPortal === 'admin';
+      const email = form.email.value.trim().toLowerCase();
+      const password = form.password.value.trim();
+
+      const user = appState.data.users.find(
+        u => u.email.toLowerCase() === email && u.password === password
+      );
+
+      if (!user) {
+        showToast('E-mail ou senha incorretos.', 'error');
+        return;
+      }
+
+      if (isAdminPortal && user.role !== 'admin') {
+        showToast('Esta conta não possui acesso de ADM. Use o Login de Membro.', 'error');
+        return;
+      }
+
+      if (!isAdminPortal && user.role === 'admin') {
+        showToast('Esta conta pertence ao ADM. Utilize o acesso exclusivo de ADM.', 'error');
+        return;
+      }
+
+      loginUser(user);
+    }
+
+    function loginUser(user) {
+      appState.currentUser = user;
+      appState.view = 'app';
+      appState.activeTab = user.role === 'admin' ? 'admin' : 'dashboard';
+      appState.selectedRoomId = user.role === 'admin' ? 'room-negocios' : INITIAL_ROOM_ID;
+      appState.registeredSuccessEmail = '';
+      showToast(`Bem-vinda de volta, ${user.name}!`);
+      render();
+    }
+
+    function logoutUser() {
+      appState.currentUser = null;
+      appState.view = 'landing';
+      appState.activeTab = 'dashboard';
+      showToast('Sessão encerrada com segurança.');
+      render();
+    }
+
+    function toggleRoomMembership(roomId, targetUserId = null) {
+      const userId = targetUserId || appState.currentUser?.id;
+      const user = appState.data.users.find(u => u.id === userId);
+      const room = appState.data.rooms.find(r => r.id === roomId);
+      if (!user || !room) return;
+
+      const isAdminActor = appState.currentUser?.role === 'admin';
+      if (!isAdminActor && !user.roomIds.includes(roomId) && roomId !== INITIAL_ROOM_ID) {
+        showToast(`A "${room.name}" é liberada pelas ADMs.`, 'error');
+        return;
+      }
+
+      const idx = user.roomIds.indexOf(roomId);
+      if (idx > -1) {
+        if (roomId === INITIAL_ROOM_ID && user.role !== 'admin') {
+          showToast('A Sala de Treinamento permanece liberada no início.', 'error');
+          return;
+        }
+        user.roomIds.splice(idx, 1);
+        showToast(`${targetUserId ? user.name + ' removida' : 'Você saiu'} da ${room.name}.`);
+      } else {
+        user.roomIds.push(roomId);
+        showToast(`${targetUserId ? user.name + ' adicionada' : 'Inscrição confirmada'} na ${room.name}!`);
+      }
+
+      if (appState.currentUser && appState.currentUser.id === user.id) {
+        appState.currentUser = user;
+      }
+
+      saveState();
+      render();
+    }
+
+    function toggleActivityConfirmation(roomId, activityId) {
+      if (!appState.currentUser) return;
+      const room = appState.data.rooms.find(r => r.id === roomId);
+      if (!room) return;
+      const activity = room.activities.find(a => a.id === activityId);
+      if (!activity) return;
+
+      if (!appState.currentUser.roomIds.includes(roomId)) {
+        appState.currentUser.roomIds.push(roomId);
+      }
+
+      const idx = activity.participantsConfirmed.indexOf(appState.currentUser.id);
+      if (idx > -1) {
+        activity.participantsConfirmed.splice(idx, 1);
+        showToast('Participação na atividade cancelada.');
+      } else {
+        activity.participantsConfirmed.push(appState.currentUser.id);
+        showToast('Presença confirmada na atividade!');
+      }
+
+      saveState();
+      render();
+    }
+
+    function toggleVideoCompleted(videoId) {
+      if (!appState.currentUser) return;
+      const user = appState.data.users.find(u => u.id === appState.currentUser.id);
+      if (!user) return;
+
+      const idx = user.completedVideos.indexOf(videoId);
+      if (idx > -1) {
+        user.completedVideos.splice(idx, 1);
+        showToast('Aula marcada como não concluída.');
+      } else {
+        user.completedVideos.push(videoId);
+        showToast('Parabéns! Aula marcada como concluída.');
+      }
+
+      appState.currentUser = user;
+      saveState();
+      render();
+    }
+
+    function handleSendMessage(e) {
+      e.preventDefault();
+      if (!appState.currentUser) return;
+      const input = e.target.messageInput;
+      const text = input.value.trim();
+      if (!text) return;
+
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+
+      appState.data.messages.push({
+        id: 'msg-' + Date.now(),
+        channel: appState.chatChannel,
+        userId: appState.currentUser.id,
+        userName: appState.currentUser.name,
+        userRole: appState.currentUser.role,
+        text,
+        time: timeStr
+      });
+
+      saveState();
+      render();
+
+      setTimeout(() => {
+        const chatBox = document.getElementById('chat-messages-box');
+        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+      }, 50);
+    }
+
+    function handleAdminAddVideo(e) {
+      e.preventDefault();
+      const form = e.target;
+      const title = form.title.value.trim();
+      const category = form.category.value.trim();
+      const mentor = form.mentor.value.trim() || 'Mentoria Oficial CE';
+      const duration = form.duration.value.trim() || '30:00';
+      const videoUrl = form.videoUrl.value.trim();
+      const description = form.description.value.trim();
+
+      if (!title || !category || !videoUrl) {
+        showToast('Preencha Título, Categoria e o Link Direto do Vídeo.', 'error');
+        return;
+      }
+
+      const newVideo = {
+        id: 'vid-' + Date.now(),
+        title,
+        category,
+        mentor,
+        duration,
+        description: description || 'Treinamento exclusivo da comunidade Ciclo de Excelência.',
+        videoUrl,
+        addedAt: new Date().toLocaleDateString('pt-PT')
+      };
+
+      appState.data.videos.unshift(newVideo);
+      appState.selectedVideoId = newVideo.id;
+      saveState();
+      form.reset();
+      showToast('Novo treinamento com link direto publicado na biblioteca!');
+      render();
+    }
+
+    function handleAdminAddRoom(e) {
+      e.preventDefault();
+      const form = e.target;
+      const name = form.name.value.trim();
+      const tag = form.tag.value.trim() || 'Exclusivo';
+      const schedule = form.schedule.value.trim() || 'Semanal';
+      const subtitle = form.subtitle.value.trim();
+
+      if (!name || !subtitle) {
+        showToast('Informe o nome e o propósito da nova sala.', 'error');
+        return;
+      }
+
+      const newRoom = {
+        id: 'room-' + Date.now(),
+        name,
+        subtitle,
+        tag,
+        schedule,
+        icon: 'sparkles',
+        activities: [
+          {
+            id: 'act-' + Date.now(),
+            title: 'Encontro Inaugural da ' + name,
+            date: schedule,
+            description: 'Alinhamento estratégico e integração das participantes.',
+            participantsConfirmed: appState.currentUser ? [appState.currentUser.id] : []
+          }
+        ]
+      };
+
+      appState.data.rooms.push(newRoom);
+      saveState();
+      form.reset();
+      showToast(`"${name}" criada com sucesso!`);
+      render();
+    }
+
+    function handleAdminAddActivity(e) {
+      e.preventDefault();
+      const form = e.target;
+      const roomId = form.roomId.value;
+      const title = form.title.value.trim();
+      const date = form.date.value.trim() || 'Em breve';
+      const description = form.description.value.trim();
+
+      const room = appState.data.rooms.find(r => r.id === roomId);
+      if (!room || !title) {
+        showToast('Selecione uma sala e informe o título da atividade.', 'error');
+        return;
+      }
+
+      room.activities.unshift({
+        id: 'act-' + Date.now(),
+        title,
+        date,
+        description: description || 'Atividade prática da comunidade.',
+        participantsConfirmed: []
+      });
+
+      saveState();
+      form.reset();
+      showToast(`Atividade adicionada à ${room.name}!`);
+      render();
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      if (appState.currentUser) {
+        const refreshed = appState.data.users.find(u => u.email === appState.currentUser.email);
+        appState.currentUser = refreshed || null;
+      }
+      showToast('Dados de demonstração restaurados ao padrão.');
+      render();
+    }
+
+    function renderLandingPage() {
+      return `
+        <header class="sticky top-0 z-50 bg-perola/95 backdrop-blur border-b border-nude-dark text-ameixa">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+            <a href="#inicio" class="flex items-center gap-3 shrink-0">
+              ${renderMonogramSVG('w-11 h-11')}
+              <div>
+                <span class="block font-editorial text-lg sm:text-xl tracking-[0.14em] text-bordo font-semibold leading-none">
+                  CICLO DE EXCELÊNCIA
+                </span>
+                <span class="block text-[10px] tracking-[0.2em] uppercase text-ameixa/70 mt-1">
+                  Comunidade Privada
+                </span>
+              </div>
+            </a>
+
+            <nav class="hidden xl:flex items-center gap-6 text-xs sm:text-sm font-medium text-ameixa/85">
+              <a href="#inicio" class="hover:text-bordo transition-colors whitespace-nowrap">Início</a>
+              <a href="#sobre-nos" class="hover:text-bordo transition-colors whitespace-nowrap">Sobre Nós</a>
+              <a href="#a-comunidade" class="hover:text-bordo transition-colors whitespace-nowrap">A Comunidade</a>
+              <a href="#salas-mentorias" class="hover:text-bordo transition-colors whitespace-nowrap">Salas & Mentorias</a>
+              <a href="#por-que-fazer-parte" class="hover:text-bordo transition-colors whitespace-nowrap">Por que fazer parte?</a>
+            </nav>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="navigateTo('auth', 'login', 'member')" class="px-4 py-2 rounded-full text-xs font-semibold border border-nude-dark bg-white text-ameixa hover:border-bordo transition-colors">
+                Entrar
+              </button>
+              <button onclick="navigateTo('auth', 'register', 'member')" class="bg-bordo hover:bg-bordo-light text-perola px-4 py-2.5 rounded-full text-xs font-bold transition-colors">
+                Tornar-se Membro
+              </button>
+              <button onclick="navigateTo('auth', 'login', 'admin')" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border border-champanhe/60 text-bordo hover:bg-nude transition-colors">
+                <i data-lucide="shield" class="w-3.5 h-3.5"></i> ADM
+              </button>
+            </div>
+          </div>
+        </header>
+
+        ${renderVisibleBannerSection()}
+
+        <section id="inicio" class="gold-arc-bg text-perola py-14 lg:py-20 border-b border-champanhe/25">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-7 space-y-5">
+              <span class="inline-block px-4 py-1.5 rounded-full bg-champanhe/15 border border-champanhe/40 text-champanhe-light text-xs uppercase tracking-[0.18em] font-semibold">
+                Uma Comunidade. Novas Possibilidades.
+              </span>
+              <h1 class="font-editorial text-4xl sm:text-5xl lg:text-6xl leading-[1.08] font-semibold">
+                O seu próximo nível começa nas <span class="gold-gradient-text italic">conexões certas</span>.
+              </h1>
+              <p class="text-nude/90 text-base sm:text-lg leading-relaxed max-w-2xl">
+                O <strong>Ciclo de Excelência</strong> é um ecossistema exclusivo criado para mulheres visionárias que desejam expandir seus negócios, aprimorar sua liderança e construir alianças estratégicas duradouras.
+              </p>
+              <div class="flex flex-wrap items-center gap-3.5 pt-2">
+                <button onclick="navigateTo('auth', 'register', 'member')" class="gold-btn px-7 py-3.5 rounded-full text-xs font-bold uppercase tracking-widest inline-flex items-center gap-2">
+                  Faça Parte da Comunidade <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+                <button onclick="navigateTo('auth', 'login', 'member')" class="px-6 py-3.5 rounded-full text-xs font-semibold uppercase tracking-widest border border-champanhe/50 text-perola hover:bg-champanhe/10 transition-colors">
+                  Área de Membros
+                </button>
+                <a href="${STRIPE_PAYMENT_LINK}" target="_blank" rel="noopener noreferrer" class="px-5 py-3.5 rounded-full text-xs font-semibold uppercase tracking-widest border border-champanhe/30 text-champanhe-light hover:bg-white/10 transition-colors">
+                  Pagamento Stripe
+                </a>
+              </div>
+              <div class="flex flex-wrap gap-6 pt-3 text-xs text-nude/75 border-t border-champanhe/20">
+                <span>“Conexão qualificada, evolução real.”</span>
+                <span>“Crescer juntas é ir mais longe.”</span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5">
+              <div class="bg-perola-pure text-ameixa rounded-3xl p-7 shadow-luxury border border-champanhe/40 space-y-5">
+                <div class="flex items-center justify-between gap-3 border-b border-nude-dark pb-4">
+                  <div class="flex items-center gap-3">
+                    <img
+                      src="assets/img/logo_circulo_de_excelencia_claro.svg"
+                      onerror="this.src='assets/img/logo_circulo_de_excelencia_bordo.svg'"
+                      alt="Logo Claro"
+                      class="w-11 h-11 rounded-xl object-cover border border-champanhe/40 shrink-0"
+                    />
+                    <div>
+                      <p class="font-editorial text-xl text-bordo font-semibold leading-tight">CICLO DE EXCELÊNCIA</p>
+                      <p class="text-[11px] text-ameixa/65">Clube Executivo Feminino</p>
+                    </div>
+                  </div>
+                  <span class="px-3 py-1 rounded-full bg-nude text-bordo text-[11px] font-bold">Exclusivo</span>
+                </div>
+
+                <p class="text-xs uppercase tracking-widest text-champanhe-dark font-bold">O que encontra na plataforma</p>
+                <div class="grid sm:grid-cols-2 gap-3 text-xs">
+                  <div class="p-3.5 rounded-2xl bg-perola border border-nude-dark">
+                    <p class="font-bold text-bordo">Salas Temáticas</p>
+                    <p class="text-ameixa/70 mt-0.5">Treinamento, Negócios, Liderança & Mastermind</p>
+                  </div>
+                  <div class="p-3.5 rounded-2xl bg-perola border border-nude-dark">
+                    <p class="font-bold text-bordo">Mentorias Gravadas</p>
+                    <p class="text-ameixa/70 mt-0.5">Treinamentos de alto impacto</p>
+                  </div>
+                  <div class="p-3.5 rounded-2xl bg-perola border border-nude-dark">
+                    <p class="font-bold text-bordo">Chat Exclusivo</p>
+                    <p class="text-ameixa/70 mt-0.5">Conexão direta entre membras</p>
+                  </div>
+                  <div class="p-3.5 rounded-2xl bg-perola border border-nude-dark">
+                    <p class="font-bold text-bordo">Vio & 10% Comissão</p>
+                    <p class="text-ameixa/70 mt-0.5">WhatsApp ${VIO_WHATSAPP_DISPLAY} + IBAN</p>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-nude-dark flex items-center justify-between gap-2 text-xs">
+                  <span class="text-ameixa/70">Acesso autenticado de Membros e ADM</span>
+                  <button onclick="navigateTo('auth', 'login', 'member')" class="font-bold text-bordo hover:underline">
+                    Aceder Plataforma →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sobre-nos" class="py-20 bg-perola">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-start">
+            <div class="lg:col-span-6 space-y-4">
+              <p class="text-xs uppercase tracking-[0.22em] text-champanhe-dark font-bold">Conceito & Propósito</p>
+              <h2 class="font-editorial text-3xl sm:text-5xl text-bordo font-semibold leading-tight">
+                Uma comunidade de mulheres. Uma rede de poder. Um movimento de crescimento.
+              </h2>
+              <p class="text-ameixa/80 text-sm sm:text-base leading-relaxed">
+                O <strong>Ciclo de Excelência</strong> é um clube privado de mulheres que desejam crescer, criar conexões estratégicas, desenvolver a sua liderança e ter acesso a oportunidades exclusivas em um ambiente seguro, sofisticado e orientado a resultados.
+              </p>
+              <p class="text-ameixa/80 text-sm sm:text-base leading-relaxed">
+                Mais do que encontros pontuais, estruturamos uma jornada contínua onde cada participante integra salas de atividades de negócios, acede a treinamentos práticos e constrói uma rede de apoio genuína com outras líderes e empreendedoras.
+              </p>
+            </div>
+
+            <div class="lg:col-span-6 space-y-5">
+              <div class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury">
+                <p class="text-xs uppercase tracking-widest text-champanhe-dark font-bold mb-4">Os Pilares da Marca</p>
+                <div class="grid sm:grid-cols-3 gap-4">
+                  <div class="p-4 rounded-2xl bg-perola border border-nude-dark">
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Poder</h3>
+                    <p class="text-xs text-ameixa/75 mt-1">Autonomia, influência e protagonismo nos negócios.</p>
+                  </div>
+                  <div class="p-4 rounded-2xl bg-perola border border-nude-dark">
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Conexão</h3>
+                    <p class="text-xs text-ameixa/75 mt-1">Relacionamentos estratégicos baseados em confiança e troca real.</p>
+                  </div>
+                  <div class="p-4 rounded-2xl bg-perola border border-nude-dark">
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Excelência</h3>
+                    <p class="text-xs text-ameixa/75 mt-1">Busca constante pelo mais alto padrão de entrega e evolução.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div id="a-comunidade" class="grid sm:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-nude-dark shadow-luxury">
+                  <span class="inline-flex w-7 h-7 rounded-full bg-bordo text-perola text-xs font-bold items-center justify-center mb-3">1</span>
+                  <h4 class="font-editorial text-xl text-bordo font-semibold">Aceleração</h4>
+                  <p class="text-xs text-ameixa/75 mt-1">Direcionamento estratégico e mentorias direcionadas.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-nude-dark shadow-luxury">
+                  <span class="inline-flex w-7 h-7 rounded-full bg-bordo text-perola text-xs font-bold items-center justify-center mb-3">2</span>
+                  <h4 class="font-editorial text-xl text-bordo font-semibold">Visibilidade</h4>
+                  <p class="text-xs text-ameixa/75 mt-1">Posicione a sua marca e conquiste novas oportunidades.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-nude-dark shadow-luxury">
+                  <span class="inline-flex w-7 h-7 rounded-full bg-bordo text-perola text-xs font-bold items-center justify-center mb-3">3</span>
+                  <h4 class="font-editorial text-xl text-bordo font-semibold">Pertencimento</h4>
+                  <p class="text-xs text-ameixa/75 mt-1">Caminhe acompanhada por mulheres com a mesma ambição.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="salas-mentorias" class="py-20 bg-nude border-y border-nude-dark">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+              <div>
+                <p class="text-xs uppercase tracking-[0.22em] text-champanhe-dark font-bold mb-2">Salas Temáticas & Mentorias</p>
+                <h2 class="font-editorial text-3xl sm:text-5xl text-bordo font-semibold">Ambientes criados para conectar com propósito</h2>
+              </div>
+              <button onclick="openPortalWithTab('rooms')" class="text-xs font-bold uppercase tracking-wider text-bordo hover:underline">
+                Explorar todas as salas na plataforma →
+              </button>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              ${appState.data.rooms.map(room => `
+                <div class="bg-white rounded-2xl p-6 border border-nude-dark shadow-luxury flex flex-col justify-between gap-4">
+                  <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-nude text-bordo text-[11px] font-bold mb-3">${escapeHtml(room.tag)}</span>
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold mb-2">${escapeHtml(room.name)}</h3>
+                    <p class="text-xs sm:text-sm text-ameixa/80 leading-relaxed">${escapeHtml(room.subtitle)}</p>
+                  </div>
+                  <div class="pt-3 border-t border-nude flex items-center justify-between text-xs text-ameixa/70">
+                    <span>${escapeHtml(room.schedule)}</span>
+                    <button onclick="openPortalWithTab('rooms')" class="font-bold text-bordo hover:underline">Participar →</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <section id="por-que-fazer-parte" class="py-20 bg-perola">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-6 space-y-5">
+              <p class="text-xs uppercase tracking-[0.22em] text-champanhe-dark font-bold">Por que fazer parte?</p>
+              <h2 class="font-editorial text-3xl sm:text-5xl text-bordo font-semibold">Crescer juntas é ir mais longe</h2>
+              <ul class="space-y-3 text-sm sm:text-base text-ameixa/85">
+                <li class="flex items-center gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-champanhe-dark shrink-0"></i> Conexões estratégicas de alto nível</li>
+                <li class="flex items-center gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-champanhe-dark shrink-0"></i> Mentorias de excelência com biblioteca em vídeo</li>
+                <li class="flex items-center gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-champanhe-dark shrink-0"></i> Salas temáticas e eventos exclusivos</li>
+                <li class="flex items-center gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-champanhe-dark shrink-0"></i> Vio no WhatsApp (${VIO_WHATSAPP_DISPLAY}) + 10% de comissão no IBAN</li>
+                <li class="flex items-center gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-champanhe-dark shrink-0"></i> Uma rede de apoio sólida e acolhedora</li>
+              </ul>
+            </div>
+
+            <div class="lg:col-span-6">
+              <div class="gold-arc-bg text-perola rounded-3xl p-8 sm:p-10 border border-champanhe/40 shadow-luxury space-y-5">
+                <h3 class="font-editorial text-3xl sm:text-4xl font-semibold">Pronta para fazer parte?</h3>
+                <p class="text-nude/85 text-sm sm:text-base leading-relaxed">
+                  Faça o seu cadastro com o seu IBAN, conclua o pagamento no Stripe e aceda à comunidade privada, salas de atividades, vídeos, chat e link comercial do Vio.
+                </p>
+                <div class="flex flex-wrap gap-3 pt-2">
+                  <button onclick="navigateTo('auth', 'register', 'member')" class="gold-btn px-7 py-3.5 rounded-full text-xs font-bold uppercase tracking-widest">
+                    Quero Fazer Parte
+                  </button>
+                  <button onclick="navigateTo('auth', 'login', 'member')" class="px-6 py-3.5 rounded-full text-xs font-semibold uppercase tracking-widest border border-champanhe/50 text-perola hover:bg-champanhe/10">
+                    Já Sou Membro / ADM
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="bg-ameixa text-nude/80 py-8 border-t border-champanhe/25">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <span>© 2026 Ciclo de Excelência. Todos os direitos reservados.</span>
+            <div class="flex items-center gap-4">
+              <button onclick="navigateTo('auth', 'login', 'admin')" class="text-champanhe-light/80 hover:text-champanhe underline">
+                Cadastro & Login Exclusivos ADM
+              </button>
+              <span>Desenvolvido por <strong class="text-champanhe">Crearis Core Tech</strong></span>
+            </div>
+          </div>
+        </footer>
+      `;
+    }
+
+    function renderAuthPage() {
+      const isAdminPortal = appState.authPortal === 'admin';
+      const isRegister = appState.authMode === 'register';
+      const defaultLoginEmail = appState.registeredSuccessEmail
+        || localStorage.getItem('ce_last_registered_email')
+        || (isAdminPortal ? 'adm@ciclodeexcelencia.com' : 'maria@ciclodeexcelencia.com');
+
+      return `
+        <div class="min-h-screen flex flex-col justify-between bg-perola">
+          <header class="bg-ameixa text-perola border-b border-champanhe/30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+              <button onclick="navigateTo('landing')" class="flex items-center gap-3 text-left">
+                ${renderMonogramSVG('w-11 h-11')}
+                <div>
+                  <span class="block font-editorial text-xl tracking-[0.14em] text-champanhe font-semibold leading-none">
+                    CICLO DE EXCELÊNCIA
+                  </span>
+                  <span class="block text-[10px] tracking-[0.2em] uppercase text-nude/80 mt-1">
+                    ← Voltar ao site
+                  </span>
+                </div>
+              </button>
+            </div>
+          </header>
+
+          ${renderVisibleBannerSection()}
+
+          <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-10">
+            <div class="grid lg:grid-cols-12 gap-8 items-start">
+              <div class="lg:col-span-5 gold-arc-bg text-perola rounded-3xl p-7 border border-champanhe/35 shadow-luxury space-y-6">
+                <div>
+                  <p class="text-xs uppercase tracking-widest text-champanhe font-bold mb-2">
+                    ${isAdminPortal ? 'Portal Exclusivo da Administração' : 'Acesso à Plataforma'}
+                  </p>
+                  <h1 class="font-editorial text-3xl sm:text-4xl font-semibold leading-tight">
+                    ${isAdminPortal
+                      ? 'Cadastro e login exclusivos de <span class="gold-gradient-text italic">ADM</span>.'
+                      : 'Inicie a sua jornada de <span class="gold-gradient-text italic">excelência</span>.'}
+                  </h1>
+                  <p class="text-sm text-nude/80 mt-3 leading-relaxed">
+                    ${isAdminPortal
+                      ? 'O cadastro de ADM exige chave de convite exclusiva e o login só autentica contas administrativas.'
+                      : 'Após concluir o cadastro e o pagamento, aceda à tela de login para entrar na comunidade, usar o Vio e divulgar o seu link de 10%.'}
+                  </p>
+                </div>
+
+                <div class="pt-4 border-t border-champanhe/25 space-y-2">
+                  <p class="text-xs uppercase tracking-widest text-champanhe-light font-semibold">Selecionar Portal</p>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button
+                      onclick="appState.authPortal = 'member'; appState.authMode = 'login'; render();"
+                      class="py-2.5 px-3 rounded-xl text-xs font-bold border transition-colors ${!isAdminPortal ? 'bg-champanhe text-ameixa border-champanhe' : 'bg-white/5 text-perola border-champanhe/30 hover:bg-white/10'}">
+                      Portal Membro
+                    </button>
+                    <button
+                      onclick="appState.authPortal = 'admin'; appState.authMode = 'login'; render();"
+                      class="py-2.5 px-3 rounded-xl text-xs font-bold border transition-colors ${isAdminPortal ? 'bg-champanhe text-ameixa border-champanhe' : 'bg-white/5 text-perola border-champanhe/30 hover:bg-white/10'}">
+                      Portal ADM
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lg:col-span-7 bg-white rounded-3xl p-7 sm:p-9 border border-nude-dark shadow-luxury">
+                <div class="flex gap-2 p-1 bg-nude rounded-xl mb-7">
+                  <button
+                    onclick="appState.authMode = 'login'; render();"
+                    class="flex-1 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${!isRegister ? 'bg-bordo text-perola shadow-sm' : 'text-ameixa/75 hover:text-bordo'}">
+                    ${isAdminPortal ? 'Login Exclusivo ADM' : 'Login'}
+                  </button>
+                  <button
+                    onclick="appState.authMode = 'register'; render();"
+                    class="flex-1 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${isRegister ? 'bg-bordo text-perola shadow-sm' : 'text-ameixa/75 hover:text-bordo'}">
+                    ${isAdminPortal ? 'Cadastro Exclusivo ADM' : 'Cadastro'}
+                  </button>
+                </div>
+
+                ${isRegister ? `
+                  <form onsubmit="handleRegister(event)" class="space-y-4">
+                    <div>
+                      <h2 class="font-editorial text-3xl text-bordo font-semibold">
+                        ${isAdminPortal ? 'Cadastro Exclusivo de ADM' : 'Criar Conta de Membro'}
+                      </h2>
+                      <p class="text-xs sm:text-sm text-ameixa/70 mt-1">
+                        ${isAdminPortal
+                          ? 'Requer chave de convite exclusiva da administração para criar uma conta ADM.'
+                          : 'Adesão da comunidade: <strong class="text-bordo">30 € / mês</strong>. Após cadastrar, será direcionada para o pagamento.'}
+                      </p>
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Nome Completo</label>
+                      <input type="text" name="name" required placeholder="${isAdminPortal ? 'Ex.: Diretora Executiva' : 'Ex.: Ana Paula Costa'}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">E-mail</label>
+                        <input type="email" name="email" required placeholder="${isAdminPortal ? 'direcao@ciclodeexcelencia.com' : 'ana@empresa.com'}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Área / Cargo</label>
+                        <input type="text" name="specialty" required placeholder="${isAdminPortal ? 'Gestão & Curadoria' : 'Ex.: Empresária / Advogada'}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                      </div>
+                    </div>
+
+                    ${!isAdminPortal ? `
+                      <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">IBAN (para receber 10% de comissão nas vendas do Vio)</label>
+                        <input type="text" name="iban" required placeholder="Ex.: PT50000000000000000000000" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-champanhe/60 focus:outline-none focus:border-bordo text-sm uppercase" />
+                      </div>
+                    ` : `
+                      <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Chave Exclusiva de Convite ADM</label>
+                        <input type="password" name="inviteCode" required placeholder="Insira a chave de ADM (ex.: CREARIS-ADM-2026)" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-champanhe/60 focus:outline-none focus:border-bordo text-sm" />
+                      </div>
+                    `}
+
+                    <div>
+                      <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Criar Senha</label>
+                      <input type="password" name="password" required minlength="3" placeholder="Mínimo 3 caracteres" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                    </div>
+
+                    <button type="submit" class="gold-btn w-full py-3.5 rounded-xl text-xs font-bold uppercase tracking-widest">
+                      ${isAdminPortal ? 'Concluir Cadastro Exclusivo de ADM' : 'Concluir Cadastro e Ir para Pagamento'}
+                    </button>
+                  </form>
+                ` : `
+                  <form onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                      <h2 class="font-editorial text-3xl text-bordo font-semibold">
+                        ${isAdminPortal ? 'Login Exclusivo de ADM' : 'Entrar na Comunidade'}
+                      </h2>
+                      <p class="text-xs sm:text-sm text-ameixa/70 mt-1">
+                        ${isAdminPortal
+                          ? 'Acesso autenticado exclusivamente para contas com perfil de administradora.'
+                          : 'Acesse com o seu e-mail e senha cadastrados.'}
+                      </p>
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">E-mail</label>
+                      <input type="email" name="email" required value="${escapeHtml(defaultLoginEmail)}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Senha</label>
+                      <input type="password" name="password" required value="123" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                    </div>
+
+                    <button type="submit" class="gold-btn w-full py-3.5 rounded-xl text-xs font-bold uppercase tracking-widest">
+                      ${isAdminPortal ? 'Entrar no Painel Exclusivo ADM' : 'Entrar na Plataforma'}
+                    </button>
+                  </form>
+                `}
+              </div>
+            </div>
+          </main>
+
+          <footer class="bg-ameixa text-nude/80 py-6 border-t border-champanhe/25">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+              <span>© 2026 Ciclo de Excelência</span>
+              <span>Desenvolvido por <strong class="text-champanhe">Crearis Core Tech</strong></span>
+            </div>
+          </footer>
+        </div>
+      `;
+    }
+
+    function renderSuccessPage() {
+      const targetEmail = (appState.registeredSuccessEmail || localStorage.getItem('ce_last_registered_email') || 'maria@ciclodeexcelencia.com').trim().toLowerCase();
+      const matchedUser = appState.data.users.find(u => u.email.toLowerCase() === targetEmail) || appState.data.users[1] || appState.data.users[0];
+      const affiliateLink = getUserAffiliateLink(matchedUser);
+      const waUrl = getVioWhatsAppUrl(matchedUser);
+
+      return `
+        <div class="min-h-screen flex flex-col justify-between bg-perola">
+          <header class="bg-ameixa text-perola border-b border-champanhe/30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+              <button onclick="navigateTo('landing')" class="flex items-center gap-3 text-left">
+                ${renderMonogramSVG('w-11 h-11')}
+                <span class="font-editorial text-xl tracking-[0.14em] text-champanhe font-semibold">CICLO DE EXCELÊNCIA</span>
+              </button>
+              <button onclick="navigateTo('auth', 'login', 'member')" class="gold-btn px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider">
+                Fazer Login
+              </button>
+            </div>
+          </header>
+
+          <main class="max-w-xl w-full mx-auto px-4 py-12">
+            <div class="bg-white border border-nude-dark rounded-3xl overflow-hidden shadow-luxury">
+              <div class="gold-arc-bg text-perola px-8 py-6 border-b border-champanhe/40">
+                <p class="text-[11px] uppercase tracking-[0.22em] text-champanhe-light font-semibold">Pós-Pagamento • Acesso Liberado</p>
+                <h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">Bem-vinda ao Ciclo de Excelência!</h1>
+              </div>
+
+              <div class="p-8 space-y-5">
+                <p class="text-xs sm:text-sm text-ameixa/85 leading-relaxed">
+                  Você já pode usar o <strong>Vio</strong> no WhatsApp para uso próprio, divulgar o seu link comercial do Vio (<strong>${VIO_PRICING_URL}</strong>) com <strong>10% de comissão</strong> para o seu <strong>IBAN</strong> e fazer o <strong>login</strong> na plataforma.
+                </p>
+
+                <div class="p-4 rounded-2xl bg-perola border border-nude-dark space-y-2">
+                  <p class="text-[11px] uppercase tracking-wider font-bold text-champanhe-dark">1. Vio no WhatsApp (Uso Próprio)</p>
+                  <p class="text-xs text-ameixa/80">Número Oficial do Vio: <strong class="font-mono text-bordo">${VIO_WHATSAPP_DISPLAY}</strong></p>
+                  <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="gold-btn block w-full text-center font-bold py-3 px-5 rounded-xl text-xs uppercase tracking-wider">
+                    Iniciar no WhatsApp com o Vio
+                  </a>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-perola border border-champanhe/60 space-y-2">
+                  <p class="text-[11px] uppercase tracking-wider font-bold text-champanhe-dark">2. Link Particular Vio (10% Comissão)</p>
+                  <input type="text" readonly value="${escapeHtml(affiliateLink)}" class="w-full px-3.5 py-2 rounded-xl bg-white border border-nude-dark text-xs font-mono text-bordo" />
+                  <p class="text-[11px] text-ameixa/75">IBAN registado: <strong class="font-mono">${escapeHtml(matchedUser.iban || 'Não informado')}</strong></p>
+                </div>
+
+                <button onclick="appState.registeredSuccessEmail = '${escapeHtml(matchedUser.email)}'; navigateTo('auth', 'login', 'member');" class="w-full bg-bordo hover:bg-bordo-light text-perola font-bold py-3.5 px-5 rounded-xl text-xs uppercase tracking-wider">
+                  Fazer Login na Plataforma Ciclo de Excelência →
+                </button>
+              </div>
+            </div>
+          </main>
+
+          <footer class="bg-ameixa text-nude/80 py-6 border-t border-champanhe/25 text-xs">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between">
+              <span>© 2026 Ciclo de Excelência</span>
+              <span>Desenvolvido por <strong class="text-champanhe">Crearis Core Tech</strong></span>
+            </div>
+          </footer>
+        </div>
+      `;
+    }
+
+    function renderPortalApp() {
+      const user = appState.currentUser;
+      if (!user) return renderAuthPage();
+
+      const isAdmin = user.role === 'admin';
+      const navItems = [
+        { id: 'dashboard', label: 'Início', icon: 'layout-dashboard' },
+        { id: 'rooms', label: 'Salas de Atividades', icon: 'door-open' },
+        { id: 'videos', label: 'Treinamentos em Vídeo', icon: 'play-circle' },
+        { id: 'chat', label: 'Chat Exclusivo', icon: 'message-square' },
+        { id: 'profile', label: 'Meu Perfil', icon: 'user-circle' }
+      ];
+      if (isAdmin) {
+        navItems.push({ id: 'admin', label: 'Painel ADM', icon: 'shield-check' });
+      }
+
+      const myRooms = appState.data.rooms.filter(r => isAdmin || r.id === INITIAL_ROOM_ID || user.roomIds.includes(r.id));
+      const affiliateLink = getUserAffiliateLink(user);
+      const waUrl = getVioWhatsAppUrl(user);
+
+      return `
+        <div class="min-h-screen flex flex-col bg-perola">
+          <header class="sticky top-0 z-40 bg-ameixa text-perola border-b border-champanhe/30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                ${renderMonogramSVG('w-11 h-11')}
+                <div>
+                  <span class="block font-editorial text-xl tracking-[0.14em] text-champanhe font-semibold leading-none">
+                    CICLO DE EXCELÊNCIA
+                  </span>
+                  <span class="block text-[10px] tracking-[0.2em] uppercase text-nude/80 mt-1">
+                    ${isAdmin ? 'Área Administrativa' : 'Área de Membro'}
+                  </span>
+                </div>
+              </div>
+
+              <div class="hidden lg:flex items-center gap-1.5">
+                ${navItems.map(item => `
+                  <button
+                    onclick="setActiveTab('${item.id}')"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all ${appState.activeTab === item.id ? 'bg-champanhe text-ameixa font-bold' : 'text-nude/90 hover:bg-white/10'}">
+                    <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+                    <span>${item.label}</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="flex items-center gap-3">
+                <div class="hidden sm:block text-right">
+                  <p class="text-xs font-bold text-perola">${escapeHtml(user.name)}</p>
+                  <p class="text-[11px] text-champanhe-light">${isAdmin ? 'Administradora' : 'Membra'}</p>
+                </div>
+                <button onclick="logoutUser()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-champanhe/50 text-champanhe-light hover:bg-white/10">
+                  Sair
+                </button>
+                <button onclick="appState.mobileMenuOpen = !appState.mobileMenuOpen; render();" class="lg:hidden p-2 rounded-xl border border-champanhe/50 text-champanhe">
+                  <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+              </div>
+            </div>
+
+            ${appState.mobileMenuOpen ? `
+              <div class="lg:hidden bg-ameixa-deep border-t border-champanhe/20 px-4 py-3 flex flex-col gap-1.5">
+                ${navItems.map(item => `
+                  <button
+                    onclick="setActiveTab('${item.id}')"
+                    class="w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2.5 text-left ${appState.activeTab === item.id ? 'bg-champanhe text-ameixa font-bold' : 'text-nude/85 hover:bg-white/10'}">
+                    <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+                    <span>${item.label}</span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </header>
+
+          ${renderVisibleBannerSection()}
+
+          <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+            ${appState.activeTab === 'dashboard' ? `
+              <div class="gold-arc-bg text-perola rounded-3xl p-7 sm:p-9 border border-champanhe/35 shadow-luxury flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                  <p class="text-xs uppercase tracking-widest text-champanhe font-bold mb-1">Comunidade Privada</p>
+                  <h1 class="font-editorial text-3xl sm:text-4xl font-semibold">Bem-vinda, ${escapeHtml(user.name)}!</h1>
+                  <p class="text-sm text-nude/85 mt-2">${escapeHtml(user.specialty)} • ${myRooms.length} sala(s) ativa(s)</p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                  <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="gold-btn px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider">Vio no WhatsApp</a>
+                  <button onclick="setActiveTab('rooms')" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-champanhe/50 text-perola hover:bg-white/10">Ver Salas</button>
+                  <button onclick="setActiveTab('videos')" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-champanhe/50 text-perola hover:bg-white/10">Treinamentos</button>
+                  <button onclick="setActiveTab('chat')" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-champanhe/50 text-perola hover:bg-white/10">Abrir Chat</button>
+                </div>
+              </div>
+
+              <div class="grid sm:grid-cols-3 gap-5">
+                <div class="bg-white rounded-2xl p-6 border border-nude-dark shadow-luxury">
+                  <p class="text-xs uppercase tracking-wider text-ameixa/65 font-semibold">Minhas Salas</p>
+                  <p class="font-editorial text-4xl text-bordo font-bold mt-1">${myRooms.length}</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-nude-dark shadow-luxury">
+                  <p class="text-xs uppercase tracking-wider text-ameixa/65 font-semibold">Vídeos Disponíveis</p>
+                  <p class="font-editorial text-4xl text-bordo font-bold mt-1">${appState.data.videos.length}</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-nude-dark shadow-luxury">
+                  <p class="text-xs uppercase tracking-wider text-ameixa/65 font-semibold">Mensagens no Chat</p>
+                  <p class="font-editorial text-4xl text-bordo font-bold mt-1">${appState.data.messages.length}</p>
+                </div>
+              </div>
+            ` : ''}
+
+            ${appState.activeTab === 'rooms' ? `
+              <div class="space-y-6">
+                <div class="flex flex-wrap gap-2">
+                  ${appState.data.rooms.map(r => {
+                    const unlocked = isAdmin || r.id === INITIAL_ROOM_ID || user.roomIds.includes(r.id);
+                    return `
+                      <button
+                        onclick="appState.selectedRoomId = '${r.id}'; render();"
+                        class="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all ${appState.selectedRoomId === r.id ? 'bg-bordo text-perola' : 'bg-white text-ameixa border border-nude-dark hover:border-bordo'}">
+                        ${unlocked ? '' : '🔒 '}${escapeHtml(r.name)}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                ${(() => {
+                  const room = appState.data.rooms.find(r => r.id === appState.selectedRoomId) || appState.data.rooms[0];
+                  const unlocked = isAdmin || room.id === INITIAL_ROOM_ID || user.roomIds.includes(room.id);
+                  if (!unlocked) {
+                    return `
+                      <div class="bg-white rounded-3xl p-8 border border-nude-dark shadow-luxury space-y-4">
+                        <span class="px-3 py-1 rounded-full bg-nude text-bordo text-xs font-bold">Liberada pelas ADMs</span>
+                        <h2 class="font-editorial text-3xl text-bordo font-semibold">${escapeHtml(room.name)}</h2>
+                        <p class="text-sm text-ameixa/80">No início, o único acesso liberado é a <strong>Sala de Treinamento</strong>. Esta sala é liberada pelas <strong>ADMs</strong>.</p>
+                        <button onclick="appState.selectedRoomId = '${INITIAL_ROOM_ID}'; render();" class="gold-btn px-6 py-3 rounded-full text-xs font-bold uppercase tracking-wider">
+                          Voltar para a Sala de Treinamento →
+                        </button>
+                      </div>
+                    `;
+                  }
+                  const isMember = user.roomIds.includes(room.id) || room.id === INITIAL_ROOM_ID;
+                  return `
+                    <div class="bg-white rounded-3xl p-7 border border-nude-dark shadow-luxury space-y-6">
+                      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-nude pb-5">
+                        <div>
+                          <span class="px-3 py-1 rounded-full bg-nude text-bordo text-xs font-semibold">${escapeHtml(room.tag)}</span>
+                          <h2 class="font-editorial text-3xl text-bordo font-semibold mt-2">${escapeHtml(room.name)}</h2>
+                          <p class="text-sm text-ameixa/75 mt-1">${escapeHtml(room.subtitle)}</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                          <button onclick="toggleRoomMembership('${room.id}')" class="px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider ${isMember ? 'bg-nude text-bordo border border-bordo/30' : 'gold-btn'}">
+                            ${isMember ? '✓ Participando' : 'Entrar na Sala'}
+                          </button>
+                          <button onclick="appState.chatChannel = '${room.id}'; setActiveTab('chat');" class="px-4 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-nude-dark text-ameixa hover:bg-nude">
+                            Chat da Sala
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="grid md:grid-cols-2 gap-4">
+                        ${room.activities.map(act => {
+                          const confirmed = act.participantsConfirmed.includes(user.id);
+                          return `
+                            <div class="bg-perola rounded-2xl p-5 border border-nude-dark space-y-3">
+                              <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-champanhe-dark uppercase tracking-wider">${escapeHtml(act.date)}</span>
+                                <span class="text-xs text-ameixa/65">${act.participantsConfirmed.length} confirmada(s)</span>
+                              </div>
+                              <h3 class="font-editorial text-xl text-bordo font-semibold">${escapeHtml(act.title)}</h3>
+                              <p class="text-xs sm:text-sm text-ameixa/80">${escapeHtml(act.description)}</p>
+                              <button onclick="toggleActivityConfirmation('${room.id}', '${act.id}')" class="px-4 py-2 rounded-xl text-xs font-bold ${confirmed ? 'bg-bordo text-perola' : 'gold-btn'}">
+                                ${confirmed ? '✓ Presença Confirmada' : 'Confirmar Participação'}
+                              </button>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  `;
+                })()}
+              </div>
+            ` : ''}
+
+            ${appState.activeTab === 'videos' ? `
+              <div class="grid lg:grid-cols-12 gap-7">
+                <div class="lg:col-span-8 space-y-4">
+                  ${(() => {
+                    const vid = appState.data.videos.find(v => v.id === appState.selectedVideoId) || appState.data.videos[0];
+                    const done = user.completedVideos.includes(vid.id);
+                    return `
+                      ${renderVideoPlayer(vid.videoUrl, vid.title)}
+                      <div class="bg-white rounded-2xl p-6 border border-nude-dark shadow-luxury space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <span class="px-3 py-1 rounded-full bg-nude text-bordo text-xs font-semibold">${escapeHtml(vid.category)}</span>
+                          <button onclick="toggleVideoCompleted('${vid.id}')" class="px-4 py-1.5 rounded-full text-xs font-bold ${done ? 'bg-bordo text-perola' : 'gold-btn'}">
+                            ${done ? '✓ Concluído' : 'Marcar como Concluído'}
+                          </button>
+                        </div>
+                        <h2 class="font-editorial text-2xl sm:text-3xl text-bordo font-semibold">${escapeHtml(vid.title)}</h2>
+                        <p class="text-xs text-ameixa/65">Mentoria: <strong>${escapeHtml(vid.mentor)}</strong> • Duração: ${escapeHtml(vid.duration)}</p>
+                        <p class="text-sm text-ameixa/85 leading-relaxed">${escapeHtml(vid.description)}</p>
+                        <p class="text-xs text-ameixa/70 break-all pt-2 border-t border-nude">
+                          Link direto: <a href="${escapeHtml(vid.videoUrl)}" target="_blank" rel="noopener noreferrer" class="text-bordo underline font-medium">${escapeHtml(vid.videoUrl)}</a>
+                        </p>
+                      </div>
+                    `;
+                  })()}
+                </div>
+
+                <div class="lg:col-span-4 space-y-3">
+                  <h3 class="font-editorial text-2xl text-bordo font-semibold">Biblioteca de Vídeos</h3>
+                  ${appState.data.videos.map(v => `
+                    <button
+                      onclick="appState.selectedVideoId = '${v.id}'; render();"
+                      class="w-full text-left p-4 rounded-2xl border transition-all ${appState.selectedVideoId === v.id ? 'bg-bordo text-perola border-bordo shadow-luxury' : 'bg-white text-ameixa border-nude-dark hover:border-bordo'}">
+                      <span class="block text-[11px] uppercase tracking-wider opacity-75">${escapeHtml(v.category)} • ${escapeHtml(v.duration)}</span>
+                      <span class="block font-editorial text-lg font-semibold mt-0.5">${escapeHtml(v.title)}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${appState.activeTab === 'chat' ? `
+              <div class="bg-white rounded-3xl p-6 sm:p-8 border border-nude-dark shadow-luxury space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-nude pb-4">
+                  <div>
+                    <h2 class="font-editorial text-3xl text-bordo font-semibold">Chat Exclusivo da Comunidade</h2>
+                    <p class="text-xs text-ameixa/70">Troca direta entre membras e administração</p>
+                  </div>
+                  <select onchange="appState.chatChannel = this.value; render();" class="px-4 py-2.5 rounded-xl bg-perola border border-nude-dark text-xs font-bold text-ameixa">
+                    <option value="geral" ${appState.chatChannel === 'geral' ? 'selected' : ''}>Canal Geral da Comunidade</option>
+                    ${appState.data.rooms.map(r => `
+                      <option value="${r.id}" ${appState.chatChannel === r.id ? 'selected' : ''}>${escapeHtml(r.name)}</option>
+                    `).join('')}
+                  </select>
+                </div>
+
+                <div id="chat-messages-box" class="h-80 overflow-y-auto bg-perola rounded-2xl p-4 border border-nude-dark space-y-3">
+                  ${(() => {
+                    const msgs = appState.data.messages.filter(m => m.channel === appState.chatChannel);
+                    if (!msgs.length) return `<p class="text-xs text-ameixa/60 text-center py-10">Nenhuma mensagem neste canal ainda.</p>`;
+                    return msgs.map(m => `
+                      <div class="bg-white rounded-2xl p-4 border border-nude-dark">
+                        <div class="flex items-center justify-between text-xs mb-1">
+                          <span class="font-bold text-bordo">${escapeHtml(m.userName)} ${m.userRole === 'admin' ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-nude text-[10px]">ADM</span>' : ''}</span>
+                          <span class="text-ameixa/55">${escapeHtml(m.time)}</span>
+                        </div>
+                        <p class="text-sm text-ameixa/85">${escapeHtml(m.text)}</p>
+                      </div>
+                    `).join('');
+                  })()}
+                </div>
+
+                <form onsubmit="handleSendMessage(event)" class="flex gap-2.5">
+                  <input type="text" name="messageInput" required placeholder="Escreva sua mensagem..." class="flex-1 px-4 py-3 rounded-xl bg-perola border border-nude-dark text-sm focus:outline-none focus:border-bordo" />
+                  <button type="submit" class="gold-btn px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider">Enviar</button>
+                </form>
+              </div>
+            ` : ''}
+
+            ${appState.activeTab === 'profile' ? `
+              <div class="bg-white rounded-3xl p-7 border border-nude-dark shadow-luxury max-w-2xl space-y-4">
+                <div class="flex items-center gap-4">
+                  <div class="w-14 h-14 rounded-2xl bg-bordo text-champanhe font-editorial text-2xl font-bold flex items-center justify-center">
+                    ${escapeHtml(user.avatarInitials)}
+                  </div>
+                  <div>
+                    <h2 class="font-editorial text-2xl text-bordo font-semibold">${escapeHtml(user.name)}</h2>
+                    <p class="text-xs text-ameixa/70">${escapeHtml(user.email)} • ${escapeHtml(user.specialty)}</p>
+                  </div>
+                </div>
+                <p class="text-sm text-ameixa/80">${escapeHtml(user.bio)}</p>
+                <div class="p-4 rounded-2xl bg-perola border border-champanhe/50 space-y-2">
+                  <p class="text-xs font-bold uppercase text-champanhe-dark">Link Particular Vio (10% Comissão) & IBAN</p>
+                  <input type="text" readonly value="${escapeHtml(affiliateLink)}" class="w-full px-3.5 py-2 rounded-xl bg-white border border-nude-dark text-xs font-mono text-bordo" />
+                  <p class="text-xs text-ameixa/75">IBAN: <strong class="font-mono">${escapeHtml(user.iban || 'Não informado')}</strong></p>
+                </div>
+                <div class="pt-3 border-t border-nude">
+                  <p class="text-xs font-bold uppercase tracking-wider text-ameixa/70 mb-2">Salas em que participa</p>
+                  <div class="flex flex-wrap gap-2">
+                    ${myRooms.length ? myRooms.map(r => `<span class="px-3 py-1 rounded-full bg-nude text-bordo text-xs font-semibold">${escapeHtml(r.name)}</span>`).join('') : '<span class="text-xs text-ameixa/60">Nenhuma sala selecionada ainda.</span>'}
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+
+            ${appState.activeTab === 'admin' && isAdmin ? `
+              <div class="space-y-8">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <h2 class="font-editorial text-3xl text-bordo font-semibold">Painel Administrativo (ADM)</h2>
+                    <p class="text-xs sm:text-sm text-ameixa/75">Visão completa de todas as usuárias, IBANs, salas em que participam, vídeos e atividades</p>
+                  </div>
+                  <button onclick="resetDemoData()" class="px-4 py-2 rounded-xl text-xs font-semibold border border-nude-dark bg-white text-ameixa hover:bg-nude">
+                    Restaurar Dados Padrão
+                  </button>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury">
+                  <h3 class="font-editorial text-2xl text-bordo font-semibold mb-4">Usuárias Cadastradas, IBANs e Salas em que Participam</h3>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                      <thead>
+                        <tr class="border-b border-nude-dark text-xs uppercase text-ameixa/70">
+                          <th class="py-3 px-3">Usuária</th>
+                          <th class="py-3 px-3">Perfil</th>
+                          <th class="py-3 px-3">Salas que Participa</th>
+                          <th class="py-3 px-3">Gerir Salas</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-nude">
+                        ${appState.data.users.map(u => {
+                          const uRooms = appState.data.rooms.filter(r => u.roomIds.includes(r.id));
+                          return `
+                            <tr>
+                              <td class="py-3.5 px-3">
+                                <p class="font-bold text-ameixa">${escapeHtml(u.name)}</p>
+                                <p class="text-xs text-ameixa/65">${escapeHtml(u.email)} • ${escapeHtml(u.specialty)}</p>
+                                <p class="text-[11px] font-mono text-bordo mt-0.5">IBAN: ${escapeHtml(u.iban || 'Não informado')} • ${escapeHtml(u.affiliateCode || generateAffiliateCode(u.email))}</p>
+                              </td>
+                              <td class="py-3.5 px-3">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${u.role === 'admin' ? 'bg-bordo text-perola' : 'bg-nude text-bordo'}">${u.role === 'admin' ? 'ADM' : 'MEMBRO'}</span>
+                              </td>
+                              <td class="py-3.5 px-3">
+                                <div class="flex flex-wrap gap-1">
+                                  ${uRooms.length ? uRooms.map(r => `<span class="px-2.5 py-0.5 rounded-full bg-nude text-bordo text-xs font-medium">${escapeHtml(r.name)}</span>`).join('') : '<span class="text-xs text-ameixa/50">Nenhuma</span>'}
+                                </div>
+                              </td>
+                              <td class="py-3.5 px-3">
+                                <div class="flex flex-wrap gap-1.5">
+                                  ${appState.data.rooms.map(r => {
+                                    const hasRoom = u.roomIds.includes(r.id);
+                                    return `
+                                      <button onclick="toggleRoomMembership('${r.id}', '${u.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${hasRoom ? 'bg-bordo text-perola' : 'bg-perola text-ameixa border border-nude-dark hover:border-bordo'}">
+                                        ${hasRoom ? '✓ ' : '+ '}${escapeHtml(r.name)}
+                                      </button>
+                                    `;
+                                  }).join('')}
+                                </div>
+                              </td>
+                            </tr>
+                          `;
+                        }).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-6">
+                  <form onsubmit="handleAdminAddVideo(event)" class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Cadastrar Vídeo com Link Direto</h3>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-ameixa mb-1">Título do Treinamento</label>
+                      <input type="text" name="title" required placeholder="Ex.: Estratégia de Vendas de Alto Valor" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Categoria</label>
+                        <input type="text" name="category" required placeholder="Ex.: Escala de Negócios" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Duração</label>
+                        <input type="text" name="duration" placeholder="35:00" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-ameixa mb-1">Mentora</label>
+                      <input type="text" name="mentor" placeholder="Nome da mentora" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-ameixa mb-1">Link Direto do Vídeo (YouTube, Vimeo ou .mp4)</label>
+                      <input type="url" name="videoUrl" required placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-ameixa mb-1">Descrição</label>
+                      <textarea name="description" rows="2" placeholder="Resumo do treinamento..." class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm"></textarea>
+                    </div>
+                    <button type="submit" class="gold-btn w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
+                      Publicar Vídeo na Biblioteca
+                    </button>
+                  </form>
+
+                  <div class="space-y-6">
+                    <form onsubmit="handleAdminAddRoom(event)" class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
+                      <h3 class="font-editorial text-2xl text-bordo font-semibold">Criar Nova Sala de Atividade</h3>
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Nome da Sala</label>
+                        <input type="text" name="name" required placeholder="Ex.: Sala de Parcerias" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                      </div>
+                      <div class="grid sm:grid-cols-2 gap-3">
+                        <div>
+                          <label class="block text-xs font-bold uppercase text-ameixa mb-1">Tag</label>
+                          <input type="text" name="tag" placeholder="Ex.: Comunidade" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                        </div>
+                        <div>
+                          <label class="block text-xs font-bold uppercase text-ameixa mb-1">Horário</label>
+                          <input type="text" name="schedule" placeholder="Ex.: Sextas • 18h00" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                        </div>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Propósito da Sala</label>
+                        <input type="text" name="subtitle" required placeholder="Objetivo desta sala..." class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                      </div>
+                      <button type="submit" class="bg-bordo text-perola hover:bg-bordo-light w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
+                        Criar Sala
+                      </button>
+                    </form>
+
+                    <form onsubmit="handleAdminAddActivity(event)" class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
+                      <h3 class="font-editorial text-2xl text-bordo font-semibold">Publicar Atividade em Sala</h3>
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Sala</label>
+                        <select name="roomId" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm">
+                          ${appState.data.rooms.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('')}
+                        </select>
+                      </div>
+                      <div class="grid sm:grid-cols-2 gap-3">
+                        <div>
+                          <label class="block text-xs font-bold uppercase text-ameixa mb-1">Título da Atividade</label>
+                          <input type="text" name="title" required placeholder="Ex.: Encontro de Networking" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                        </div>
+                        <div>
+                          <label class="block text-xs font-bold uppercase text-ameixa mb-1">Data / Horário</label>
+                          <input type="text" name="date" placeholder="Ex.: Quinta, 19h00" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                        </div>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Descrição</label>
+                        <input type="text" name="description" placeholder="Detalhes da atividade..." class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                      </div>
+                      <button type="submit" class="gold-btn w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
+                        Adicionar Atividade
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          </main>
+
+          <footer class="bg-ameixa text-nude/80 py-6 border-t border-champanhe/25 mt-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+              <span>© 2026 Ciclo de Excelência</span>
+              <span>Desenvolvido por <strong class="text-champanhe">Crearis Core Tech</strong></span>
+            </div>
+          </footer>
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById('app');
+      if (!root) return;
+
+      if (appState.view === 'landing') {
+        root.innerHTML = renderLandingPage();
+      } else if (appState.view === 'auth') {
+        root.innerHTML = renderAuthPage();
+      } else if (appState.view === 'success') {
+        root.innerHTML = renderSuccessPage();
+      } else {
+        root.innerHTML = renderPortalApp();
+      }
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    applyQueryNavigation();
+    render();
+  </script>
+</body>
+</html>

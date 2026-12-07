@@ -1,0 +1,14 @@
+# Arquivos do sistema e editores
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Variáveis de ambiente e dependências locais (caso existam)
+.env
+.env.*
+!.env.example
+node_modules/
+__pycache__/
+*.py[cod]

@@ -124,7 +124,8 @@
   <div id="app" class="min-h-screen flex flex-col"></div>
 
   <script>
-    const STORAGE_KEY = 'ciclo_excelencia_platform_v4';
+    const STORAGE_KEY = 'ciclo_excelencia_prod_v1';
+    const LEGACY_KEYS = ['ciclo_excelencia_platform_v4', 'ce_users_v1'];
     const ADMIN_INVITE_CODE = 'CREARIS-ADM-2026';
     const STRIPE_PAYMENT_LINK = 'https://buy.stripe.com/8x24gz3J6cA384d9461Nu03';
     const VIO_WHATSAPP_NUMBER = '17543244066';
@@ -132,6 +133,11 @@
     const VIO_BASE_URL = 'https://vio.creariscoretech.com';
     const VIO_PRICING_URL = 'https://vio.creariscoretech.com/#precos';
     const INITIAL_ROOM_ID = 'room-treinamento';
+
+    // Limpa chaves antigas com dados de demonstração do navegador
+    LEGACY_KEYS.forEach((k) => {
+      try { localStorage.removeItem(k); } catch (e) {}
+    });
 
     function normalizeIban(iban) {
       return (iban || '').replace(/\s+/g, '').toUpperCase();
@@ -159,84 +165,8 @@
       return `https://wa.me/${VIO_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     }
 
-    const DEFAULT_DATA = {
-      users: [
-        {
-          id: 'usr-adm-1',
-          name: 'Administradora Crearis',
-          email: 'adm@ciclodeexcelencia.com',
-          password: '123',
-          role: 'admin',
-          specialty: 'Gestão Executiva & Comunidade',
-          iban: 'PT50003300004521987654321',
-          affiliateCode: 'VIO10-CREARIS',
-          bio: 'Curadoria oficial e direção estratégica do Ciclo de Excelência.',
-          joinedAt: '10/01/2026',
-          avatarInitials: 'AC',
-          roomIds: ['room-treinamento', 'room-negocios', 'room-lideranca', 'room-conexoes', 'room-mastermind'],
-          completedVideos: ['vid-1', 'vid-2']
-        },
-        {
-          id: 'usr-mem-1',
-          name: 'Maria Silva',
-          email: 'maria@ciclodeexcelencia.com',
-          password: '123',
-          role: 'member',
-          specialty: 'CEO & Consultora de Negócios',
-          iban: 'PT50001800001234567890123',
-          affiliateCode: generateAffiliateCode('maria@ciclodeexcelencia.com'),
-          bio: 'Empreendedora apaixonada por escalar marcas femininas com propósito e autoridade.',
-          joinedAt: '14/02/2026',
-          avatarInitials: 'MS',
-          roomIds: ['room-treinamento'],
-          completedVideos: ['vid-1']
-        },
-        {
-          id: 'usr-mem-2',
-          name: 'Helena Vasconcelos',
-          email: 'helena@ateliervasconcelos.pt',
-          password: '123',
-          role: 'member',
-          specialty: 'Arquitetura & Design de Luxo',
-          iban: 'PT50000700009876543210987',
-          affiliateCode: generateAffiliateCode('helena@ateliervasconcelos.pt'),
-          bio: 'Fundadora do Atelier Vasconcelos, focada em projetos residenciais exclusivos.',
-          joinedAt: '22/02/2026',
-          avatarInitials: 'HV',
-          roomIds: ['room-treinamento', 'room-negocios', 'room-mastermind'],
-          completedVideos: ['vid-1', 'vid-3']
-        },
-        {
-          id: 'usr-mem-3',
-          name: 'Beatriz Monteiro',
-          email: 'beatriz@monteiroadv.com',
-          password: '123',
-          role: 'member',
-          specialty: 'Direito Empresarial & Governança',
-          iban: 'PT50003500001122334455667',
-          affiliateCode: generateAffiliateCode('beatriz@monteiroadv.com'),
-          bio: 'Sócia-diretora auxiliando mulheres líderes na estruturação societária.',
-          joinedAt: '03/03/2026',
-          avatarInitials: 'BM',
-          roomIds: ['room-treinamento', 'room-lideranca', 'room-conexoes'],
-          completedVideos: []
-        },
-        {
-          id: 'usr-mem-4',
-          name: 'Camila Alencar',
-          email: 'camila@alencarcapital.com',
-          password: '123',
-          role: 'member',
-          specialty: 'Investimentos & Gestão Patrimonial',
-          iban: 'PT50004500006655443322110',
-          affiliateCode: generateAffiliateCode('camila@alencarcapital.com'),
-          bio: 'Mentora de educação financeira executiva para fundadoras.',
-          joinedAt: '18/03/2026',
-          avatarInitials: 'CA',
-          roomIds: ['room-treinamento', 'room-negocios', 'room-mastermind', 'room-conexoes'],
-          completedVideos: ['vid-2']
-        }
-      ],
+    const INITIAL_PLATFORM_DATA = {
+      users: [],
       rooms: [
         {
           id: 'room-treinamento',
@@ -251,7 +181,7 @@
               title: 'Vio no WhatsApp (+1 754 324-4066) & Link Comercial de 10%',
               date: 'Liberado Agora',
               description: 'Use o Vio no WhatsApp para uso próprio e divulgue seu link comercial com 10% de comissão para o seu IBAN.',
-              participantsConfirmed: ['usr-mem-1']
+              participantsConfirmed: []
             }
           ]
         },
@@ -268,14 +198,14 @@
               title: 'Rodada de Pitch & Alianças Estratégicas',
               date: 'Próxima Terça, 19h30',
               description: 'Apresentação estruturada de 3 minutos do seu negócio para gerar indicações qualificadas dentro do clube.',
-              participantsConfirmed: ['usr-mem-1', 'usr-mem-2', 'usr-mem-4']
+              participantsConfirmed: []
             },
             {
               id: 'act-2',
               title: 'Desafio: Mapeamento de Margem & Ticket Premium',
               date: 'Entrega até Sexta-feira',
               description: 'Revisão prática da oferta principal com foco em posicionamento de alto valor.',
-              participantsConfirmed: ['usr-mem-1']
+              participantsConfirmed: []
             }
           ]
         },
@@ -292,7 +222,7 @@
               title: 'Workshop: Presença Executiva e Tomada de Decisão',
               date: 'Quinta-feira, 19h00',
               description: 'Dinâmica guiada sobre postura de comando, negociação de alto nível e equilíbrio emocional.',
-              participantsConfirmed: ['usr-mem-1', 'usr-mem-3']
+              participantsConfirmed: []
             }
           ]
         },
@@ -309,7 +239,7 @@
               title: 'Café & Conexão: Boas-vindas às Novas Membras',
               date: 'Quarta-feira, 09h00',
               description: 'Encontro íntimo para fortalecer laços, partilhar histórias e criar sinergias reais.',
-              participantsConfirmed: ['usr-mem-1', 'usr-mem-3', 'usr-mem-4']
+              participantsConfirmed: []
             }
           ]
         },
@@ -326,7 +256,7 @@
               title: 'Hot Seat Executivo: Expansão Internacional',
               date: 'Sábado, 10h00',
               description: 'Análise profunda de dois casos reais de expansão com mentoria coletiva.',
-              participantsConfirmed: ['usr-mem-2', 'usr-mem-4']
+              participantsConfirmed: []
             }
           ]
         }
@@ -363,63 +293,22 @@
           addedAt: '19/03/2026'
         }
       ],
-      messages: [
-        {
-          id: 'msg-1',
-          channel: 'geral',
-          userId: 'usr-adm-1',
-          userName: 'Administradora Crearis',
-          userRole: 'admin',
-          text: 'Sejam muito bem-vindas ao espaço exclusivo do Ciclo de Excelência! Usem este canal para partilhar conquistas, dúvidas e oportunidades.',
-          time: '09:30'
-        },
-        {
-          id: 'msg-2',
-          channel: 'geral',
-          userId: 'usr-mem-2',
-          userName: 'Helena Vasconcelos',
-          userRole: 'member',
-          text: 'Bom dia, mulheres! A mentoria sobre Posicionamento Estratégico transformou a apresentação da minha proposta comercial esta semana.',
-          time: '10:12'
-        },
-        {
-          id: 'msg-3',
-          channel: 'geral',
-          userId: 'usr-mem-1',
-          userName: 'Maria Silva',
-          userRole: 'member',
-          text: 'Que inspiração, Helena! Nos vemos hoje às 19h30 na Sala de Negócios para a nossa rodada de conexões.',
-          time: '10:45'
-        },
-        {
-          id: 'msg-4',
-          channel: 'room-negocios',
-          userId: 'usr-mem-4',
-          userName: 'Camila Alencar',
-          userRole: 'member',
-          text: 'Preparei o pitch de 3 minutos com os indicadores do último trimestre. Ansiosa pela troca!',
-          time: '11:05'
-        },
-        {
-          id: 'msg-5',
-          channel: 'room-lideranca',
-          userId: 'usr-mem-3',
-          userName: 'Beatriz Monteiro',
-          userRole: 'member',
-          text: 'Alguém já aplicou a matriz de delegação da aula 2? Tive excelentes resultados com a minha equipa jurídica.',
-          time: '11:20'
-        }
-      ]
+      messages: []
     };
 
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.rooms)) {
+            return parsed;
+          }
+        }
       } catch (e) {
         console.warn('Erro ao ler localStorage:', e);
       }
-      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      return JSON.parse(JSON.stringify(INITIAL_PLATFORM_DATA));
     }
 
     function saveState() {
@@ -489,11 +378,11 @@
     function escapeHtml(str) {
       if (!str) return '';
       return String(str)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, '');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function getInitials(name) {
@@ -657,7 +546,7 @@
 
       const affiliateCode = generateAffiliateCode(email);
       const newUser = {
-        id: 'usr-' + Date.now(),
+        id: (isAdminPortal ? 'adm-' : 'usr-') + Date.now(),
         name,
         email,
         password,
@@ -737,6 +626,30 @@
       appState.view = 'landing';
       appState.activeTab = 'dashboard';
       showToast('Sessão encerrada com segurança.');
+      render();
+    }
+
+    function toggleUserAdminRole(targetUserId) {
+      if (appState.currentUser?.role !== 'admin') {
+        showToast('Apenas administradoras podem alterar perfis.', 'error');
+        return;
+      }
+      const user = appState.data.users.find(u => u.id === targetUserId);
+      if (!user) return;
+
+      if (user.id === appState.currentUser.id) {
+        showToast('Não é possível remover o próprio acesso de ADM aqui.', 'error');
+        return;
+      }
+
+      user.role = user.role === 'admin' ? 'member' : 'admin';
+      if (user.role === 'admin') {
+        appState.data.rooms.forEach(r => {
+          if (!user.roomIds.includes(r.id)) user.roomIds.push(r.id);
+        });
+      }
+      saveState();
+      showToast(`${user.name} agora possui perfil ${user.role === 'admin' ? 'ADM' : 'MEMBRO'}.`);
       render();
     }
 
@@ -942,17 +855,6 @@
       saveState();
       form.reset();
       showToast(`Atividade adicionada à ${room.name}!`);
-      render();
-    }
-
-    function resetDemoData() {
-      localStorage.removeItem(STORAGE_KEY);
-      appState.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
-      if (appState.currentUser) {
-        const refreshed = appState.data.users.find(u => u.email === appState.currentUser.email);
-        appState.currentUser = refreshed || null;
-      }
-      showToast('Dados de demonstração restaurados ao padrão.');
       render();
     }
 
@@ -1211,7 +1113,7 @@
       const isRegister = appState.authMode === 'register';
       const defaultLoginEmail = appState.registeredSuccessEmail
         || localStorage.getItem('ce_last_registered_email')
-        || (isAdminPortal ? 'adm@ciclodeexcelencia.com' : 'maria@ciclodeexcelencia.com');
+        || '';
 
       return `
         <div class="min-h-screen flex flex-col justify-between bg-perola">
@@ -1320,13 +1222,13 @@
                     ` : `
                       <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Chave Exclusiva de Convite ADM</label>
-                        <input type="password" name="inviteCode" required placeholder="Insira a chave de ADM (ex.: CREARIS-ADM-2026)" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-champanhe/60 focus:outline-none focus:border-bordo text-sm" />
+                        <input type="password" name="inviteCode" required placeholder="Insira a chave exclusiva de ADM" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-champanhe/60 focus:outline-none focus:border-bordo text-sm" />
                       </div>
                     `}
 
                     <div>
                       <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Criar Senha</label>
-                      <input type="password" name="password" required minlength="3" placeholder="Mínimo 3 caracteres" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                      <input type="password" name="password" required minlength="4" placeholder="Crie uma senha segura" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
                     </div>
 
                     <button type="submit" class="gold-btn w-full py-3.5 rounded-xl text-xs font-bold uppercase tracking-widest">
@@ -1334,7 +1236,7 @@
                     </button>
                   </form>
                 ` : `
-                  <form onsubmit="handleLogin(event)" class="space-y-4">
+                  <form onsubmit="handleLogin(event)" autocomplete="off" class="space-y-4">
                     <div>
                       <h2 class="font-editorial text-3xl text-bordo font-semibold">
                         ${isAdminPortal ? 'Login Exclusivo de ADM' : 'Entrar na Comunidade'}
@@ -1348,12 +1250,12 @@
 
                     <div>
                       <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">E-mail</label>
-                      <input type="email" name="email" required value="${escapeHtml(defaultLoginEmail)}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                      <input type="email" name="email" required value="${escapeHtml(defaultLoginEmail)}" placeholder="seu@email.com" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
                     </div>
 
                     <div>
                       <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Senha</label>
-                      <input type="password" name="password" required value="123" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                      <input type="password" name="password" required placeholder="Digite a sua senha" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
                     </div>
 
                     <button type="submit" class="gold-btn w-full py-3.5 rounded-xl text-xs font-bold uppercase tracking-widest">
@@ -1376,10 +1278,13 @@
     }
 
     function renderSuccessPage() {
-      const targetEmail = (appState.registeredSuccessEmail || localStorage.getItem('ce_last_registered_email') || 'maria@ciclodeexcelencia.com').trim().toLowerCase();
-      const matchedUser = appState.data.users.find(u => u.email.toLowerCase() === targetEmail) || appState.data.users[1] || appState.data.users[0];
-      const affiliateLink = getUserAffiliateLink(matchedUser);
+      const targetEmail = (appState.registeredSuccessEmail || localStorage.getItem('ce_last_registered_email') || '').trim().toLowerCase();
+      const matchedUser = targetEmail
+        ? appState.data.users.find(u => u.email.toLowerCase() === targetEmail)
+        : null;
+      const affiliateLink = matchedUser ? getUserAffiliateLink(matchedUser) : VIO_PRICING_URL;
       const waUrl = getVioWhatsAppUrl(matchedUser);
+      const userEmailForLogin = matchedUser ? matchedUser.email : targetEmail;
 
       return `
         <div class="min-h-screen flex flex-col justify-between bg-perola">
@@ -1418,10 +1323,10 @@
                 <div class="p-4 rounded-2xl bg-perola border border-champanhe/60 space-y-2">
                   <p class="text-[11px] uppercase tracking-wider font-bold text-champanhe-dark">2. Link Particular Vio (10% Comissão)</p>
                   <input type="text" readonly value="${escapeHtml(affiliateLink)}" class="w-full px-3.5 py-2 rounded-xl bg-white border border-nude-dark text-xs font-mono text-bordo" />
-                  <p class="text-[11px] text-ameixa/75">IBAN registado: <strong class="font-mono">${escapeHtml(matchedUser.iban || 'Não informado')}</strong></p>
+                  <p class="text-[11px] text-ameixa/75">IBAN registado: <strong class="font-mono">${escapeHtml((matchedUser && matchedUser.iban) || 'Conforme cadastro')}</strong></p>
                 </div>
 
-                <button onclick="appState.registeredSuccessEmail = '${escapeHtml(matchedUser.email)}'; navigateTo('auth', 'login', 'member');" class="w-full bg-bordo hover:bg-bordo-light text-perola font-bold py-3.5 px-5 rounded-xl text-xs uppercase tracking-wider">
+                <button onclick="appState.registeredSuccessEmail = '${escapeHtml(userEmailForLogin)}'; navigateTo('auth', 'login', 'member');" class="w-full bg-bordo hover:bg-bordo-light text-perola font-bold py-3.5 px-5 rounded-xl text-xs uppercase tracking-wider">
                   Fazer Login na Plataforma Ciclo de Excelência →
                 </button>
               </div>
@@ -1678,7 +1583,7 @@
                 <div id="chat-messages-box" class="h-80 overflow-y-auto bg-perola rounded-2xl p-4 border border-nude-dark space-y-3">
                   ${(() => {
                     const msgs = appState.data.messages.filter(m => m.channel === appState.chatChannel);
-                    if (!msgs.length) return `<p class="text-xs text-ameixa/60 text-center py-10">Nenhuma mensagem neste canal ainda.</p>`;
+                    if (!msgs.length) return `<p class="text-xs text-ameixa/60 text-center py-10">Nenhuma mensagem neste canal ainda. Seja a primeira a escrever!</p>`;
                     return msgs.map(m => `
                       <div class="bg-white rounded-2xl p-4 border border-nude-dark">
                         <div class="flex items-center justify-between text-xs mb-1">
@@ -1729,21 +1634,18 @@
                 <div class="flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <h2 class="font-editorial text-3xl text-bordo font-semibold">Painel Administrativo (ADM)</h2>
-                    <p class="text-xs sm:text-sm text-ameixa/75">Visão completa de todas as usuárias, IBANs, salas em que participam, vídeos e atividades</p>
+                    <p class="text-xs sm:text-sm text-ameixa/75">Gestão de administradoras, membras reais, IBANs, salas, vídeos e atividades</p>
                   </div>
-                  <button onclick="resetDemoData()" class="px-4 py-2 rounded-xl text-xs font-semibold border border-nude-dark bg-white text-ameixa hover:bg-nude">
-                    Restaurar Dados Padrão
-                  </button>
                 </div>
 
                 <div class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury">
-                  <h3 class="font-editorial text-2xl text-bordo font-semibold mb-4">Usuárias Cadastradas, IBANs e Salas em que Participam</h3>
+                  <h3 class="font-editorial text-2xl text-bordo font-semibold mb-4">Usuárias Cadastradas, Perfis ADM/Membro, IBANs e Salas</h3>
                   <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-sm">
                       <thead>
                         <tr class="border-b border-nude-dark text-xs uppercase text-ameixa/70">
                           <th class="py-3 px-3">Usuária</th>
-                          <th class="py-3 px-3">Perfil</th>
+                          <th class="py-3 px-3">Perfil & Permissão</th>
                           <th class="py-3 px-3">Salas que Participa</th>
                           <th class="py-3 px-3">Gerir Salas</th>
                         </tr>
@@ -1751,6 +1653,7 @@
                       <tbody class="divide-y divide-nude">
                         ${appState.data.users.map(u => {
                           const uRooms = appState.data.rooms.filter(r => u.roomIds.includes(r.id));
+                          const isTargetAdmin = u.role === 'admin';
                           return `
                             <tr>
                               <td class="py-3.5 px-3">
@@ -1759,7 +1662,14 @@
                                 <p class="text-[11px] font-mono text-bordo mt-0.5">IBAN: ${escapeHtml(u.iban || 'Não informado')} • ${escapeHtml(u.affiliateCode || generateAffiliateCode(u.email))}</p>
                               </td>
                               <td class="py-3.5 px-3">
-                                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${u.role === 'admin' ? 'bg-bordo text-perola' : 'bg-nude text-bordo'}">${u.role === 'admin' ? 'ADM' : 'MEMBRO'}</span>
+                                <div class="flex flex-col items-start gap-1.5">
+                                  <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isTargetAdmin ? 'bg-bordo text-perola' : 'bg-nude text-bordo'}">${isTargetAdmin ? 'ADM' : 'MEMBRO'}</span>
+                                  ${u.id !== user.id ? `
+                                    <button onclick="toggleUserAdminRole('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-champanhe/60 text-bordo hover:bg-nude">
+                                      ${isTargetAdmin ? 'Remover ADM' : 'Promover a ADM'}
+                                    </button>
+                                  ` : '<span class="text-[11px] text-ameixa/50">Conta atual</span>'}
+                                </div>
                               </td>
                               <td class="py-3.5 px-3">
                                 <div class="flex flex-wrap gap-1">
@@ -1912,3 +1822,4 @@
   </script>
 </body>
 </html>
+Exibindo index.html…

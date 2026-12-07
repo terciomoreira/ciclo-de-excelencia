@@ -588,13 +588,53 @@
       const isAdminPortal = appState.authPortal === 'admin';
       const email = form.email.value.trim().toLowerCase();
       const password = form.password.value.trim();
+      const inviteCode = form.inviteCode ? form.inviteCode.value.trim() : '';
+
+      // Liberação direta pela chave de acesso exclusiva de ADM
+      if (isAdminPortal && inviteCode && inviteCode === ADMIN_INVITE_CODE) {
+        let adminUser = appState.data.users.find(u => u.email.toLowerCase() === email);
+        if (!adminUser) {
+          const fallbackName = email ? email.split('@')[0].replace(/[._-]+/g, ' ').replace(/ \w/g, c => c.toUpperCase()) : 'Administradora ADM';
+          adminUser = {
+            id: 'adm-' + Date.now(),
+            name: fallbackName || 'Administradora ADM',
+            email: email || 'admin@circulodeexcelencia.com',
+            password: password || 'adm-chave-2026',
+            role: 'admin',
+            specialty: 'Administração & Curadoria',
+            iban: '',
+            affiliateCode: generateAffiliateCode(email || 'admin@circulodeexcelencia.com'),
+            bio: 'Administradora autorizada do Círculo de Excelência via chave de acesso.',
+            joinedAt: new Date().toLocaleDateString('pt-PT'),
+            avatarInitials: getInitials(fallbackName || 'Administradora ADM'),
+            roomIds: appState.data.rooms.map(r => r.id),
+            completedVideos: []
+          };
+          appState.data.users.push(adminUser);
+        } else {
+          adminUser.role = 'admin';
+          if (password) adminUser.password = password;
+          appState.data.rooms.forEach(r => {
+            if (!Array.isArray(adminUser.roomIds)) adminUser.roomIds = [];
+            if (!adminUser.roomIds.includes(r.id)) adminUser.roomIds.push(r.id);
+          });
+        }
+        saveState();
+        loginUser(adminUser);
+        return;
+      }
 
       const user = appState.data.users.find(
         u => u.email.toLowerCase() === email && u.password === password
       );
 
       if (!user) {
-        showToast('E-mail ou senha incorretos.', 'error');
+        showToast(
+          isAdminPortal
+            ? 'E-mail ou senha incorretos, ou chave de acesso ADM inválida.'
+            : 'E-mail ou senha incorretos.',
+          'error'
+        );
         return;
       }
 
@@ -1254,9 +1294,16 @@
                     </div>
 
                     <div>
-                      <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Senha</label>
-                      <input type="password" name="password" required placeholder="Digite a sua senha" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                      <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Senha ${isAdminPortal ? '(opcional se usar a chave de acesso)' : ''}</label>
+                      <input type="password" name="password" ${isAdminPortal ? '' : 'required'} placeholder="Digite a sua senha" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
                     </div>
+
+                    ${isAdminPortal ? `
+                      <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Chave de Acesso ADM</label>
+                        <input type="password" name="inviteCode" placeholder="Ex.: CREARIS-ADM-2026" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-champanhe/60 focus:outline-none focus:border-bordo text-sm" />
+                      </div>
+                    ` : ''}
 
                     <button type="submit" class="gold-btn w-full py-3.5 rounded-xl text-xs font-bold uppercase tracking-widest">
                       ${isAdminPortal ? 'Entrar no Painel Exclusivo ADM' : 'Entrar na Plataforma'}

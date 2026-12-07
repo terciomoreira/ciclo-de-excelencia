@@ -11,6 +11,13 @@ const VIO_WHATSAPP_DISPLAY = '+1 (754) 324-4066';
 const VIO_BASE_URL = 'https://vio.creariscoretech.com';
 const STRIPE_PAYMENT_LINK = 'https://buy.stripe.com/8x24gz3J6cA384d9461Nu03';
 const INITIAL_ROOM_ID = 'sala-treinamento';
+const ALL_ROOM_IDS = [
+  'sala-treinamento',
+  'sala-negocios',
+  'sala-lideranca',
+  'sala-conexoes',
+  'sala-mastermind'
+];
 
 function normalizeIban(iban) {
   return (iban || '').replace(/\s+/g, '').toUpperCase();
@@ -41,40 +48,18 @@ function buildStripeCheckoutUrl(userOrEmail = '') {
     : STRIPE_PAYMENT_LINK;
 }
 
-const DEFAULT_USERS = [
-  {
-    id: 'adm-1',
-    name: 'Administradora Crearis Core Tech',
-    email: 'adm@ciclodeexcelencia.pt',
-    password: '123',
-    role: 'ADMIN',
-    iban: 'PT50003300004521987654321',
-    affiliateCode: 'VIO10-CREARIS',
-    subscriptionStatus: 'ATIVA',
-    monthlyPriceEur: 30,
-    rooms: ['sala-treinamento', 'sala-negocios', 'sala-lideranca', 'sala-conexoes', 'sala-mastermind']
-  },
-  {
-    id: 'usr-1',
-    name: 'Maria Silva',
-    email: 'maria@ciclodeexcelencia.pt',
-    password: '123',
-    role: 'MEMBER',
-    iban: 'PT50001800001234567890123',
-    affiliateCode: generateAffiliateCode('maria@ciclodeexcelencia.pt'),
-    subscriptionStatus: 'ATIVA',
-    monthlyPriceEur: 30,
-    rooms: ['sala-treinamento']
-  }
-];
+const DEFAULT_USERS = [];
 
 function getAllUsers() {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.USERS);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
   } catch (e) {}
   localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(DEFAULT_USERS));
-  return JSON.parse(JSON.stringify(DEFAULT_USERS));
+  return [];
 }
 
 function saveAllUsers(users) {
@@ -106,6 +91,33 @@ function registerMemberWithIban({ name, email, password, iban }) {
   users.push(newUser);
   saveAllUsers(users);
   return { ok: true, user: newUser };
+}
+
+function registerAdminUser({ name, email, password, iban, rooms }) {
+  const cleanEmail = (email || '').trim().toLowerCase();
+  const cleanIban = normalizeIban(iban);
+  const users = getAllUsers();
+
+  if (users.some(u => u.email.toLowerCase() === cleanEmail)) {
+    return { ok: false, error: 'Este e-mail já está cadastrado.' };
+  }
+
+  const adminUser = {
+    id: 'adm-' + Date.now(),
+    name: (name || '').trim(),
+    email: cleanEmail,
+    password: (password || '').trim(),
+    role: 'ADMIN',
+    iban: cleanIban,
+    affiliateCode: generateAffiliateCode(cleanEmail),
+    subscriptionStatus: 'ATIVA',
+    monthlyPriceEur: 30,
+    rooms: Array.isArray(rooms) && rooms.length ? rooms : ALL_ROOM_IDS
+  };
+
+  users.push(adminUser);
+  saveAllUsers(users);
+  return { ok: true, user: adminUser };
 }
 
 function updateUserIban(userId, iban) {

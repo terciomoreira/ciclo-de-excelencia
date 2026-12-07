@@ -1,10 +1,28 @@
+function toggleUserAdminRole(userId) {
+  if (typeof getAllUsers !== 'function' || typeof saveAllUsers !== 'function') return null;
+  const users = getAllUsers();
+  let updatedUser = null;
+
+  const nextUsers = users.map((u) => {
+    if (u.id === userId) {
+      const nextRole = u.role === 'ADMIN' ? 'MEMBER' : 'ADMIN';
+      updatedUser = { ...u, role: nextRole };
+      return updatedUser;
+    }
+    return u;
+  });
+
+  saveAllUsers(nextUsers);
+  return updatedUser;
+}
+
 function renderAdminUsersTable(containerEl, onToggleRoomCallback) {
   const users = getAllUsers();
   const rooms = getRooms();
 
   const rowsHtml = users
     .map((user) => {
-      const userRoomTags = user.rooms.length
+      const userRoomTags = Array.isArray(user.rooms) && user.rooms.length
         ? user.rooms
             .map((rId) => {
               const roomObj = rooms.find((r) => r.id === rId);
@@ -15,7 +33,7 @@ function renderAdminUsersTable(containerEl, onToggleRoomCallback) {
 
       const roomButtonsHtml = rooms
         .map((room) => {
-          const isMember = user.rooms.includes(room.id);
+          const isMember = Array.isArray(user.rooms) && user.rooms.includes(room.id);
           return `
             <button
               type="button"
@@ -30,18 +48,32 @@ function renderAdminUsersTable(containerEl, onToggleRoomCallback) {
         })
         .join('');
 
+      const priceEur = user.monthlyPriceEur || 30;
       const statusBadge =
         user.subscriptionStatus === 'ATIVA'
-          ? `<span class="tag tag-ativa">Ativa (25 €/mês)</span>`
-          : `<span class="tag tag-pendente">Pendente (25 €/mês)</span>`;
+          ? `<span class="tag tag-ativa">Ativa (${priceEur} €/mês)</span>`
+          : `<span class="tag tag-pendente">Pendente (${priceEur} €/mês)</span>`;
+
+      const isAdmin = user.role === 'ADMIN';
+      const roleButtonHtml = `
+        <button
+          type="button"
+          class="btn btn-sm ${isAdmin ? 'btn-bordo' : 'btn-outline-bordo'}"
+          style="margin-top:0.35rem;"
+          data-toggle-role-user="${user.id}"
+        >
+          ${isAdmin ? 'ADM (remover ADM)' : 'Promover a ADM'}
+        </button>
+      `;
 
       return `
         <tr>
           <td>
             <strong>${user.name}</strong><br />
             <span style="font-size:0.8rem;color:var(--texto-suave);">${user.email}</span><br />
-            <span class="tag tag-sala">${user.role === 'ADMIN' ? 'ADM' : 'MEMBRO'}</span>
-            ${statusBadge}
+            <span class="tag tag-sala">${isAdmin ? 'ADM' : 'MEMBRO'}</span>
+            ${statusBadge}<br />
+            ${roleButtonHtml}
           </td>
           <td>${userRoomTags}</td>
           <td>${roomButtonsHtml}</td>
@@ -75,7 +107,18 @@ function renderAdminUsersTable(containerEl, onToggleRoomCallback) {
       }
     });
   });
+
+  containerEl.querySelectorAll('[data-toggle-role-user]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetUserId = btn.getAttribute('data-toggle-role-user');
+      toggleUserAdminRole(targetUserId);
+      if (typeof onToggleRoomCallback === 'function') {
+        onToggleRoomCallback();
+      }
+    });
+  });
 }
+
 function getAdminVioLinksSummary() {
   const users = typeof getAllUsers === 'function' ? getAllUsers() : [];
   return users.map(function (u) {
@@ -91,4 +134,3 @@ function getAdminVioLinksSummary() {
     };
   });
 }
-

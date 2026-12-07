@@ -61,6 +61,11 @@ function renderAuthView(defaultTab = 'login') {
   document.getElementById('portal-view').classList.add('hidden');
   document.getElementById('auth-view').classList.remove('hidden');
 
+  const emailInput = document.getElementById('login-email');
+  const passInput = document.getElementById('login-password');
+  if (emailInput && defaultTab === 'login') emailInput.value = '';
+  if (passInput) passInput.value = '';
+
   populateRoomSelects();
   switchAuthTab(defaultTab);
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -108,10 +113,11 @@ function renderPortalView() {
   const rooms = getRooms();
   const videos = getVideos();
   const allUsers = getAllUsers();
+  const monthlyPrice = user.monthlyPriceEur || 30;
 
   document.getElementById('portal-user-name').textContent = `Bem-vinda, ${user.name}`;
   document.getElementById('portal-user-meta').textContent =
-    `Perfil: ${user.role === 'ADMIN' ? 'Administradora (ADM)' : 'Membro'} • Assinatura: 25 €/mês (${user.subscriptionStatus})`;
+    `Perfil: ${user.role === 'ADMIN' ? 'Administradora (ADM)' : 'Membro'} • Assinatura: ${monthlyPrice} €/mês (${user.subscriptionStatus})`;
 
   const subBanner = document.getElementById('subscription-guard-box');
   if (!hasActiveSubscription(user)) {
@@ -131,7 +137,7 @@ function renderPortalView() {
   document.getElementById('stats-row').innerHTML = `
     <div class="stat-card">
       <div>As Minhas Salas</div>
-      <div class="num">${user.rooms.length}</div>
+      <div class="num">${Array.isArray(user.rooms) ? user.rooms.length : 0}</div>
     </div>
     <div class="stat-card">
       <div>Salas Disponíveis</div>
@@ -167,7 +173,7 @@ function renderMemberRooms(user) {
 
   container.innerHTML = rooms
     .map((room) => {
-      const joined = user.rooms.includes(room.id);
+      const joined = canUserAccessRoom(user, room.id) && (Array.isArray(user.rooms) && user.rooms.includes(room.id));
       return `
         <div class="card">
           <span class="tag tag-sala">${room.category}</span>
@@ -247,7 +253,7 @@ function renderChatSection(user) {
 function renderAdminSection() {
   const tableContainer = document.getElementById('admin-users-table-wrap');
   renderAdminUsersTable(tableContainer, () => {
-    showToast('Salas da usuária atualizadas no painel ADM.');
+    showToast('Configurações de usuária atualizadas no painel ADM.');
     renderPortalView();
   });
 }
@@ -312,18 +318,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (res.ok) renderPortalView();
   });
 
-  document.getElementById('quick-login-member').addEventListener('click', () => {
-    const res = quickLoginByRole('MEMBER');
-    showToast(res.message);
-    if (res.ok) renderPortalView();
-  });
-
-  document.getElementById('quick-login-admin').addEventListener('click', () => {
-    const res = quickLoginByRole('ADMIN');
-    showToast(res.message);
-    if (res.ok) renderPortalView();
-  });
-
   document.getElementById('btn-logout').addEventListener('click', () => {
     logoutUser();
     showToast('Sessão encerrada.');
@@ -336,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const user = getSessionUser();
     if (!user) return;
     activateUserSubscription(user.id);
-    showToast('Subscrição de 25 €/mês ativada!');
+    showToast('Subscrição de 30 €/mês ativada!');
     renderPortalView();
   });
 
@@ -393,6 +387,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderPortalView();
   }
 });
+
 function canUserAccessRoom(user, roomId) {
   if (!user) return false;
   if (user.role === 'ADMIN') return true;
@@ -412,4 +407,3 @@ function redirectToCicloPayment(email) {
   const target = email ? baseUrl + '?prefilled_email=' + encodeURIComponent(email) : baseUrl;
   window.location.href = target;
 }
-

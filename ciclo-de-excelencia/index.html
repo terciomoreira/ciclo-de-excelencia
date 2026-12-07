@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ciclo de Excelência | Comunidade Privada de Mulheres</title>
+  <title>Círculo de Excelência | Comunidade Privada de Mulheres</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -124,7 +124,7 @@
   <div id="app" class="min-h-screen flex flex-col"></div>
 
   <script>
-    const STORAGE_KEY = 'ciclo_excelencia_prod_v1';
+    const STORAGE_KEY = 'circulo_excelencia_prod_v1';
     const LEGACY_KEYS = ['ciclo_excelencia_platform_v4', 'ce_users_v1'];
     const ADMIN_INVITE_CODE = 'CREARIS-ADM-2026';
     const STRIPE_PAYMENT_LINK = 'https://buy.stripe.com/8x24gz3J6cA384d9461Nu03';
@@ -161,7 +161,7 @@
 
     function getVioWhatsAppUrl(user) {
       const link = user ? getUserAffiliateLink(user) : VIO_PRICING_URL;
-      const msg = `Olá! Acabei de ativar minha conta no Ciclo de Excelência + Vio. Meu link comercial de 10%: ${link}`;
+      const msg = `Olá! Acabei de ativar minha conta no Círculo de Excelência + Vio. Meu link comercial de 10%: ${link}`;
       return `https://wa.me/${VIO_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     }
 
@@ -229,14 +229,14 @@
         {
           id: 'room-conexoes',
           name: 'Sala de Conexões',
-          subtitle: 'Networking intencional, acolhimento de novas membras e café virtual.',
+          subtitle: 'Networking intencional, acolhimento de novos membros e café virtual.',
           tag: 'Networking',
           schedule: 'Quartas-feiras • 09h00',
           icon: 'users',
           activities: [
             {
               id: 'act-4',
-              title: 'Café & Conexão: Boas-vindas às Novas Membras',
+              title: 'Café & Conexão: Boas-vindas às Novos Membros',
               date: 'Quarta-feira, 09h00',
               description: 'Encontro íntimo para fortalecer laços, partilhar histórias e criar sinergias reais.',
               participantsConfirmed: []
@@ -399,7 +399,7 @@
         <img
           src="assets/img/logo_circulo_de_excelencia_bordo.svg"
           onerror="this.src='assets/img/logo_circulo_de_excelencia_claro.svg'"
-          alt="Logo Ciclo de Excelência"
+          alt="Logo Círculo de Excelência"
           class="${sizeClass} rounded-xl object-cover border border-champanhe/50 shrink-0"
         />
       `;
@@ -413,7 +413,7 @@
               <img
                 src="assets/img/thumbnail-topo.jpg"
                 onerror="this.src='assets/img/thumbnail-topo.jpg.jpeg'"
-                alt="Banner Ciclo de Excelência"
+                alt="Banner Círculo de Excelência"
                 class="w-full max-h-[340px] object-contain object-center block"
               />
             </div>
@@ -555,8 +555,8 @@
         iban,
         affiliateCode,
         bio: isAdminPortal
-          ? `Administradora autorizada do Ciclo de Excelência (${specialty}).`
-          : `Membra do Ciclo de Excelência (${specialty}) • Link 10%: ${VIO_BASE_URL}/?ref=${affiliateCode}#precos`,
+          ? `Administradora autorizada do Círculo de Excelência (${specialty}).`
+          : `Membro do Círculo de Excelência (${specialty}) • Link 10%: ${VIO_BASE_URL}/?ref=${affiliateCode}#precos`,
         joinedAt: new Date().toLocaleDateString('pt-PT'),
         avatarInitials: getInitials(name),
         roomIds: isAdminPortal
@@ -779,7 +779,7 @@
         category,
         mentor,
         duration,
-        description: description || 'Treinamento exclusivo da comunidade Ciclo de Excelência.',
+        description: description || 'Treinamento exclusivo da comunidade Círculo de Excelência.',
         videoUrl,
         addedAt: new Date().toLocaleDateString('pt-PT')
       };
@@ -866,7 +866,7 @@
               ${renderMonogramSVG('w-11 h-11')}
               <div>
                 <span class="block font-editorial text-lg sm:text-xl tracking-[0.14em] text-bordo font-semibold leading-none">
-                  CICLO DE EXCELÊNCIA
+                  CÍRCULO DE EXCELÊNCIA
                 </span>
                 <span class="block text-[10px] tracking-[0.2em] uppercase text-ameixa/70 mt-1">
                   Comunidade Privada
@@ -908,7 +908,7 @@
                 O seu próximo nível começa nas <span class="gold-gradient-text italic">conexões certas</span>.
               </h1>
               <p class="text-nude/90 text-base sm:text-lg leading-relaxed max-w-2xl">
-                O <strong>Ciclo de Excelência</strong> é um ecossistema exclusivo criado para mulheres visionárias que desejam expandir seus negócios, aprimorar sua liderança e construir alianças estratégicas duradouras.
+                O <strong>Círculo de Excelência</strong> é um ecossistema exclusivo criado para mulheres visionárias que desejam expandir seus negócios, aprimorar sua liderança e construir alianças estratégicas duradouras.
               </p>
               <div class="flex flex-wrap items-center gap-3.5 pt-2">
                 <button onclick="navigateTo('auth', 'register', 'member')" class="gold-btn px-7 py-3.5 rounded-full text-xs font-bold uppercase tracking-widest inline-flex items-center gap-2">
@@ -938,7 +938,7 @@
                       class="w-11 h-11 rounded-xl object-cover border border-champanhe/40 shrink-0"
                     />
                     <div>
-                      <p class="font-editorial text-xl text-bordo font-semibold leading-tight">CICLO DE EXCELÊNCIA</p>
+                      <p class="font-editorial text-xl text-bordo font-semibold leading-tight">CÍRCULO DE EXCELÊNCIA</p>
                       <p class="text-[11px] text-ameixa/65">Clube Executivo Feminino</p>
                     </div>
                   </div>
@@ -957,7 +957,7 @@
                   </div>
                   <div class="p-3.5 rounded-2xl bg-perola border border-nude-dark">
                     <p class="font-bold text-bordo">Chat Exclusivo</p>
-                    <p class="text-ameixa/70 mt-0.5">Conexão direta entre membras</p>
+                    <p class="text-ameixa/70 mt-0.5">Conexão direta entre membros</p>
                   </div>
                   <div class="p-3.5 rounded-2xl bg-perola border border-nude-dark">
                     <p class="font-bold text-bordo">Vio & 10% Comissão</p>
@@ -984,7 +984,7 @@
                 Uma comunidade de mulheres. Uma rede de poder. Um movimento de crescimento.
               </h2>
               <p class="text-ameixa/80 text-sm sm:text-base leading-relaxed">
-                O <strong>Ciclo de Excelência</strong> é um clube privado de mulheres que desejam crescer, criar conexões estratégicas, desenvolver a sua liderança e ter acesso a oportunidades exclusivas em um ambiente seguro, sofisticado e orientado a resultados.
+                O <strong>Círculo de Excelência</strong> é um clube privado de mulheres que desejam crescer, criar conexões estratégicas, desenvolver a sua liderança e ter acesso a oportunidades exclusivas em um ambiente seguro, sofisticado e orientado a resultados.
               </p>
               <p class="text-ameixa/80 text-sm sm:text-base leading-relaxed">
                 Mais do que encontros pontuais, estruturamos uma jornada contínua onde cada participante integra salas de atividades de negócios, acede a treinamentos práticos e constrói uma rede de apoio genuína com outras líderes e empreendedoras.
@@ -1096,7 +1096,7 @@
 
         <footer class="bg-ameixa text-nude/80 py-8 border-t border-champanhe/25">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-            <span>© 2026 Ciclo de Excelência. Todos os direitos reservados.</span>
+            <span>© 2026 Círculo de Excelência. Todos os direitos reservados.</span>
             <div class="flex items-center gap-4">
               <button onclick="navigateTo('auth', 'login', 'admin')" class="text-champanhe-light/80 hover:text-champanhe underline">
                 Cadastro & Login Exclusivos ADM
@@ -1123,7 +1123,7 @@
                 ${renderMonogramSVG('w-11 h-11')}
                 <div>
                   <span class="block font-editorial text-xl tracking-[0.14em] text-champanhe font-semibold leading-none">
-                    CICLO DE EXCELÊNCIA
+                    CÍRCULO DE EXCELÊNCIA
                   </span>
                   <span class="block text-[10px] tracking-[0.2em] uppercase text-nude/80 mt-1">
                     ← Voltar ao site
@@ -1269,7 +1269,7 @@
 
           <footer class="bg-ameixa text-nude/80 py-6 border-t border-champanhe/25">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-              <span>© 2026 Ciclo de Excelência</span>
+              <span>© 2026 Círculo de Excelência</span>
               <span>Desenvolvido por <strong class="text-champanhe">Crearis Core Tech</strong></span>
             </div>
           </footer>
@@ -1292,7 +1292,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
               <button onclick="navigateTo('landing')" class="flex items-center gap-3 text-left">
                 ${renderMonogramSVG('w-11 h-11')}
-                <span class="font-editorial text-xl tracking-[0.14em] text-champanhe font-semibold">CICLO DE EXCELÊNCIA</span>
+                <span class="font-editorial text-xl tracking-[0.14em] text-champanhe font-semibold">CÍRCULO DE EXCELÊNCIA</span>
               </button>
               <button onclick="navigateTo('auth', 'login', 'member')" class="gold-btn px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider">
                 Fazer Login
@@ -1304,7 +1304,7 @@
             <div class="bg-white border border-nude-dark rounded-3xl overflow-hidden shadow-luxury">
               <div class="gold-arc-bg text-perola px-8 py-6 border-b border-champanhe/40">
                 <p class="text-[11px] uppercase tracking-[0.22em] text-champanhe-light font-semibold">Pós-Pagamento • Acesso Liberado</p>
-                <h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">Bem-vinda ao Ciclo de Excelência!</h1>
+                <h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">Bem-vinda ao Círculo de Excelência!</h1>
               </div>
 
               <div class="p-8 space-y-5">
@@ -1327,7 +1327,7 @@
                 </div>
 
                 <button onclick="appState.registeredSuccessEmail = '${escapeHtml(userEmailForLogin)}'; navigateTo('auth', 'login', 'member');" class="w-full bg-bordo hover:bg-bordo-light text-perola font-bold py-3.5 px-5 rounded-xl text-xs uppercase tracking-wider">
-                  Fazer Login na Plataforma Ciclo de Excelência →
+                  Fazer Login na Plataforma Círculo de Excelência →
                 </button>
               </div>
             </div>
@@ -1335,7 +1335,7 @@
 
           <footer class="bg-ameixa text-nude/80 py-6 border-t border-champanhe/25 text-xs">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between">
-              <span>© 2026 Ciclo de Excelência</span>
+              <span>© 2026 Círculo de Excelência</span>
               <span>Desenvolvido por <strong class="text-champanhe">Crearis Core Tech</strong></span>
             </div>
           </footer>
@@ -1371,7 +1371,7 @@
                 ${renderMonogramSVG('w-11 h-11')}
                 <div>
                   <span class="block font-editorial text-xl tracking-[0.14em] text-champanhe font-semibold leading-none">
-                    CICLO DE EXCELÊNCIA
+                    CÍRCULO DE EXCELÊNCIA
                   </span>
                   <span class="block text-[10px] tracking-[0.2em] uppercase text-nude/80 mt-1">
                     ${isAdmin ? 'Área Administrativa' : 'Área de Membro'}
@@ -1393,7 +1393,7 @@
               <div class="flex items-center gap-3">
                 <div class="hidden sm:block text-right">
                   <p class="text-xs font-bold text-perola">${escapeHtml(user.name)}</p>
-                  <p class="text-[11px] text-champanhe-light">${isAdmin ? 'Administradora' : 'Membra'}</p>
+                  <p class="text-[11px] text-champanhe-light">${isAdmin ? 'Administradora' : 'Membro'}</p>
                 </div>
                 <button onclick="logoutUser()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-champanhe/50 text-champanhe-light hover:bg-white/10">
                   Sair
@@ -1570,7 +1570,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-nude pb-4">
                   <div>
                     <h2 class="font-editorial text-3xl text-bordo font-semibold">Chat Exclusivo da Comunidade</h2>
-                    <p class="text-xs text-ameixa/70">Troca direta entre membras e administração</p>
+                    <p class="text-xs text-ameixa/70">Troca direta entre membros e administração</p>
                   </div>
                   <select onchange="appState.chatChannel = this.value; render();" class="px-4 py-2.5 rounded-xl bg-perola border border-nude-dark text-xs font-bold text-ameixa">
                     <option value="geral" ${appState.chatChannel === 'geral' ? 'selected' : ''}>Canal Geral da Comunidade</option>
@@ -1634,7 +1634,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <h2 class="font-editorial text-3xl text-bordo font-semibold">Painel Administrativo (ADM)</h2>
-                    <p class="text-xs sm:text-sm text-ameixa/75">Gestão de administradoras, membras reais, IBANs, salas, vídeos e atividades</p>
+                    <p class="text-xs sm:text-sm text-ameixa/75">Gestão de administradoras, membros reais, IBANs, salas, vídeos e atividades</p>
                   </div>
                 </div>
 
@@ -1790,7 +1790,7 @@
 
           <footer class="bg-ameixa text-nude/80 py-6 border-t border-champanhe/25 mt-auto">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-              <span>© 2026 Ciclo de Excelência</span>
+              <span>© 2026 Círculo de Excelência</span>
               <span>Desenvolvido por <strong class="text-champanhe">Crearis Core Tech</strong></span>
             </div>
           </footer>
@@ -1822,4 +1822,3 @@
   </script>
 </body>
 </html>
-Exibindo index.html…

@@ -1,3 +1,13 @@
+function escapeAdminHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"')
+    .replace(/'/g, '');
+}
+
 function toggleUserAdminRole(userId) {
   if (typeof getAllUsers !== 'function' || typeof saveAllUsers !== 'function') return null;
   const users = getAllUsers();
@@ -26,7 +36,8 @@ function renderAdminUsersTable(containerEl, onToggleRoomCallback) {
         ? user.rooms
             .map((rId) => {
               const roomObj = rooms.find((r) => r.id === rId);
-              return `<span class="tag tag-sala">${roomObj ? roomObj.title : rId}</span>`;
+              const label = roomObj ? roomObj.title : rId;
+              return `<span class="tag tag-sala">${escapeAdminHtml(label)}</span>`;
             })
             .join('')
         : `<span style="color:var(--texto-suave);font-size:0.8rem;">Nenhuma sala</span>`;
@@ -39,16 +50,16 @@ function renderAdminUsersTable(containerEl, onToggleRoomCallback) {
               type="button"
               class="btn btn-sm ${isMember ? 'btn-bordo' : 'btn-outline-bordo'}"
               style="margin:0.15rem;"
-              data-admin-user="${user.id}"
-              data-admin-room="${room.id}"
+              data-admin-user="${escapeAdminHtml(user.id)}"
+              data-admin-room="${escapeAdminHtml(room.id)}"
             >
-              ${isMember ? '✓ ' : '+ '}${room.title}
+              ${isMember ? '✓ ' : '+ '}${escapeAdminHtml(room.title)}
             </button>
           `;
         })
         .join('');
 
-      const priceEur = user.monthlyPriceEur || 30;
+      const priceEur = Number(user.monthlyPriceEur) || 30;
       const statusBadge =
         user.subscriptionStatus === 'ATIVA'
           ? `<span class="tag tag-ativa">Ativa (${priceEur} €/mês)</span>`
@@ -60,7 +71,7 @@ function renderAdminUsersTable(containerEl, onToggleRoomCallback) {
           type="button"
           class="btn btn-sm ${isAdmin ? 'btn-bordo' : 'btn-outline-bordo'}"
           style="margin-top:0.35rem;"
-          data-toggle-role-user="${user.id}"
+          data-toggle-role-user="${escapeAdminHtml(user.id)}"
         >
           ${isAdmin ? 'ADM (remover ADM)' : 'Promover a ADM'}
         </button>
@@ -69,8 +80,8 @@ function renderAdminUsersTable(containerEl, onToggleRoomCallback) {
       return `
         <tr>
           <td>
-            <strong>${user.name}</strong><br />
-            <span style="font-size:0.8rem;color:var(--texto-suave);">${user.email}</span><br />
+            <strong>${escapeAdminHtml(user.name)}</strong><br />
+            <span style="font-size:0.8rem;color:var(--texto-suave);">${escapeAdminHtml(user.email)}</span><br />
             <span class="tag tag-sala">${isAdmin ? 'ADM' : 'MEMBRO'}</span>
             ${statusBadge}<br />
             ${roleButtonHtml}
@@ -101,7 +112,9 @@ function renderAdminUsersTable(containerEl, onToggleRoomCallback) {
     btn.addEventListener('click', () => {
       const targetUserId = btn.getAttribute('data-admin-user');
       const targetRoomId = btn.getAttribute('data-admin-room');
-      toggleUserRoomMembership(targetUserId, targetRoomId);
+      if (typeof toggleUserRoomMembership === 'function') {
+        toggleUserRoomMembership(targetUserId, targetRoomId);
+      }
       if (typeof onToggleRoomCallback === 'function') {
         onToggleRoomCallback();
       }
@@ -129,7 +142,7 @@ function getAdminVioLinksSummary() {
       email: u.email,
       iban: u.iban || '',
       vioUrl: 'https://vio.creariscoretech.com/',
-      vioPricesUrl: 'https://vio.creariscoretech.com/#precos?ref=' + encodeURIComponent(code),
+      vioPricesUrl: 'https://vio.creariscoretech.com/?ref=' + encodeURIComponent(code) + '#precos',
       paymentUrl: 'https://buy.stripe.com/8x24gz3J6cA384d9461Nu03'
     };
   });

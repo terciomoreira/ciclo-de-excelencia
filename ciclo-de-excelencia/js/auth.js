@@ -36,7 +36,7 @@ function generateAffiliateCode(email) {
 
 function getAffiliateLinkForUser(user) {
   const code = (user && user.affiliateCode) || generateAffiliateCode(user && user.email);
-  return `${VIO_BASE_URL}/?ref=${encodeURIComponent(code)}`;
+  return `${VIO_BASE_URL}/?ref=${encodeURIComponent(code)}#precos`;
 }
 
 function buildStripeCheckoutUrl(userOrEmail = '') {
@@ -63,23 +63,29 @@ function getAllUsers() {
 }
 
 function saveAllUsers(users) {
-  localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+  localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(Array.isArray(users) ? users : []));
 }
 
 function registerMemberWithIban({ name, email, password, iban }) {
+  const cleanName = (name || '').trim();
   const cleanEmail = (email || '').trim().toLowerCase();
+  const cleanPassword = (password || '').trim();
   const cleanIban = normalizeIban(iban);
-  const users = getAllUsers();
 
-  if (users.some(u => u.email.toLowerCase() === cleanEmail)) {
+  if (!cleanName || !cleanEmail || !cleanPassword) {
+    return { ok: false, error: 'Preencha nome, e-mail e senha.' };
+  }
+
+  const users = getAllUsers();
+  if (users.some(u => (u.email || '').toLowerCase() === cleanEmail)) {
     return { ok: false, error: 'Este e-mail já está cadastrado.' };
   }
 
   const newUser = {
     id: 'usr-' + Date.now(),
-    name: (name || '').trim(),
+    name: cleanName,
     email: cleanEmail,
-    password: (password || '').trim(),
+    password: cleanPassword,
     role: 'MEMBER',
     iban: cleanIban,
     affiliateCode: generateAffiliateCode(cleanEmail),
@@ -94,19 +100,25 @@ function registerMemberWithIban({ name, email, password, iban }) {
 }
 
 function registerAdminUser({ name, email, password, iban, rooms }) {
+  const cleanName = (name || '').trim();
   const cleanEmail = (email || '').trim().toLowerCase();
+  const cleanPassword = (password || '').trim();
   const cleanIban = normalizeIban(iban);
-  const users = getAllUsers();
 
-  if (users.some(u => u.email.toLowerCase() === cleanEmail)) {
+  if (!cleanName || !cleanEmail || !cleanPassword) {
+    return { ok: false, error: 'Preencha nome, e-mail e senha.' };
+  }
+
+  const users = getAllUsers();
+  if (users.some(u => (u.email || '').toLowerCase() === cleanEmail)) {
     return { ok: false, error: 'Este e-mail já está cadastrado.' };
   }
 
   const adminUser = {
     id: 'adm-' + Date.now(),
-    name: (name || '').trim(),
+    name: cleanName,
     email: cleanEmail,
-    password: (password || '').trim(),
+    password: cleanPassword,
     role: 'ADMIN',
     iban: cleanIban,
     affiliateCode: generateAffiliateCode(cleanEmail),

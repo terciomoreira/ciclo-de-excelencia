@@ -14,7 +14,9 @@
   --sombra: 0 14px 35px rgba(42, 8, 16, 0.12);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;

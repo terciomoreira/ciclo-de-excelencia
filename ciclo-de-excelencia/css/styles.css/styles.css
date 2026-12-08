@@ -645,4 +645,92 @@ th {
     border-top: 1px solid rgba(197, 155, 95, 0.22);
   }
 }
+/* Margens laterais consistentes no layout e cabeçalho */
+.ce-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem clamp(1rem, 3vw, 2.5rem);
+}
+
+.ce-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.ce-header-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 0.3rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-inline: 0.25rem;
+}
+
+.ce-header-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.ce-header-nav-item {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.ce-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.ce-user-summary {
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Respiro lateral extra nas secções e containers principais */
+.section,
+.portal-shell,
+.auth-wrapper {
+  padding-inline: clamp(1rem, 3vw, 2.5rem);
+}
+
+@media (max-width: 1279px) {
+  .ce-header {
+    gap: 0.6rem;
+    padding: 0.65rem 1.25rem;
+  }
+
+  .ce-user-summary {
+    max-width: 120px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .ce-header {
+    flex-wrap: wrap;
+    padding: 0.65rem 1rem;
+  }
+
+  .ce-header-actions {
+    gap: 0.5rem;
+  }
+}
 

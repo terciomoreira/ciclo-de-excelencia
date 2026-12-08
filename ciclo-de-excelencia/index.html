@@ -175,7 +175,15 @@
           tag: 'Acesso Imediato',
           schedule: 'Disponível 24/7',
           icon: 'graduation-cap',
-          activities: []
+          activities: [
+            {
+              id: 'act-train-1',
+              title: 'Vio no WhatsApp (+1 754 324-4066) & Link Comercial de 10%',
+              date: 'Liberado Agora',
+              description: 'Use o Vio no WhatsApp para uso próprio e divulgue seu link comercial com 10% de comissão para o seu IBAN.',
+              participantsConfirmed: []
+            }
+          ]
         },
         {
           id: 'room-negocios',
@@ -184,7 +192,22 @@
           tag: 'Alta Performance',
           schedule: 'Terças-feiras • 19h30',
           icon: 'briefcase',
-          activities: []
+          activities: [
+            {
+              id: 'act-1',
+              title: 'Rodada de Pitch & Alianças Estratégicas',
+              date: 'Próxima Terça, 19h30',
+              description: 'Apresentação estruturada de 3 minutos do seu negócio para gerar indicações qualificadas dentro do clube.',
+              participantsConfirmed: []
+            },
+            {
+              id: 'act-2',
+              title: 'Desafio: Mapeamento de Margem & Ticket Premium',
+              date: 'Entrega até Sexta-feira',
+              description: 'Revisão prática da oferta principal com foco em posicionamento de alto valor.',
+              participantsConfirmed: []
+            }
+          ]
         },
         {
           id: 'room-lideranca',
@@ -193,7 +216,15 @@
           tag: 'Liderança Feminina',
           schedule: 'Quintas-feiras • 19h00',
           icon: 'crown',
-          activities: []
+          activities: [
+            {
+              id: 'act-3',
+              title: 'Workshop: Presença Executiva e Tomada de Decisão',
+              date: 'Quinta-feira, 19h00',
+              description: 'Dinâmica guiada sobre postura de comando, negociação de alto nível e equilíbrio emocional.',
+              participantsConfirmed: []
+            }
+          ]
         },
         {
           id: 'room-conexoes',
@@ -202,7 +233,15 @@
           tag: 'Networking',
           schedule: 'Quartas-feiras • 09h00',
           icon: 'users',
-          activities: []
+          activities: [
+            {
+              id: 'act-4',
+              title: 'Café & Conexão: Boas-vindas às Novos Membros',
+              date: 'Quarta-feira, 09h00',
+              description: 'Encontro íntimo para fortalecer laços, partilhar histórias e criar sinergias reais.',
+              participantsConfirmed: []
+            }
+          ]
         },
         {
           id: 'room-mastermind',
@@ -211,7 +250,15 @@
           tag: 'Conselho Exclusivo',
           schedule: 'Sábados Quinzenais • 10h00',
           icon: 'sparkles',
-          activities: []
+          activities: [
+            {
+              id: 'act-5',
+              title: 'Hot Seat Executivo: Expansão Internacional',
+              date: 'Sábado, 10h00',
+              description: 'Análise profunda de dois casos reais de expansão com mentoria coletiva.',
+              participantsConfirmed: []
+            }
+          ]
         }
       ],
       videos: [
@@ -246,19 +293,7 @@
           addedAt: '19/03/2026'
         }
       ],
-      messages: [],
-      liveMeetings: [
-        {
-          id: 'live-1',
-          title: 'Reunião Semanal de Alinhamento & Networking',
-          host: 'Direção Círculo de Excelência',
-          roomName: 'Sala de Treinamento',
-          schedule: 'Terças-feiras • 19h30',
-          status: 'live',
-          meetingUrl: 'https://meet.jit.si/CirculoDeExcelencia-SalaPrincipal',
-          description: 'Encontro ao vivo da comunidade para conexão, partilha estratégica e dúvidas em tempo real.'
-        }
-      ]
+      messages: []
     };
 
     function loadState() {
@@ -267,13 +302,6 @@
         if (saved) {
           const parsed = JSON.parse(saved);
           if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.rooms)) {
-            if (!parsed.cleanedGhostEventsV1) {
-              parsed.rooms.forEach(r => { r.activities = []; });
-              parsed.cleanedGhostEventsV1 = true;
-            }
-            if (!Array.isArray(parsed.liveMeetings)) {
-              parsed.liveMeetings = JSON.parse(JSON.stringify(INITIAL_PLATFORM_DATA.liveMeetings));
-            }
             return parsed;
           }
         }
@@ -301,7 +329,6 @@
       activeTab: 'dashboard',
       selectedRoomId: INITIAL_ROOM_ID,
       selectedVideoId: 'vid-1',
-      selectedLiveId: 'live-1',
       videoCategoryFilter: 'Todas',
       chatChannel: 'geral',
       mobileMenuOpen: false
@@ -309,39 +336,11 @@
 
     function applyQueryNavigation() {
       const params = new URLSearchParams(window.location.search);
-      const hash = (window.location.hash || '').toLowerCase();
-      const path = (window.location.pathname || '').toLowerCase();
       const emailParam = (params.get('email') || '').trim().toLowerCase();
-
-      if (params.get('pos_pagamento') === '1' || params.get('sucesso') === '1' || hash === '#sucesso' || path.endsWith('/sucesso')) {
+      if (params.get('pos_pagamento') === '1' || params.get('sucesso') === '1') {
         appState.view = 'success';
         if (emailParam) appState.registeredSuccessEmail = emailParam;
-      } else if (
-        params.get('tela') === 'ao-vivo' ||
-        params.get('tela') === 'reunioes' ||
-        hash === '#ao-vivo' ||
-        hash === '#reunioes' ||
-        path.endsWith('/ao-vivo') ||
-        path.endsWith('/reunioes')
-      ) {
-        if (appState.currentUser) {
-          appState.view = 'app';
-          appState.activeTab = 'live';
-        } else {
-          appState.view = 'auth';
-          appState.authPortal = 'member';
-          appState.authMode = 'login';
-          appState.postLoginTab = 'live';
-        }
-      } else if (params.get('tela') === 'cadastro' || hash === '#cadastro' || path.endsWith('/cadastro')) {
-        appState.view = 'auth';
-        appState.authPortal = 'member';
-        appState.authMode = 'register';
-      } else if (params.get('tela') === 'adm' || hash === '#adm' || path.endsWith('/adm')) {
-        appState.view = 'auth';
-        appState.authPortal = 'admin';
-        appState.authMode = 'login';
-      } else if (params.get('tela') === 'login' || hash === '#login' || path.endsWith('/login')) {
+      } else if (params.get('tela') === 'login') {
         appState.view = 'auth';
         appState.authPortal = 'member';
         appState.authMode = 'login';
@@ -421,96 +420,6 @@
           </div>
         </section>
       `;
-    }
-
-    function renderLivePlayer(url, title) {
-      if (!url) {
-        return `<div class="aspect-video bg-ameixa rounded-2xl flex items-center justify-center text-champanhe">Link da reunião ao vivo não configurado</div>`;
-      }
-      const ytLive = url.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-      if (ytLive && ytLive[1]) {
-        return `
-          <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-ameixa shadow-luxury border border-champanhe/40">
-            <iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytLive[1]}?autoplay=1&rel=0" title="${escapeHtml(title)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; camera; microphone" allowfullscreen></iframe>
-          </div>
-        `;
-      }
-      if (url.includes('meet.jit.si') || url.includes('whereby.com') || url.includes('daily.co')) {
-        return `
-          <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-ameixa shadow-luxury border border-champanhe/40">
-            <iframe class="w-full h-full" src="${escapeHtml(url)}" title="${escapeHtml(title)}" frameborder="0" allow="camera; microphone; fullscreen; display-capture; autoplay" allowfullscreen></iframe>
-          </div>
-        `;
-      }
-      return `
-        <div class="relative w-full aspect-video rounded-2xl overflow-hidden gold-arc-bg shadow-luxury border border-champanhe/40 flex flex-col items-center justify-center p-8 text-center">
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/90 text-white text-[11px] font-bold uppercase tracking-widest mb-4">
-            <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span> Sala de Vídeo Ao Vivo
-          </span>
-          <h4 class="font-editorial text-2xl sm:text-3xl text-perola mb-2">${escapeHtml(title)}</h4>
-          <p class="text-sm text-nude/85 max-w-md mb-6">Clique abaixo para entrar diretamente na videoconferência ao vivo (Zoom, Google Meet, Teams ou transmissão externa).</p>
-          <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="gold-btn px-7 py-3.5 rounded-full text-xs font-bold uppercase tracking-widest inline-flex items-center gap-2">
-            Entrar na Reunião Ao Vivo <i data-lucide="video" class="w-4 h-4"></i>
-          </a>
-        </div>
-      `;
-    }
-
-    function handleAdminAddLive(e) {
-      e.preventDefault();
-      const form = e.target;
-      const title = form.title.value.trim();
-      const host = form.host.value.trim() || 'Direção Círculo de Excelência';
-      const roomName = form.roomName.value.trim() || 'Geral';
-      const schedule = form.schedule.value.trim() || 'Agora / Ao Vivo';
-      const status = form.status.value || 'live';
-      const meetingUrl = form.meetingUrl.value.trim();
-      const description = form.description.value.trim();
-
-      if (!title || !meetingUrl) {
-        showToast('Preencha o título e o link da reunião/transmissão ao vivo.', 'error');
-        return;
-      }
-
-      const newLive = {
-        id: 'live-' + Date.now(),
-        title,
-        host,
-        roomName,
-        schedule,
-        status,
-        meetingUrl,
-        description: description || 'Reunião e transmissão ao vivo exclusiva para membros.'
-      };
-
-      if (!Array.isArray(appState.data.liveMeetings)) appState.data.liveMeetings = [];
-      appState.data.liveMeetings.unshift(newLive);
-      appState.selectedLiveId = newLive.id;
-      saveState();
-      form.reset();
-      showToast('Sala / transmissão ao vivo publicada!');
-      render();
-    }
-
-    function toggleLiveStatus(liveId) {
-      if (appState.currentUser?.role !== 'admin') return;
-      const item = (appState.data.liveMeetings || []).find(l => l.id === liveId);
-      if (!item) return;
-      item.status = item.status === 'live' ? 'scheduled' : 'live';
-      saveState();
-      showToast(`Status alterado para: ${item.status === 'live' ? 'AO VIVO' : 'AGENDADA'}.`);
-      render();
-    }
-
-    function deleteLiveMeeting(liveId) {
-      if (appState.currentUser?.role !== 'admin') return;
-      appState.data.liveMeetings = (appState.data.liveMeetings || []).filter(l => l.id !== liveId);
-      if (appState.selectedLiveId === liveId) {
-        appState.selectedLiveId = appState.data.liveMeetings[0]?.id || '';
-      }
-      saveState();
-      showToast('Reunião ao vivo removida.');
-      render();
     }
 
     function renderVideoPlayer(url, title) {
@@ -719,11 +628,6 @@
         u => u.email.toLowerCase() === email && u.password === password
       );
 
-      if (user && user.active === false) {
-        showToast('Esta conta está desativada pela administração.', 'error');
-        return;
-      }
-
       if (!user) {
         showToast(
           isAdminPortal
@@ -750,8 +654,7 @@
     function loginUser(user) {
       appState.currentUser = user;
       appState.view = 'app';
-      appState.activeTab = appState.postLoginTab || (user.role === 'admin' ? 'admin' : 'dashboard');
-      appState.postLoginTab = null;
+      appState.activeTab = user.role === 'admin' ? 'admin' : 'dashboard';
       appState.selectedRoomId = user.role === 'admin' ? 'room-negocios' : INITIAL_ROOM_ID;
       appState.registeredSuccessEmail = '';
       showToast(`Bem-vinda de volta, ${user.name}!`);
@@ -995,105 +898,6 @@
       render();
     }
 
-
-    function toggleParticipantActive(targetUserId) {
-      if (appState.currentUser?.role !== 'admin') {
-        showToast('Apenas administradoras podem alterar o status de participantes.', 'error');
-        return;
-      }
-      const u = appState.data.users.find(item => item.id === targetUserId);
-      if (!u) return;
-      if (u.id === appState.currentUser.id) {
-        showToast('Não é possível desativar a própria conta ADM aqui.', 'error');
-        return;
-      }
-      u.active = u.active === false ? true : false;
-      saveState();
-      showToast(`${u.name} foi ${u.active === false ? 'desativada/suspensa' : 'ativada'} com sucesso.`);
-      render();
-    }
-
-    function removeParticipant(targetUserId) {
-      if (appState.currentUser?.role !== 'admin') {
-        showToast('Apenas administradoras podem remover participantes.', 'error');
-        return;
-      }
-      const u = appState.data.users.find(item => item.id === targetUserId);
-      if (!u) return;
-      if (u.id === appState.currentUser.id) {
-        showToast('Não é possível remover a própria conta ADM.', 'error');
-        return;
-      }
-      appState.data.users = appState.data.users.filter(item => item.id !== targetUserId);
-      appState.data.rooms.forEach(r => {
-        r.activities.forEach(act => {
-          act.participantsConfirmed = (act.participantsConfirmed || []).filter(id => id !== targetUserId);
-        });
-      });
-      saveState();
-      showToast(`Participante "${u.name}" removida da plataforma.`);
-      render();
-    }
-
-    function deleteActivity(roomId, activityId) {
-      if (appState.currentUser?.role !== 'admin') {
-        showToast('Apenas administradoras podem retirar eventos/atividades.', 'error');
-        return;
-      }
-      const room = appState.data.rooms.find(r => r.id === roomId);
-      if (!room) return;
-      room.activities = room.activities.filter(a => a.id !== activityId);
-      saveState();
-      showToast(`Evento/atividade retirado da ${room.name}.`);
-      render();
-    }
-
-    function clearAllActivities() {
-      if (appState.currentUser?.role !== 'admin') {
-        showToast('Apenas administradoras podem limpar eventos/atividades.', 'error');
-        return;
-      }
-      appState.data.rooms.forEach(r => {
-        r.activities = [];
-      });
-      saveState();
-      showToast('Todos os eventos/atividades das salas foram retirados.');
-      render();
-    }
-
-    function deleteVideo(videoId) {
-      if (appState.currentUser?.role !== 'admin') {
-        showToast('Apenas administradoras podem retirar vídeos.', 'error');
-        return;
-      }
-      appState.data.videos = appState.data.videos.filter(v => v.id !== videoId);
-      if (appState.selectedVideoId === videoId) {
-        appState.selectedVideoId = appState.data.videos[0]?.id || '';
-      }
-      saveState();
-      showToast('Vídeo retirado da biblioteca.');
-      render();
-    }
-
-    function deleteRoom(roomId) {
-      if (appState.currentUser?.role !== 'admin') {
-        showToast('Apenas administradoras podem retirar salas.', 'error');
-        return;
-      }
-      const room = appState.data.rooms.find(r => r.id === roomId);
-      if (!room) return;
-      appState.data.rooms = appState.data.rooms.filter(r => r.id !== roomId);
-      appState.data.users.forEach(u => {
-        u.roomIds = (u.roomIds || []).filter(id => id !== roomId);
-      });
-      if (appState.selectedRoomId === roomId) {
-        appState.selectedRoomId = appState.data.rooms[0]?.id || '';
-      }
-      saveState();
-      showToast(`Sala "${room.name}" retirada.`);
-      render();
-    }
-
     function renderLandingPage() {
       return `
         <header class="sticky top-0 z-50 bg-perola/95 backdrop-blur border-b border-nude-dark text-ameixa">
@@ -1115,9 +919,6 @@
               <a href="#sobre-nos" class="hover:text-bordo transition-colors whitespace-nowrap">Sobre Nós</a>
               <a href="#a-comunidade" class="hover:text-bordo transition-colors whitespace-nowrap">A Comunidade</a>
               <a href="#salas-mentorias" class="hover:text-bordo transition-colors whitespace-nowrap">Salas & Mentorias</a>
-              <button onclick="openPortalWithTab('live')" class="hover:text-bordo transition-colors whitespace-nowrap inline-flex items-center gap-1.5 font-semibold text-bordo">
-                <span class="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span> Ao Vivo
-              </button>
               <a href="#por-que-fazer-parte" class="hover:text-bordo transition-colors whitespace-nowrap">Por que fazer parte?</a>
             </nav>
 
@@ -1318,7 +1119,7 @@
               <div class="gold-arc-bg text-perola rounded-3xl p-8 sm:p-10 border border-champanhe/40 shadow-luxury space-y-5">
                 <h3 class="font-editorial text-3xl sm:text-4xl font-semibold">Pronta para fazer parte?</h3>
                 <p class="text-nude/85 text-sm sm:text-base leading-relaxed">
-                  Faça o seu cadastro, conclua o pagamento no Stripe e aceda à comunidade privada, salas de atividades, vídeos, chat e link comercial do Vio.
+                  Faça o seu cadastro com o seu IBAN, conclua o pagamento no Stripe e aceda à comunidade privada, salas de atividades, vídeos, chat e link comercial do Vio.
                 </p>
                 <div class="flex flex-wrap gap-3 pt-2">
                   <button onclick="navigateTo('auth', 'register', 'member')" class="gold-btn px-7 py-3.5 rounded-full text-xs font-bold uppercase tracking-widest">
@@ -1453,12 +1254,17 @@
                       </div>
                     </div>
 
-                    ${isAdminPortal ? `
+                    ${!isAdminPortal ? `
+                      <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">IBAN (para receber 10% de comissão nas vendas do Vio)</label>
+                        <input type="text" name="iban" required placeholder="Ex.: PT50000000000000000000000" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-champanhe/60 focus:outline-none focus:border-bordo text-sm uppercase" />
+                      </div>
+                    ` : `
                       <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Chave Exclusiva de Convite ADM</label>
                         <input type="password" name="inviteCode" required placeholder="Insira a chave exclusiva de ADM" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-champanhe/60 focus:outline-none focus:border-bordo text-sm" />
                       </div>
-                      }
+                    `}
 
                     <div>
                       <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Criar Senha</label>
@@ -1550,7 +1356,7 @@
 
               <div class="p-8 space-y-5">
                 <p class="text-xs sm:text-sm text-ameixa/85 leading-relaxed">
-                  Você já pode usar o <strong>Vio</strong> no WhatsApp para uso próprio, divulgar o seu link comercial do Vio (<strong>${VIO_PRICING_URL}</strong>) com <strong>10% de comissão</strong> (o IBAN será solicitado posteriormente em link à parte) e fazer o <strong>login</strong> na plataforma.
+                  Você já pode usar o <strong>Vio</strong> no WhatsApp para uso próprio, divulgar o seu link comercial do Vio (<strong>${VIO_PRICING_URL}</strong>) com <strong>10% de comissão</strong> para o seu <strong>IBAN</strong> e fazer o <strong>login</strong> na plataforma.
                 </p>
 
                 <div class="p-4 rounded-2xl bg-perola border border-nude-dark space-y-2">
@@ -1564,7 +1370,7 @@
                 <div class="p-4 rounded-2xl bg-perola border border-champanhe/60 space-y-2">
                   <p class="text-[11px] uppercase tracking-wider font-bold text-champanhe-dark">2. Link Particular Vio (10% Comissão)</p>
                   <input type="text" readonly value="${escapeHtml(affiliateLink)}" class="w-full px-3.5 py-2 rounded-xl bg-white border border-nude-dark text-xs font-mono text-bordo" />
-                  <p class="text-[11px] text-ameixa/75">O cadastro de IBAN para recebimento das comissões de 10% será enviado em um link à parte.</p>
+                  <p class="text-[11px] text-ameixa/75">IBAN registado: <strong class="font-mono">${escapeHtml((matchedUser && matchedUser.iban) || 'Conforme cadastro')}</strong></p>
                 </div>
 
                 <button onclick="appState.registeredSuccessEmail = '${escapeHtml(userEmailForLogin)}'; navigateTo('auth', 'login', 'member');" class="w-full bg-bordo hover:bg-bordo-light text-perola font-bold py-3.5 px-5 rounded-xl text-xs uppercase tracking-wider">
@@ -1591,7 +1397,6 @@
       const isAdmin = user.role === 'admin';
       const navItems = [
         { id: 'dashboard', label: 'Início', icon: 'layout-dashboard' },
-        { id: 'live', label: 'Ao Vivo & Reuniões', icon: 'radio' },
         { id: 'rooms', label: 'Salas de Atividades', icon: 'door-open' },
         { id: 'videos', label: 'Treinamentos em Vídeo', icon: 'play-circle' },
         { id: 'chat', label: 'Chat Exclusivo', icon: 'message-square' },
@@ -1671,8 +1476,7 @@
                   <p class="text-sm text-nude/85 mt-2">${escapeHtml(user.specialty)} • ${myRooms.length} sala(s) ativa(s)</p>
                 </div>
                 <div class="flex flex-wrap gap-3">
-                  <button onclick="setActiveTab('live')" class="gold-btn px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-red-700 animate-pulse"></span> Sala Ao Vivo</button>
-                  <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-champanhe/50 text-perola hover:bg-white/10">Vio no WhatsApp</a>
+                  <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="gold-btn px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider">Vio no WhatsApp</a>
                   <button onclick="setActiveTab('rooms')" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-champanhe/50 text-perola hover:bg-white/10">Ver Salas</button>
                   <button onclick="setActiveTab('videos')" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-champanhe/50 text-perola hover:bg-white/10">Treinamentos</button>
                   <button onclick="setActiveTab('chat')" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-champanhe/50 text-perola hover:bg-white/10">Abrir Chat</button>
@@ -1692,72 +1496,6 @@
                   <p class="text-xs uppercase tracking-wider text-ameixa/65 font-semibold">Mensagens no Chat</p>
                   <p class="font-editorial text-4xl text-bordo font-bold mt-1">${appState.data.messages.length}</p>
                 </div>
-              </div>
-            ` : ''}
-
-            ${appState.activeTab === 'live' ? `
-              <div class="space-y-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950 text-perola text-[11px] font-bold uppercase tracking-wider mb-1">
-                      <span class="w-2 h-2 rounded-full bg-red-400 animate-pulse"></span> Rota Direta: #ao-vivo
-                    </span>
-                    <h2 class="font-editorial text-3xl text-bordo font-semibold">Vídeos ao Vivo & Reuniões da Comunidade</h2>
-                    <p class="text-xs sm:text-sm text-ameixa/75">Participe das reuniões por vídeo, transmissões ao vivo e encontros em tempo real.</p>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <button onclick="navigator.clipboard && navigator.clipboard.writeText(window.location.origin + window.location.pathname + '#ao-vivo'); showToast('Link da rota #ao-vivo copiado!');" class="px-4 py-2.5 rounded-xl text-xs font-bold border border-champanhe/60 text-bordo bg-white hover:bg-nude">
-                      Copiar Link #ao-vivo
-                    </button>
-                    ${isAdmin ? `<button onclick="setActiveTab('admin')" class="gold-btn px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">+ Agendar / Abrir Live</button>` : ''}
-                  </div>
-                </div>
-
-                ${(() => {
-                  const lives = appState.data.liveMeetings || [];
-                  if (!lives.length) {
-                    return `<div class="bg-white rounded-3xl p-8 border border-nude-dark shadow-luxury text-center text-sm text-ameixa/70">Nenhuma reunião ao vivo agendada no momento.</div>`;
-                  }
-                  const activeLive = lives.find(l => l.id === appState.selectedLiveId) || lives[0];
-                  return `
-                    <div class="grid lg:grid-cols-12 gap-7">
-                      <div class="lg:col-span-8 space-y-4">
-                        ${renderLivePlayer(activeLive.meetingUrl, activeLive.title)}
-                        <div class="bg-white rounded-2xl p-6 border border-nude-dark shadow-luxury space-y-3">
-                          <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="px-3 py-1 rounded-full text-xs font-bold ${activeLive.status === 'live' ? 'bg-red-600 text-white' : 'bg-nude text-bordo'}">
-                              ${activeLive.status === 'live' ? '● AO VIVO AGORA' : 'AGENDADA'}
-                            </span>
-                            <a href="${escapeHtml(activeLive.meetingUrl)}" target="_blank" rel="noopener noreferrer" class="gold-btn px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5">
-                              Abrir em Nova Janela <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                            </a>
-                          </div>
-                          <h3 class="font-editorial text-2xl sm:text-3xl text-bordo font-semibold">${escapeHtml(activeLive.title)}</h3>
-                          <p class="text-xs text-ameixa/65">Anfitriã: <strong>${escapeHtml(activeLive.host)}</strong> • Sala: <strong>${escapeHtml(activeLive.roomName)}</strong> • ${escapeHtml(activeLive.schedule)}</p>
-                          <p class="text-sm text-ameixa/85 leading-relaxed">${escapeHtml(activeLive.description)}</p>
-                        </div>
-                      </div>
-
-                      <div class="lg:col-span-4 space-y-3">
-                        <h4 class="font-editorial text-2xl text-bordo font-semibold">Salas & Reuniões Ao Vivo</h4>
-                        ${lives.map(l => `
-                          <button
-                            onclick="appState.selectedLiveId = '${l.id}'; render();"
-                            class="w-full text-left p-4 rounded-2xl border transition-all ${activeLive.id === l.id ? 'bg-bordo text-perola border-bordo shadow-luxury' : 'bg-white text-ameixa border-nude-dark hover:border-bordo'}">
-                            <div class="flex items-center justify-between gap-2 mb-1">
-                              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${l.status === 'live' ? 'bg-red-600 text-white' : 'bg-champanhe/25 text-champanhe-dark'}">
-                                ${l.status === 'live' ? '● AO VIVO' : 'AGENDADA'}
-                              </span>
-                              <span class="text-[11px] opacity-75">${escapeHtml(l.schedule)}</span>
-                            </div>
-                            <span class="block font-editorial text-lg font-semibold mt-1">${escapeHtml(l.title)}</span>
-                            <span class="block text-xs opacity-75 mt-0.5">${escapeHtml(l.roomName)}</span>
-                          </button>
-                        `).join('')}
-                      </div>
-                    </div>
-                  `;
-                })()}
               </div>
             ` : ''}
 
@@ -1925,9 +1663,9 @@
                 </div>
                 <p class="text-sm text-ameixa/80">${escapeHtml(user.bio)}</p>
                 <div class="p-4 rounded-2xl bg-perola border border-champanhe/50 space-y-2">
-                  <p class="text-xs font-bold uppercase text-champanhe-dark">Link Particular Vio (10% Comissão)</p>
+                  <p class="text-xs font-bold uppercase text-champanhe-dark">Link Particular Vio (10% Comissão) & IBAN</p>
                   <input type="text" readonly value="${escapeHtml(affiliateLink)}" class="w-full px-3.5 py-2 rounded-xl bg-white border border-nude-dark text-xs font-mono text-bordo" />
-                  <p class="text-xs text-ameixa/75">Recebimento de comissões: o IBAN será preenchido posteriormente em link dedicado.</p>
+                  <p class="text-xs text-ameixa/75">IBAN: <strong class="font-mono">${escapeHtml(user.iban || 'Não informado')}</strong></p>
                 </div>
                 <div class="pt-3 border-t border-nude">
                   <p class="text-xs font-bold uppercase tracking-wider text-ameixa/70 mb-2">Salas em que participa</p>
@@ -1974,17 +1712,9 @@
                                 <div class="flex flex-col items-start gap-1.5">
                                   <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isTargetAdmin ? 'bg-bordo text-perola' : 'bg-nude text-bordo'}">${isTargetAdmin ? 'ADM' : 'MEMBRO'}</span>
                                   ${u.id !== user.id ? `
-                                    <div class="flex flex-wrap gap-1">
-                                      <button onclick="toggleUserAdminRole('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-champanhe/60 text-bordo hover:bg-nude">
-                                        ${isTargetAdmin ? 'Remover ADM' : 'Promover a ADM'}
-                                      </button>
-                                      <button onclick="toggleParticipantActive('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-nude-dark text-ameixa hover:bg-nude">
-                                        ${u.active === false ? 'Ativar' : 'Desativar'}
-                                      </button>
-                                      <button onclick="removeParticipant('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-950 text-perola hover:bg-red-900">
-                                        Remover
-                                      </button>
-                                    </div>
+                                    <button onclick="toggleUserAdminRole('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-champanhe/60 text-bordo hover:bg-nude">
+                                      ${isTargetAdmin ? 'Remover ADM' : 'Promover a ADM'}
+                                    </button>
                                   ` : '<span class="text-[11px] text-ameixa/50">Conta atual</span>'}
                                 </div>
                               </td>
@@ -2099,149 +1829,6 @@
                         Adicionar Atividade
                       </button>
                     </form>
-                  </div>
-                </div>
-
-                <!-- Gestão Completa de Eventos / Atividades -->
-                <div class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
-                  <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h3 class="font-editorial text-2xl text-bordo font-semibold">Eventos / Atividades nas Salas</h3>
-                      <p class="text-xs text-ameixa/70">Retire eventos indesejados ou limpe todos os eventos cadastrados</p>
-                    </div>
-                    <button onclick="clearAllActivities()" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-950 text-perola hover:bg-red-900">
-                      Retirar Todos os Eventos
-                    </button>
-                  </div>
-                  <div class="space-y-3">
-                    ${(() => {
-                      const allActs = [];
-                      appState.data.rooms.forEach(r => {
-                        (r.activities || []).forEach(a => allActs.push({ room: r, act: a }));
-                      });
-                      if (!allActs.length) {
-                        return '<p class="text-xs text-ameixa/60 py-4">Nenhum evento/atividade ativo nas salas no momento.</p>';
-                      }
-                      return allActs.map(({ room, act }) => `
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-perola border border-nude-dark">
-                          <div>
-                            <span class="text-[11px] font-bold uppercase text-champanhe-dark">${escapeHtml(room.name)} • ${escapeHtml(act.date)}</span>
-                            <p class="font-bold text-bordo text-sm">${escapeHtml(act.title)}</p>
-                            <p class="text-xs text-ameixa/75">${escapeHtml(act.description)}</p>
-                          </div>
-                          <button onclick="deleteActivity('${room.id}', '${act.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-red-950 text-perola hover:bg-red-900 shrink-0">
-                            Retirar Evento
-                          </button>
-                        </div>
-                      `).join('');
-                    })()}
-                  </div>
-                </div>
-
-                <!-- Gestão de Vídeos ao Vivo e Reuniões ao Vivo -->
-                <div class="grid lg:grid-cols-12 gap-6">
-                  <form onsubmit="handleAdminAddLive(event)" class="lg:col-span-5 bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
-                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Criar Reunião / Vídeo Ao Vivo</h3>
-                    <div>
-                      <label class="block text-xs font-bold uppercase text-ameixa mb-1">Título da Reunião ou Live</label>
-                      <input type="text" name="title" required placeholder="Ex.: Mentoria ao Vivo de Negócios" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
-                    </div>
-                    <div class="grid sm:grid-cols-2 gap-3">
-                      <div>
-                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Sala Relacionada</label>
-                        <input type="text" name="roomName" placeholder="Ex.: Sala de Negócios" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
-                      </div>
-                      <div>
-                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Status</label>
-                        <select name="status" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm">
-                          <option value="live">Ao Vivo Agora</option>
-                          <option value="scheduled">Agendada</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div class="grid sm:grid-cols-2 gap-3">
-                      <div>
-                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Anfitriã</label>
-                        <input type="text" name="host" placeholder="Nome da anfitriã" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
-                      </div>
-                      <div>
-                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Data / Horário</label>
-                        <input type="text" name="schedule" placeholder="Ex.: Hoje • 20h00" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
-                      </div>
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold uppercase text-ameixa mb-1">Link da Sala / Transmissão (Jitsi, Zoom, Meet, YouTube Live)</label>
-                      <input type="url" name="meetingUrl" required placeholder="https://meet.jit.si/SuaSala ou https://zoom.us/j/..." class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold uppercase text-ameixa mb-1">Descrição</label>
-                      <textarea name="description" rows="2" placeholder="Pauta da reunião ao vivo..." class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm"></textarea>
-                    </div>
-                    <button type="submit" class="gold-btn w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
-                      Publicar na Rota Ao Vivo
-                    </button>
-                  </form>
-
-                  <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-3">
-                    <div class="flex items-center justify-between">
-                      <h3 class="font-editorial text-2xl text-bordo font-semibold">Reuniões & Lives Ativas</h3>
-                      <span class="text-xs font-mono text-bordo bg-nude px-2.5 py-1 rounded-lg">#ao-vivo</span>
-                    </div>
-                    ${(appState.data.liveMeetings || []).length ? (appState.data.liveMeetings || []).map(l => `
-                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-perola border border-nude-dark">
-                        <div>
-                          <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${l.status === 'live' ? 'bg-red-600 text-white' : 'bg-nude text-bordo'}">
-                              ${l.status === 'live' ? 'AO VIVO' : 'AGENDADA'}
-                            </span>
-                            <span class="text-xs text-ameixa/65">${escapeHtml(l.roomName)} • ${escapeHtml(l.schedule)}</span>
-                          </div>
-                          <p class="font-bold text-bordo text-sm mt-1">${escapeHtml(l.title)}</p>
-                          <p class="text-[11px] font-mono text-ameixa/70 break-all">${escapeHtml(l.meetingUrl)}</p>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                          <button onclick="toggleLiveStatus('${l.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-champanhe/60 text-bordo hover:bg-nude">
-                            ${l.status === 'live' ? 'Pausar' : 'Iniciar Live'}
-                          </button>
-                          <button onclick="deleteLiveMeeting('${l.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-red-950 text-perola hover:bg-red-900">
-                            Retirar
-                          </button>
-                        </div>
-                      </div>
-                    `).join('') : '<p class="text-xs text-ameixa/60">Nenhuma reunião ao vivo cadastrada.</p>'}
-                  </div>
-                </div>
-
-                <!-- Gestão Completa de Vídeos e Salas -->
-                <div class="grid lg:grid-cols-2 gap-6">
-                  <div class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-3">
-                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Vídeos Cadastrados</h3>
-                    ${appState.data.videos.length ? appState.data.videos.map(v => `
-                      <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-perola border border-nude-dark">
-                        <div>
-                          <p class="font-bold text-bordo text-sm">${escapeHtml(v.title)}</p>
-                          <p class="text-xs text-ameixa/65">${escapeHtml(v.category)} • ${escapeHtml(v.duration)}</p>
-                        </div>
-                        <button onclick="deleteVideo('${v.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-red-950 text-perola hover:bg-red-900 shrink-0">
-                          Retirar Vídeo
-                        </button>
-                      </div>
-                    `).join('') : '<p class="text-xs text-ameixa/60">Nenhum vídeo na biblioteca.</p>'}
-                  </div>
-
-                  <div class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-3">
-                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Salas da Comunidade</h3>
-                    ${appState.data.rooms.length ? appState.data.rooms.map(r => `
-                      <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-perola border border-nude-dark">
-                        <div>
-                          <p class="font-bold text-bordo text-sm">${escapeHtml(r.name)}</p>
-                          <p class="text-xs text-ameixa/65">${escapeHtml(r.schedule)} • ${(r.activities || []).length} evento(s)</p>
-                        </div>
-                        <button onclick="deleteRoom('${r.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-red-950 text-perola hover:bg-red-900 shrink-0">
-                          Retirar Sala
-                        </button>
-                      </div>
-                    `).join('') : '<p class="text-xs text-ameixa/60">Nenhuma sala cadastrada.</p>'}
                   </div>
                 </div>
               </div>

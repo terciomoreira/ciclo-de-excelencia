@@ -733,4 +733,106 @@ th {
     gap: 0.5rem;
   }
 }
+/* Layout com menu lateral em coluna no desktop e margens equilibradas */
+.ce-portal-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem clamp(1.25rem, 3vw, 2.5rem);
+}
 
+.ce-portal-body {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1.25rem, 3vw, 2.5rem) 3rem;
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.ce-sidebar-column {
+  position: sticky;
+  top: 96px;
+  background: #FFFFFF;
+  border: 1px solid var(--nude-escuro, #E2D4C5);
+  border-radius: 20px;
+  padding: 1rem;
+  box-shadow: var(--sombra, 0 14px 35px rgba(42, 8, 16, 0.1));
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ce-sidebar-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8C6239;
+  padding: 0.25rem 0.65rem 0.45rem;
+  border-bottom: 1px solid var(--nude, #EFE6DC);
+  margin-bottom: 0.25rem;
+}
+
+.ce-sidebar-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.62rem 0.8rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: left;
+  transition: all 0.18s ease;
+  cursor: pointer;
+}
+
+.ce-main-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.ce-user-summary {
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1023px) {
+  .ce-portal-body {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding: 1.25rem 1rem 2.5rem;
+  }
+
+  .ce-sidebar-column {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 0.75rem;
+  }
+
+  .ce-sidebar-title {
+    width: 100%;
+  }
+
+  .ce-sidebar-btn {
+    width: auto;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+  }
+}

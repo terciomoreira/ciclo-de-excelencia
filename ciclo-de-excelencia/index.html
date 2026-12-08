@@ -5,15 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Círculo de Excelência | Comunidade Privada de Mulheres</title>
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <script>
@@ -21,29 +18,11 @@
       theme: {
         extend: {
           colors: {
-            bordo: {
-              DEFAULT: '#4A1220',
-              light: '#631A2C',
-              dark: '#380C17',
-            },
-            ameixa: {
-              DEFAULT: '#2A0810',
-              deep: '#1D040A',
-            },
-            champanhe: {
-              DEFAULT: '#C59B5F',
-              light: '#DFC191',
-              gold: '#D4AF37',
-              dark: '#A37B42',
-            },
-            perola: {
-              DEFAULT: '#FAF7F2',
-              pure: '#FFFFFF',
-            },
-            nude: {
-              DEFAULT: '#EFE6DC',
-              dark: '#E2D4C5',
-            }
+            bordo: { DEFAULT: '#4A1220', light: '#631A2C', dark: '#380C17' },
+            ameixa: { DEFAULT: '#2A0810', deep: '#1D040A' },
+            champanhe: { DEFAULT: '#C59B5F', light: '#DFC191', gold: '#D4AF37', dark: '#A37B42' },
+            perola: { DEFAULT: '#FAF7F2', pure: '#FFFFFF' },
+            nude: { DEFAULT: '#EFE6DC', dark: '#E2D4C5' }
           },
           fontFamily: {
             serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
@@ -59,63 +38,33 @@
   </script>
 
   <style>
-    body {
-      background-color: #FAF7F2;
-      color: #2A0810;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-    }
-
-    .font-editorial {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-    }
-
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #EFE6DC;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #C59B5F;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #4A1220;
-    }
-
+    body { background-color: #FAF7F2; color: #2A0810; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #EFE6DC; }
+    ::-webkit-scrollbar-thumb { background: #C59B5F; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4A1220; }
     .gold-arc-bg {
       background-image:
         radial-gradient(circle at 0% 50%, rgba(197, 155, 95, 0.22) 0%, transparent 45%),
         radial-gradient(circle at 100% 10%, rgba(197, 155, 95, 0.18) 0%, transparent 40%),
         linear-gradient(135deg, #2A0810 0%, #4A1220 55%, #340B15 100%);
     }
-
     .gold-gradient-text {
       background: linear-gradient(135deg, #DFC191 0%, #C59B5F 50%, #E7CE9F 100%);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-
     .gold-btn {
       background: linear-gradient(135deg, #C59B5F 0%, #D7B47E 50%, #B88B4E 100%);
       color: #2A0810;
       transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    .gold-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 12px 28px -6px rgba(197, 155, 95, 0.5);
-      filter: brightness(1.05);
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-fade-in {
-      animation: fadeIn 0.35s ease-out forwards;
-    }
+    .gold-btn:hover { transform: translateY(-1px); box-shadow: 0 12px 28px -6px rgba(197, 155, 95, 0.5); filter: brightness(1.05); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in { animation: fadeIn 0.35s ease-out forwards; }
+    .protected-media { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   </style>
 </head>
 <body class="antialiased selection:bg-champanhe selection:text-ameixa">
@@ -124,8 +73,9 @@
   <div id="app" class="min-h-screen flex flex-col"></div>
 
   <script>
-    const STORAGE_KEY = 'circulo_excelencia_prod_v1';
-    const LEGACY_KEYS = ['ciclo_excelencia_platform_v4', 'ce_users_v1'];
+    // [ALTERAÇÃO 2] Pontuação: cada venda = 5 pontos = 5 € (sem comissão de 10% do Vio)
+    const STORAGE_KEY = 'circulo_excelencia_prod_v2';
+    const LEGACY_KEYS = ['circulo_excelencia_prod_v1', 'ciclo_excelencia_platform_v4', 'ce_users_v1'];
     const ADMIN_INVITE_CODE = 'CREARIS-ADM-2026';
     const STRIPE_PAYMENT_LINK = 'https://buy.stripe.com/8x24gz3J6cA384d9461Nu03';
     const VIO_WHATSAPP_NUMBER = '17543244066';
@@ -133,17 +83,16 @@
     const VIO_BASE_URL = 'https://vio.creariscoretech.com';
     const VIO_PRICING_URL = 'https://vio.creariscoretech.com/#precos';
     const INITIAL_ROOM_ID = 'room-treinamento';
+    const POINTS_PER_SALE = 5;
+    const EURO_PER_POINT = 1; // 5 pontos = 5 €
+    const MAX_UNPAID_DAYS = 60; // [ALTERAÇÃO 7] Bloqueio após mais de 2 meses (60 dias) sem pagamento
+    const AUTOMATION_WEBHOOK_URL = ''; // Opcional: URL de webhook (Make/n8n/API) para disparo automático externo
 
-    // Limpa chaves antigas com dados de demonstração do navegador
     LEGACY_KEYS.forEach((k) => {
       try { localStorage.removeItem(k); } catch (e) {}
     });
 
-    function normalizeIban(iban) {
-      return (iban || '').replace(/\s+/g, '').toUpperCase();
-    }
-
-    function generateAffiliateCode(email) {
+    function generatePointsRefCode(email) {
       const clean = (email || 'membro').trim().toLowerCase();
       let hash = 0;
       for (let i = 0; i < clean.length; i++) {
@@ -151,39 +100,121 @@
         hash |= 0;
       }
       const hex = Math.abs(hash).toString(16).toUpperCase().padStart(8, '0').slice(0, 8);
-      return 'VIO10-' + hex;
+      return 'CE5PT-' + hex;
     }
 
-    function getUserAffiliateLink(user) {
-      const code = (user && user.affiliateCode) || generateAffiliateCode(user && user.email);
+    function getUserPointsLink(user) {
+      const code = (user && user.pointsCode) || generatePointsRefCode(user && user.email);
       return `${VIO_BASE_URL}/?ref=${encodeURIComponent(code)}#precos`;
     }
 
     function getVioWhatsAppUrl(user) {
-      const link = user ? getUserAffiliateLink(user) : VIO_PRICING_URL;
-      const msg = `Olá! Acabei de ativar minha conta no Círculo de Excelência + Vio. Meu link comercial de 10%: ${link}`;
+      const link = user ? getUserPointsLink(user) : VIO_PRICING_URL;
+      const msg = `Olá! Sou membro do Círculo de Excelência e utilizo o Vio (cada venda gera 5 pontos = 5 € na plataforma). Meu link de indicação: ${link}`;
       return `https://wa.me/${VIO_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     }
 
+    // [ALTERAÇÃO 3] Registo de violação / coima por cópia de imagem ou vídeo
+    function registerMediaCopyPenalty(sourceType, detailText) {
+      const actor = appState.currentUser;
+      const incident = {
+        id: 'pen-' + Date.now(),
+        type: sourceType || 'Conteúdo protegido',
+        detail: detailText || 'Tentativa de cópia/extração de imagem ou vídeo dentro da plataforma.',
+        userId: actor ? actor.id : 'visitante',
+        userName: actor ? actor.name : 'Visitante não autenticado',
+        userEmail: actor ? actor.email : '',
+        fineEur: 250,
+        createdAt: new Date().toLocaleString('pt-PT')
+      };
+
+      if (appState.data && Array.isArray(appState.data.copyIncidents)) {
+        appState.data.copyIncidents.unshift(incident);
+        saveState();
+      }
+
+      showToast(
+        'AVISO LEGAL E COIMA: A cópia não autorizada de imagens ou vídeos dentro da plataforma é proibida pela legislação vigente e sujeita à aplicação de coima.',
+        'error'
+      );
+    }
+
+    // [ALTERAÇÃO 7] Verifica se está há mais de 2 meses (60 dias) sem pagamento
+    function isOverdueMoreThanTwoMonths(user) {
+      if (!user || user.role === 'admin') return false;
+      if (user.paymentBlocked === true || user.subscriptionStatus === 'BLOQUEADA_2M') return true;
+      const refDateStr = user.lastPaidAt || user.paidUntil || user.joinedAtIso;
+      if (!refDateStr) return false;
+      const parsed = Date.parse(refDateStr);
+      if (Number.isNaN(parsed)) return false;
+      const diffDays = (Date.now() - parsed) / (1000 * 60 * 60 * 24);
+      return diffDays > MAX_UNPAID_DAYS;
+    }
+
+    // [ALTERAÇÃO 8] Regista quem tentou entrar ou cadastrar e não efetivou + dispara/prepara e-mail e WhatsApp
+    function trackUnfinishedAttempt({ eventType, name, email, phone, reason }) {
+      const cleanEmail = (email || '').trim().toLowerCase();
+      const cleanPhone = (phone || '').replace(/\D+/g, '');
+      const lead = {
+        id: 'lead-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        eventType, // 'LOGIN_FALHOU' | 'CADASTRO_NAO_EFETIVADO'
+        name: (name || (cleanEmail ? cleanEmail.split('@')[0] : 'Visitante')).trim(),
+        email: cleanEmail,
+        phone: cleanPhone,
+        reason: reason || 'Tentativa não concluída',
+        createdAt: new Date().toLocaleString('pt-PT'),
+        emailSent: false,
+        whatsappSent: false
+      };
+
+      appState.data.unfinishedAttempts.unshift(lead);
+      saveState();
+
+      // Disparo automático via webhook externo se configurado
+      if (AUTOMATION_WEBHOOK_URL) {
+        fetch(AUTOMATION_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            source: 'circulo-de-excelencia',
+            ...lead,
+            emailTemplate: buildFollowUpEmailText(lead),
+            whatsappTemplate: buildFollowUpWhatsAppText(lead)
+          })
+        })
+          .then(() => {
+            lead.emailSent = true;
+            lead.whatsappSent = true;
+            saveState();
+          })
+          .catch(() => {});
+      }
+
+      return lead;
+    }
+
+    function buildFollowUpEmailText(lead) {
+      const subject = `Círculo de Excelência — Conclua o seu acesso`;
+      const body = `Olá ${lead.name},\n\nNotámos que tentou ${lead.eventType === 'LOGIN_FALHOU' ? 'acceder à plataforma' : 'iniciar o seu cadastro'} no Círculo de Excelência e não concluiu (${lead.reason}).\n\nSe precisar de apoio para concluir o seu acesso ou regularizar a sua assinatura, fale connosco: ${STRIPE_PAYMENT_LINK}`;
+      return { subject, body };
+    }
+
+    function buildFollowUpWhatsAppText(lead) {
+      return `Olá ${lead.name}! Vimos que tentou ${lead.eventType === 'LOGIN_FALHOU' ? 'entrar na plataforma' : 'efetivar o cadastro'} no Círculo de Excelência. Precisa de ajuda para concluir o seu acesso?`;
+    }
+
+    // [ALTERAÇÃO 4 & 6] Sem atividades fantasmas e sem Vio na Sala de Treinamentos
     const INITIAL_PLATFORM_DATA = {
       users: [],
       rooms: [
         {
           id: 'room-treinamento',
           name: 'Sala de Treinamento',
-          subtitle: 'Único acesso liberado no início: como usar o Vio (+1 754 324-4066) no WhatsApp e divulgar o Vio com 10% de comissão.',
+          subtitle: 'Treinamentos estruturados, métodos práticos e capacitação contínua das membras.',
           tag: 'Acesso Imediato',
           schedule: 'Disponível 24/7',
           icon: 'graduation-cap',
-          activities: [
-            {
-              id: 'act-train-1',
-              title: 'Vio no WhatsApp (+1 754 324-4066) & Link Comercial de 10%',
-              date: 'Liberado Agora',
-              description: 'Use o Vio no WhatsApp para uso próprio e divulgue seu link comercial com 10% de comissão para o seu IBAN.',
-              participantsConfirmed: []
-            }
-          ]
+          activities: []
         },
         {
           id: 'room-negocios',
@@ -192,22 +223,7 @@
           tag: 'Alta Performance',
           schedule: 'Terças-feiras • 19h30',
           icon: 'briefcase',
-          activities: [
-            {
-              id: 'act-1',
-              title: 'Rodada de Pitch & Alianças Estratégicas',
-              date: 'Próxima Terça, 19h30',
-              description: 'Apresentação estruturada de 3 minutos do seu negócio para gerar indicações qualificadas dentro do clube.',
-              participantsConfirmed: []
-            },
-            {
-              id: 'act-2',
-              title: 'Desafio: Mapeamento de Margem & Ticket Premium',
-              date: 'Entrega até Sexta-feira',
-              description: 'Revisão prática da oferta principal com foco em posicionamento de alto valor.',
-              participantsConfirmed: []
-            }
-          ]
+          activities: []
         },
         {
           id: 'room-lideranca',
@@ -216,15 +232,7 @@
           tag: 'Liderança Feminina',
           schedule: 'Quintas-feiras • 19h00',
           icon: 'crown',
-          activities: [
-            {
-              id: 'act-3',
-              title: 'Workshop: Presença Executiva e Tomada de Decisão',
-              date: 'Quinta-feira, 19h00',
-              description: 'Dinâmica guiada sobre postura de comando, negociação de alto nível e equilíbrio emocional.',
-              participantsConfirmed: []
-            }
-          ]
+          activities: []
         },
         {
           id: 'room-conexoes',
@@ -233,15 +241,7 @@
           tag: 'Networking',
           schedule: 'Quartas-feiras • 09h00',
           icon: 'users',
-          activities: [
-            {
-              id: 'act-4',
-              title: 'Café & Conexão: Boas-vindas às Novos Membros',
-              date: 'Quarta-feira, 09h00',
-              description: 'Encontro íntimo para fortalecer laços, partilhar histórias e criar sinergias reais.',
-              participantsConfirmed: []
-            }
-          ]
+          activities: []
         },
         {
           id: 'room-mastermind',
@@ -250,50 +250,54 @@
           tag: 'Conselho Exclusivo',
           schedule: 'Sábados Quinzenais • 10h00',
           icon: 'sparkles',
-          activities: [
-            {
-              id: 'act-5',
-              title: 'Hot Seat Executivo: Expansão Internacional',
-              date: 'Sábado, 10h00',
-              description: 'Análise profunda de dois casos reais de expansão com mentoria coletiva.',
-              participantsConfirmed: []
-            }
-          ]
+          activities: []
         }
       ],
-      videos: [
+      videos: [],
+      // [ALTERAÇÃO 5] Rota dedicada para vídeos ao vivo e reuniões ao vivo
+      liveSessions: [
         {
-          id: 'vid-1',
-          title: 'Posicionamento de Autoridade e Marca Pessoal de Alto Valor',
-          category: 'Posicionamento Estratégico',
-          mentor: 'Dra. Carolina Mendonça',
-          duration: '34:20',
-          description: 'Como alinhar imagem, discurso e entrega para se tornar referência incontestável no seu setor sem competir por preço.',
-          videoUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
-          addedAt: '15/02/2026'
-        },
-        {
-          id: 'vid-2',
-          title: 'Liderança Feminina: Como Conduzir Equipas de Alta Performance',
-          category: 'Liderança Feminina',
-          mentor: 'Sofia Albuquerque',
-          duration: '42:15',
-          description: 'Ferramentas práticas de delegação estratégica, cultura organizacional forte e comunicação que inspira resultados.',
-          videoUrl: 'https://www.youtube.com/watch?v=LXb3EKWsInQ',
-          addedAt: '01/03/2026'
-        },
-        {
-          id: 'vid-3',
-          title: 'Arquitetura de Ofertas Premium e Escala Sustentável',
-          category: 'Escala de Negócios',
-          mentor: 'Mariana Tavares',
-          duration: '28:50',
-          description: 'Estruture produtos e serviços recorrentes que aumentam o LTV e libertam a sua agenda como fundadora.',
-          videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-          addedAt: '19/03/2026'
+          id: 'live-1',
+          title: 'Reunião Geral & Alinhamento ao Vivo — Círculo de Excelência',
+          type: 'Reunião ao Vivo',
+          host: 'Direção & Curadoria CE',
+          scheduledAt: 'A definir pela ADM',
+          streamUrl: '',
+          notes: 'Sala de transmissão e reunião ao vivo para membras.'
         }
       ],
-      messages: []
+      // [ALTERAÇÃO 2] Produtos/infoprodutos e mentorias resgatáveis com pontos (1 ponto = 1 €; cada venda = 5 pontos = 5 €)
+      storeItems: [
+        {
+          id: 'prod-1',
+          title: 'Infoproduto: Kit Posicionamento & Oferta Premium',
+          category: 'Infoproduto',
+          priceEur: 25,
+          pointsCost: 25,
+          description: 'Guia prático e modelos para estruturar ofertas de alto valor.'
+        },
+        {
+          id: 'prod-2',
+          title: 'Produto Exclusivo da Comunidade (Edição ADM)',
+          category: 'Produto',
+          priceEur: 40,
+          pointsCost: 40,
+          description: 'Produto anunciado pelas administradoras resgatável com pontos acumulados.'
+        },
+        {
+          id: 'ment-1',
+          title: 'Mentoria Individual Estratégica (Abatimento com Pontos)',
+          category: 'Mentoria',
+          priceEur: 120,
+          pointsCost: 120,
+          allowPartialAbatement: true,
+          description: 'Use os seus pontos acumulados (cada venda = 5 pontos = 5 €) para abater parcial ou totalmente o valor desta mentoria.'
+        }
+      ],
+      salesLog: [],
+      messages: [],
+      unfinishedAttempts: [],
+      copyIncidents: []
     };
 
     function loadState() {
@@ -302,7 +306,15 @@
         if (saved) {
           const parsed = JSON.parse(saved);
           if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.rooms)) {
-            return parsed;
+            return {
+              ...JSON.parse(JSON.stringify(INITIAL_PLATFORM_DATA)),
+              ...parsed,
+              liveSessions: Array.isArray(parsed.liveSessions) ? parsed.liveSessions : [],
+              storeItems: Array.isArray(parsed.storeItems) ? parsed.storeItems : INITIAL_PLATFORM_DATA.storeItems,
+              salesLog: Array.isArray(parsed.salesLog) ? parsed.salesLog : [],
+              unfinishedAttempts: Array.isArray(parsed.unfinishedAttempts) ? parsed.unfinishedAttempts : [],
+              copyIncidents: Array.isArray(parsed.copyIncidents) ? parsed.copyIncidents : []
+            };
           }
         }
       } catch (e) {
@@ -322,14 +334,13 @@
     const appState = {
       data: loadState(),
       currentUser: null,
-      view: 'landing',
+      view: 'landing', // 'landing' | 'auth' | 'success' | 'privacy' | 'app'
       authPortal: 'member',
       authMode: 'login',
       registeredSuccessEmail: '',
-      activeTab: 'dashboard',
+      activeTab: 'dashboard', // 'dashboard' | 'rooms' | 'videos' | 'live' | 'points' | 'chat' | 'profile' | 'privacy' | 'admin'
       selectedRoomId: INITIAL_ROOM_ID,
-      selectedVideoId: 'vid-1',
-      videoCategoryFilter: 'Todas',
+      selectedVideoId: '',
       chatChannel: 'geral',
       mobileMenuOpen: false
     };
@@ -340,6 +351,8 @@
       if (params.get('pos_pagamento') === '1' || params.get('sucesso') === '1') {
         appState.view = 'success';
         if (emailParam) appState.registeredSuccessEmail = emailParam;
+      } else if (params.get('protecao-dados') === '1' || params.get('privacidade') === '1') {
+        appState.view = 'privacy';
       } else if (params.get('tela') === 'login') {
         appState.view = 'auth';
         appState.authPortal = 'member';
@@ -372,17 +385,17 @@
         toast.style.transform = 'translateY(8px)';
         toast.style.transition = 'all 0.3s ease';
         setTimeout(() => toast.remove(), 300);
-      }, 3600);
+      }, 3800);
     }
 
     function escapeHtml(str) {
       if (!str) return '';
       return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, '');
     }
 
     function getInitials(name) {
@@ -400,7 +413,7 @@
           src="assets/img/logo_circulo_de_excelencia_bordo.svg"
           onerror="this.src='assets/img/logo_circulo_de_excelencia_claro.svg'"
           alt="Logo Círculo de Excelência"
-          class="${sizeClass} rounded-xl object-cover border border-champanhe/50 shrink-0"
+          class="${sizeClass} rounded-xl object-cover border border-champanhe/50 shrink-0 protected-media"
         />
       `;
     }
@@ -414,7 +427,7 @@
                 src="assets/img/thumbnail-topo.jpg"
                 onerror="this.src='assets/img/thumbnail-topo.jpg.jpeg'"
                 alt="Banner Círculo de Excelência"
-                class="w-full max-h-[340px] object-contain object-center block"
+                class="w-full max-h-[340px] object-contain object-center block protected-media"
               />
             </div>
           </div>
@@ -427,10 +440,10 @@
         return `<div class="aspect-video bg-ameixa rounded-2xl flex items-center justify-center text-champanhe">Link de vídeo não disponível</div>`;
       }
 
-      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
       if (ytMatch && ytMatch[1]) {
         return `
-          <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-ameixa shadow-luxury border border-champanhe/30">
+          <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-ameixa shadow-luxury border border-champanhe/30 protected-media">
             <iframe
               class="w-full h-full"
               src="https://www.youtube.com/embed/${ytMatch[1]}?rel=0"
@@ -446,7 +459,7 @@
       const vimeoMatch = url.match(/vimeo\.com\/(\d+)/);
       if (vimeoMatch && vimeoMatch[1]) {
         return `
-          <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-ameixa shadow-luxury border border-champanhe/30">
+          <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-ameixa shadow-luxury border border-champanhe/30 protected-media">
             <iframe
               class="w-full h-full"
               src="https://player.vimeo.com/video/${vimeoMatch[1]}"
@@ -461,8 +474,8 @@
 
       if (url.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
         return `
-          <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-ameixa shadow-luxury border border-champanhe/30">
-            <video controls class="w-full h-full object-cover" src="${escapeHtml(url)}">
+          <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-ameixa shadow-luxury border border-champanhe/30 protected-media">
+            <video controls controlsList="nodownload" disablePictureInPicture class="w-full h-full object-cover" src="${escapeHtml(url)}">
               Seu navegador não suporta a reprodução de vídeo.
             </video>
           </div>
@@ -475,10 +488,56 @@
             <i data-lucide="play" class="w-7 h-7 text-champanhe fill-champanhe"></i>
           </div>
           <h4 class="font-editorial text-2xl text-perola mb-2">${escapeHtml(title)}</h4>
-          <p class="text-sm text-nude/80 max-w-md mb-6">Este treinamento está hospedado em um link externo dedicado.</p>
+          <p class="text-sm text-nude/80 max-w-md mb-6">Este conteúdo está hospedado em um link externo dedicado.</p>
           <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="gold-btn px-6 py-3 rounded-full text-xs font-bold uppercase tracking-widest inline-flex items-center gap-2">
-            Assistir no Link Direto <i data-lucide="external-link" class="w-4 h-4"></i>
+            Abrir Transmissão / Vídeo <i data-lucide="external-link" class="w-4 h-4"></i>
           </a>
+        </div>
+      `;
+    }
+
+    // [ALTERAÇÃO 3] Conteúdo reutilizável da Proteção de Dados & Coima
+    function renderDataProtectionContent() {
+      return `
+        <div class="bg-white rounded-3xl p-7 sm:p-9 border border-nude-dark shadow-luxury space-y-6">
+          <div class="border-b border-nude pb-5">
+            <span class="px-3 py-1 rounded-full bg-nude text-bordo text-xs font-bold uppercase tracking-wider">Proteção de Dados & Segurança</span>
+            <h2 class="font-editorial text-3xl sm:text-4xl text-bordo font-semibold mt-2">
+              Política de Proteção de Dados e Coima por Cópia Não Autorizada
+            </h2>
+            <p class="text-xs sm:text-sm text-ameixa/75 mt-1">
+              Segurança jurídica e proteção de dados pessoais, conteúdos exclusivos, imagens e vídeos das membras do Círculo de Excelência.
+            </p>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-5 text-sm text-ameixa/85 leading-relaxed">
+            <div class="p-5 rounded-2xl bg-perola border border-nude-dark space-y-2">
+              <h3 class="font-editorial text-2xl text-bordo font-semibold">1. Proteção de Dados das Membras</h3>
+              <p>
+                Os dados pessoais e de acesso das membras são tratados com confidencialidade, finalidade estrita de funcionamento da comunidade privada e conformidade com as leis de proteção de dados vigentes (incluindo o RGPD e demais normas aplicáveis).
+              </p>
+              <p class="text-xs text-ameixa/70">
+                Não solicitamos IBAN no cadastro e protegemos o acesso de contas com controlo de pagamentos.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-perola border border-champanhe/60 space-y-2">
+              <h3 class="font-editorial text-2xl text-bordo font-semibold">2. Proibição de Cópia de Imagens e Vídeos & Coima</h3>
+              <p>
+                É estritamente proibida a cópia, reprodução, gravação, captura, download ou distribuição de <strong>imagens</strong>, <strong>vídeos gravados</strong> ou <strong>transmissões ao vivo</strong> publicados dentro da plataforma sem autorização expressa da administração.
+              </p>
+              <p class="text-xs font-semibold text-bordo">
+                A infração será punida nos termos da legislação vigente aplicável, com aplicação de coima e responsabilização civil e legal correspondente.
+              </p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-ameixa text-perola text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span>Em caso de uso indevido ou tentativa de extração, o registo de ocorrência fica disponível para auditoria administrativa.</span>
+            <button type="button" onclick="registerMediaCopyPenalty('Aviso de Conformidade', 'Confirmação de leitura da política de proteção de dados e coima.')" class="gold-btn px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider shrink-0">
+              Testar Aviso de Coima
+            </button>
+          </div>
         </div>
       `;
     }
@@ -512,24 +571,39 @@
       render();
     }
 
+    // [ALTERAÇÃO 1] Cadastro sem pedido de IBAN
     function handleRegister(e) {
       e.preventDefault();
       const form = e.target;
       const isAdminPortal = appState.authPortal === 'admin';
       const name = form.name.value.trim();
       const email = form.email.value.trim().toLowerCase();
+      const phone = form.phone ? form.phone.value.trim() : '';
       const password = form.password.value.trim();
       const specialty = form.specialty.value.trim();
-      const iban = form.iban ? normalizeIban(form.iban.value) : '';
 
       if (!name || !email || !password || !specialty) {
-        showToast('Por favor, preencha todos os campos do cadastro.', 'error');
+        trackUnfinishedAttempt({
+          eventType: 'CADASTRO_NAO_EFETIVADO',
+          name,
+          email,
+          phone,
+          reason: 'Campos obrigatórios incompletos no cadastro'
+        });
+        showToast('Por favor, preencha todos os campos obrigatórios do cadastro.', 'error');
         return;
       }
 
       if (isAdminPortal) {
         const inviteCode = form.inviteCode.value.trim();
         if (inviteCode !== ADMIN_INVITE_CODE) {
+          trackUnfinishedAttempt({
+            eventType: 'CADASTRO_NAO_EFETIVADO',
+            name,
+            email,
+            phone,
+            reason: 'Chave de ADM inválida'
+          });
           showToast('Chave exclusiva de ADM inválida. Cadastro de administradora bloqueado.', 'error');
           return;
         }
@@ -537,6 +611,13 @@
 
       const exists = appState.data.users.some(u => u.email.toLowerCase() === email);
       if (exists) {
+        trackUnfinishedAttempt({
+          eventType: 'CADASTRO_NAO_EFETIVADO',
+          name,
+          email,
+          phone,
+          reason: 'Tentou cadastrar e-mail já existente'
+        });
         showToast('Este e-mail já está cadastrado. Faça login na aba correspondente.', 'error');
         appState.authMode = 'login';
         appState.registeredSuccessEmail = email;
@@ -544,25 +625,31 @@
         return;
       }
 
-      const affiliateCode = generateAffiliateCode(email);
+      const pointsCode = generatePointsRefCode(email);
+      const nowIso = new Date().toISOString();
       const newUser = {
         id: (isAdminPortal ? 'adm-' : 'usr-') + Date.now(),
         name,
         email,
+        phone,
         password,
         role: isAdminPortal ? 'admin' : 'member',
         specialty,
-        iban,
-        affiliateCode,
+        points: 0, // [ALTERAÇÃO 2] Cada venda gera 5 pontos = 5 €
+        pointsCode,
+        lastPaidAt: nowIso,
+        paymentBlocked: false,
         bio: isAdminPortal
           ? `Administradora autorizada do Círculo de Excelência (${specialty}).`
-          : `Membro do Círculo de Excelência (${specialty}) • Link 10%: ${VIO_BASE_URL}/?ref=${affiliateCode}#precos`,
+          : `Membro do Círculo de Excelência (${specialty}). Cada venda gera ${POINTS_PER_SALE} pontos (${POINTS_PER_SALE} €).`,
         joinedAt: new Date().toLocaleDateString('pt-PT'),
+        joinedAtIso: nowIso,
         avatarInitials: getInitials(name),
         roomIds: isAdminPortal
           ? appState.data.rooms.map(r => r.id)
           : [INITIAL_ROOM_ID],
-        completedVideos: []
+        completedVideos: [],
+        redeemedItems: []
       };
 
       appState.data.users.push(newUser);
@@ -582,6 +669,7 @@
       window.location.href = checkoutUrl;
     }
 
+    // [ALTERAÇÃO 7 & 8] Login bloqueado após > 2 meses sem pagar + registo de tentativa não efetivada
     function handleLogin(e) {
       e.preventDefault();
       const form = e.target;
@@ -590,25 +678,30 @@
       const password = form.password.value.trim();
       const inviteCode = form.inviteCode ? form.inviteCode.value.trim() : '';
 
-      // Liberação direta pela chave de acesso exclusiva de ADM
       if (isAdminPortal && inviteCode && inviteCode === ADMIN_INVITE_CODE) {
         let adminUser = appState.data.users.find(u => u.email.toLowerCase() === email);
+        const nowIso = new Date().toISOString();
         if (!adminUser) {
           const fallbackName = email ? email.split('@')[0].replace(/[._-]+/g, ' ').replace(/ \w/g, c => c.toUpperCase()) : 'Administradora ADM';
           adminUser = {
             id: 'adm-' + Date.now(),
             name: fallbackName || 'Administradora ADM',
             email: email || 'admin@circulodeexcelencia.com',
+            phone: '',
             password: password || 'adm-chave-2026',
             role: 'admin',
             specialty: 'Administração & Curadoria',
-            iban: '',
-            affiliateCode: generateAffiliateCode(email || 'admin@circulodeexcelencia.com'),
+            points: 0,
+            pointsCode: generatePointsRefCode(email || 'admin@circulodeexcelencia.com'),
+            lastPaidAt: nowIso,
+            paymentBlocked: false,
             bio: 'Administradora autorizada do Círculo de Excelência via chave de acesso.',
             joinedAt: new Date().toLocaleDateString('pt-PT'),
+            joinedAtIso: nowIso,
             avatarInitials: getInitials(fallbackName || 'Administradora ADM'),
             roomIds: appState.data.rooms.map(r => r.id),
-            completedVideos: []
+            completedVideos: [],
+            redeemedItems: []
           };
           appState.data.users.push(adminUser);
         } else {
@@ -629,6 +722,12 @@
       );
 
       if (!user) {
+        trackUnfinishedAttempt({
+          eventType: 'LOGIN_FALHOU',
+          email,
+          phone: '',
+          reason: 'E-mail ou senha incorretos / conta não encontrada'
+        });
         showToast(
           isAdminPortal
             ? 'E-mail ou senha incorretos, ou chave de acesso ADM inválida.'
@@ -639,12 +738,35 @@
       }
 
       if (isAdminPortal && user.role !== 'admin') {
+        trackUnfinishedAttempt({
+          eventType: 'LOGIN_FALHOU',
+          name: user.name,
+          email: user.email,
+          phone: user.phone || '',
+          reason: 'Tentou entrar no portal ADM sem permissão'
+        });
         showToast('Esta conta não possui acesso de ADM. Use o Login de Membro.', 'error');
         return;
       }
 
       if (!isAdminPortal && user.role === 'admin') {
         showToast('Esta conta pertence ao ADM. Utilize o acesso exclusivo de ADM.', 'error');
+        return;
+      }
+
+      // [ALTERAÇÃO 7] Bloqueio de login para quem está há mais de 2 meses sem pagar
+      if (isOverdueMoreThanTwoMonths(user)) {
+        trackUnfinishedAttempt({
+          eventType: 'LOGIN_FALHOU',
+          name: user.name,
+          email: user.email,
+          phone: user.phone || '',
+          reason: 'Acesso bloqueado por estar há mais de 2 meses sem pagamento'
+        });
+        showToast(
+          'Acesso bloqueado: existem mensalidades em atraso há mais de 2 meses. Regularize o pagamento para entrar.',
+          'error'
+        );
         return;
       }
 
@@ -666,6 +788,222 @@
       appState.view = 'landing';
       appState.activeTab = 'dashboard';
       showToast('Sessão encerrada com segurança.');
+      render();
+    }
+
+    // [ALTERAÇÃO 2] Registrar venda -> adiciona 5 pontos (= 5 €)
+    function handleAdminRegisterSalePoints(e) {
+      e.preventDefault();
+      if (appState.currentUser?.role !== 'admin') return;
+      const form = e.target;
+      const targetUserId = form.userId.value;
+      const salesCount = Math.max(1, parseInt(form.salesCount.value || '1', 10));
+      const saleNote = form.saleNote.value.trim() || 'Venda confirmada na plataforma';
+
+      const targetUser = appState.data.users.find(u => u.id === targetUserId);
+      if (!targetUser) {
+        showToast('Selecione uma usuária válida.', 'error');
+        return;
+      }
+
+      const earnedPoints = salesCount * POINTS_PER_SALE;
+      targetUser.points = (Number(targetUser.points) || 0) + earnedPoints;
+
+      appState.data.salesLog.unshift({
+        id: 'sale-' + Date.now(),
+        userId: targetUser.id,
+        userName: targetUser.name,
+        salesCount,
+        pointsAdded: earnedPoints,
+        euroEquivalent: earnedPoints * EURO_PER_POINT,
+        note: saleNote,
+        createdAt: new Date().toLocaleString('pt-PT')
+      });
+
+      saveState();
+      form.reset();
+      showToast(`+${earnedPoints} pontos (${earnedPoints} €)creditados para ${targetUser.name}!`);
+      render();
+    }
+
+    // [ALTERAÇÃO 2] Resgatar produto/infoproduto ou abater valor de mentoria com pontos
+    function handleRedeemStoreItem(itemId) {
+      const user = appState.data.users.find(u => u.id === appState.currentUser?.id);
+      const item = appState.data.storeItems.find(i => i.id === itemId);
+      if (!user || !item) return;
+
+      const currentPoints = Number(user.points) || 0;
+      if (currentPoints <= 0) {
+        showToast('Você ainda não possui pontos acumulados. Cada venda gera 5 pontos (5 €).', 'error');
+        return;
+      }
+
+      let pointsUsed = 0;
+      let remainingEur = 0;
+
+      if (item.allowPartialAbatement) {
+        pointsUsed = Math.min(currentPoints, item.pointsCost);
+        remainingEur = Math.max(0, item.priceEur - (pointsUsed * EURO_PER_POINT));
+      } else {
+        if (currentPoints < item.pointsCost) {
+          showToast(`Você precisa de ${item.pointsCost} pontos (${item.pointsCost} €) para resgatar "${item.title}".`, 'error');
+          return;
+        }
+        pointsUsed = item.pointsCost;
+        remainingEur = 0;
+      }
+
+      user.points = currentPoints - pointsUsed;
+      if (!Array.isArray(user.redeemedItems)) user.redeemedItems = [];
+      user.redeemedItems.unshift({
+        id: 'red-' + Date.now(),
+        title: item.title,
+        pointsUsed,
+        remainingEur,
+        date: new Date().toLocaleDateString('pt-PT')
+      });
+
+      appState.currentUser = user;
+      saveState();
+
+      if (remainingEur > 0) {
+        showToast(`Abatimento de ${pointsUsed} pontos (${pointsUsed} €) aplicado! Saldo restante da mentoria: ${remainingEur} €.`);
+      } else {
+        showToast(`Resgate concluído com ${pointsUsed} pontos (${pointsUsed} €)!`);
+      }
+      render();
+    }
+
+    function handleAdminAddStoreItem(e) {
+      e.preventDefault();
+      if (appState.currentUser?.role !== 'admin') return;
+      const form = e.target;
+      const title = form.title.value.trim();
+      const category = form.category.value;
+      const priceEur = Math.max(5, Number(form.priceEur.value) || 10);
+      const description = form.description.value.trim();
+
+      if (!title) return;
+
+      appState.data.storeItems.unshift({
+        id: 'item-' + Date.now(),
+        title,
+        category,
+        priceEur,
+        pointsCost: priceEur, // 1 ponto = 1 €
+        allowPartialAbatement: category === 'Mentoria',
+        description: description || 'Item disponível na plataforma do Círculo de Excelência.'
+      });
+
+      saveState();
+      form.reset();
+      showToast(`"${title}" adicionado à loja/mentorias!`);
+      render();
+    }
+
+    function handleAdminDeleteStoreItem(itemId) {
+      if (appState.currentUser?.role !== 'admin') return;
+      appState.data.storeItems = appState.data.storeItems.filter(i => i.id !== itemId);
+      saveState();
+      showToast('Item removido.');
+      render();
+    }
+
+    // [ALTERAÇÃO 5] Criar e excluir vídeos/reuniões ao vivo
+    function handleAdminAddLiveSession(e) {
+      e.preventDefault();
+      if (appState.currentUser?.role !== 'admin') return;
+      const form = e.target;
+      const title = form.title.value.trim();
+      const type = form.type.value;
+      const host = form.host.value.trim() || 'Administração CE';
+      const scheduledAt = form.scheduledAt.value.trim() || 'Ao Vivo Agora';
+      const streamUrl = form.streamUrl.value.trim();
+      const notes = form.notes.value.trim();
+
+      if (!title) {
+        showToast('Informe o título do vídeo ou reunião ao vivo.', 'error');
+        return;
+      }
+
+      appState.data.liveSessions.unshift({
+        id: 'live-' + Date.now(),
+        title,
+        type,
+        host,
+        scheduledAt,
+        streamUrl,
+        notes: notes || 'Transmissão / reunião ao vivo para a comunidade.'
+      });
+
+      saveState();
+      form.reset();
+      showToast(`${type} publicada na rota Ao Vivo!`);
+      render();
+    }
+
+    function handleAdminDeleteLiveSession(liveId) {
+      if (appState.currentUser?.role !== 'admin') return;
+      appState.data.liveSessions = appState.data.liveSessions.filter(l => l.id !== liveId);
+      saveState();
+      showToast('Transmissão/reunião ao vivo removida.');
+      render();
+    }
+
+    // [ALTERAÇÃO 6] ADM pode retirar membros, atividades e vídeos, além de gerir status de pagamento (> 2 meses)
+    function handleAdminRemoveMember(targetUserId) {
+      if (appState.currentUser?.role !== 'admin') return;
+      if (targetUserId === appState.currentUser.id) {
+        showToast('Não é possível remover a sua própria conta ADM.', 'error');
+        return;
+      }
+      const target = appState.data.users.find(u => u.id === targetUserId);
+      appState.data.users = appState.data.users.filter(u => u.id !== targetUserId);
+      saveState();
+      showToast(`Membro "${target ? target.name : ''}" removido da plataforma.`);
+      render();
+    }
+
+    function handleAdminTogglePaymentOverdue(targetUserId) {
+      if (appState.currentUser?.role !== 'admin') return;
+      const target = appState.data.users.find(u => u.id === targetUserId);
+      if (!target) return;
+
+      const currentlyBlocked = isOverdueMoreThanTwoMonths(target);
+      if (currentlyBlocked) {
+        target.paymentBlocked = false;
+        target.subscriptionStatus = 'ATIVA';
+        target.lastPaidAt = new Date().toISOString();
+        showToast(`Pagamento regularizado para ${target.name}. Login liberado.`);
+      } else {
+        target.paymentBlocked = true;
+        target.subscriptionStatus = 'BLOQUEADA_2M';
+        // Define data há 65 dias para simular > 2 meses sem pagar
+        target.lastPaidAt = new Date(Date.now() - 65 * 24 * 60 * 60 * 1000).toISOString();
+        showToast(`${target.name} marcada com +2 meses sem pagamento (login bloqueado).`, 'error');
+      }
+      saveState();
+      render();
+    }
+
+    function handleAdminDeleteActivity(roomId, activityId) {
+      if (appState.currentUser?.role !== 'admin') return;
+      const room = appState.data.rooms.find(r => r.id === roomId);
+      if (!room) return;
+      room.activities = room.activities.filter(a => a.id !== activityId);
+      saveState();
+      showToast('Atividade removida da sala.');
+      render();
+    }
+
+    function handleAdminDeleteVideo(videoId) {
+      if (appState.currentUser?.role !== 'admin') return;
+      appState.data.videos = appState.data.videos.filter(v => v.id !== videoId);
+      if (appState.selectedVideoId === videoId) {
+        appState.selectedVideoId = appState.data.videos[0]?.id || '';
+      }
+      saveState();
+      showToast('Vídeo removido da biblioteca.');
       render();
     }
 
@@ -852,15 +1190,7 @@
         tag,
         schedule,
         icon: 'sparkles',
-        activities: [
-          {
-            id: 'act-' + Date.now(),
-            title: 'Encontro Inaugural da ' + name,
-            date: schedule,
-            description: 'Alinhamento estratégico e integração das participantes.',
-            participantsConfirmed: appState.currentUser ? [appState.currentUser.id] : []
-          }
-        ]
+        activities: []
       };
 
       appState.data.rooms.push(newRoom);
@@ -898,6 +1228,21 @@
       render();
     }
 
+    // [ALTERAÇÃO 3] Proteção contra clique direito / atalhos de cópia em imagens e vídeos protegidos
+    document.addEventListener('contextmenu', (e) => {
+      if (e.target && e.target.closest('.protected-media')) {
+        e.preventDefault();
+        registerMediaCopyPenalty('Clique direito / Cópia de mídia', 'Tentativa de menu de contexto em imagem ou vídeo protegido.');
+      }
+    });
+
+    document.addEventListener('dragstart', (e) => {
+      if (e.target && e.target.closest('.protected-media')) {
+        e.preventDefault();
+        registerMediaCopyPenalty('Arrastar mídia', 'Tentativa de arrastar imagem ou vídeo protegido.');
+      }
+    });
+
     function renderLandingPage() {
       return `
         <header class="sticky top-0 z-50 bg-perola/95 backdrop-blur border-b border-nude-dark text-ameixa">
@@ -919,7 +1264,7 @@
               <a href="#sobre-nos" class="hover:text-bordo transition-colors whitespace-nowrap">Sobre Nós</a>
               <a href="#a-comunidade" class="hover:text-bordo transition-colors whitespace-nowrap">A Comunidade</a>
               <a href="#salas-mentorias" class="hover:text-bordo transition-colors whitespace-nowrap">Salas & Mentorias</a>
-              <a href="#por-que-fazer-parte" class="hover:text-bordo transition-colors whitespace-nowrap">Por que fazer parte?</a>
+              <button type="button" onclick="navigateTo('privacy')" class="hover:text-bordo transition-colors whitespace-nowrap">Proteção de Dados</button>
             </nav>
 
             <div class="flex items-center gap-2 shrink-0">
@@ -948,7 +1293,7 @@
                 O seu próximo nível começa nas <span class="gold-gradient-text italic">conexões certas</span>.
               </h1>
               <p class="text-nude/90 text-base sm:text-lg leading-relaxed max-w-2xl">
-                O <strong>Círculo de Excelência</strong> é um ecossistema exclusivo criado para mulheres visionárias que desejam expandir seus negócios, aprimorar sua liderança e construir alianças estratégicas duradouras.
+                O <strong>Círculo de Excelência</strong> é um ecossistema exclusivo criado para mulheres visionárias que desejam expandir seus negócios, aprimorar sua liderança e acumular <strong>5 pontos (5 €) por venda</strong> para resgatar produtos, infoprodutos ou abater mentorias.
               </p>
               <div class="flex flex-wrap items-center gap-3.5 pt-2">
                 <button onclick="navigateTo('auth', 'register', 'member')" class="gold-btn px-7 py-3.5 rounded-full text-xs font-bold uppercase tracking-widest inline-flex items-center gap-2">
@@ -962,8 +1307,8 @@
                 </a>
               </div>
               <div class="flex flex-wrap gap-6 pt-3 text-xs text-nude/75 border-t border-champanhe/20">
-                <span>“Conexão qualificada, evolução real.”</span>
-                <span>“Crescer juntas é ir mais longe.”</span>
+                <span>“Cada venda = 5 pontos (5 €).”</span>
+                <span>“Vídeos & reuniões ao vivo + proteção de dados.”</span>
               </div>
             </div>
 
@@ -975,7 +1320,7 @@
                       src="assets/img/logo_circulo_de_excelencia_claro.svg"
                       onerror="this.src='assets/img/logo_circulo_de_excelencia_bordo.svg'"
                       alt="Logo Claro"
-                      class="w-11 h-11 rounded-xl object-cover border border-champanhe/40 shrink-0"
+                      class="w-11 h-11 rounded-xl object-cover border border-champanhe/40 shrink-0 protected-media"
                     />
                     <div>
                       <p class="font-editorial text-xl text-bordo font-semibold leading-tight">CÍRCULO DE EXCELÊNCIA</p>
@@ -989,19 +1334,19 @@
                 <div class="grid sm:grid-cols-2 gap-3 text-xs">
                   <div class="p-3.5 rounded-2xl bg-perola border border-nude-dark">
                     <p class="font-bold text-bordo">Salas Temáticas</p>
-                    <p class="text-ameixa/70 mt-0.5">Treinamento, Negócios, Liderança & Mastermind</p>
+                    <p class="text-ameixa/70 mt-0.5">Treinamento, Negócios, Liderança, Conexões & Mastermind</p>
                   </div>
                   <div class="p-3.5 rounded-2xl bg-perola border border-nude-dark">
-                    <p class="font-bold text-bordo">Mentorias Gravadas</p>
-                    <p class="text-ameixa/70 mt-0.5">Treinamentos de alto impacto</p>
+                    <p class="font-bold text-bordo">Vídeos & Reuniões ao Vivo</p>
+                    <p class="text-ameixa/70 mt-0.5">Rota dedicada para transmissões e encontros ao vivo</p>
                   </div>
                   <div class="p-3.5 rounded-2xl bg-perola border border-nude-dark">
-                    <p class="font-bold text-bordo">Chat Exclusivo</p>
-                    <p class="text-ameixa/70 mt-0.5">Conexão direta entre membros</p>
+                    <p class="font-bold text-bordo">Sistema de Pontos (5 pts = 5 €)</p>
+                    <p class="text-ameixa/70 mt-0.5">Acumule por venda e resgate produtos ou abata mentorias</p>
                   </div>
                   <div class="p-3.5 rounded-2xl bg-perola border border-nude-dark">
-                    <p class="font-bold text-bordo">Vio & 10% Comissão</p>
-                    <p class="text-ameixa/70 mt-0.5">WhatsApp ${VIO_WHATSAPP_DISPLAY} + IBAN</p>
+                    <p class="font-bold text-bordo">Proteção de Dados</p>
+                    <p class="text-ameixa/70 mt-0.5">Segurança de dados e coima legal por cópia de mídia</p>
                   </div>
                 </div>
 
@@ -1027,7 +1372,7 @@
                 O <strong>Círculo de Excelência</strong> é um clube privado de mulheres que desejam crescer, criar conexões estratégicas, desenvolver a sua liderança e ter acesso a oportunidades exclusivas em um ambiente seguro, sofisticado e orientado a resultados.
               </p>
               <p class="text-ameixa/80 text-sm sm:text-base leading-relaxed">
-                Mais do que encontros pontuais, estruturamos uma jornada contínua onde cada participante integra salas de atividades de negócios, acede a treinamentos práticos e constrói uma rede de apoio genuína com outras líderes e empreendedoras.
+                Cada venda gera <strong>5 pontos (equivalente a 5 €)</strong> acumuláveis na plataforma para resgatar produtos/infoprodutos anunciados pelas ADMs ou abater o valor de mentorias.
               </p>
             </div>
 
@@ -1101,43 +1446,13 @@
           </div>
         </section>
 
-        <section id="por-que-fazer-parte" class="py-20 bg-perola">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-center">
-            <div class="lg:col-span-6 space-y-5">
-              <p class="text-xs uppercase tracking-[0.22em] text-champanhe-dark font-bold">Por que fazer parte?</p>
-              <h2 class="font-editorial text-3xl sm:text-5xl text-bordo font-semibold">Crescer juntas é ir mais longe</h2>
-              <ul class="space-y-3 text-sm sm:text-base text-ameixa/85">
-                <li class="flex items-center gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-champanhe-dark shrink-0"></i> Conexões estratégicas de alto nível</li>
-                <li class="flex items-center gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-champanhe-dark shrink-0"></i> Mentorias de excelência com biblioteca em vídeo</li>
-                <li class="flex items-center gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-champanhe-dark shrink-0"></i> Salas temáticas e eventos exclusivos</li>
-                <li class="flex items-center gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-champanhe-dark shrink-0"></i> Vio no WhatsApp (${VIO_WHATSAPP_DISPLAY}) + 10% de comissão no IBAN</li>
-                <li class="flex items-center gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-champanhe-dark shrink-0"></i> Uma rede de apoio sólida e acolhedora</li>
-              </ul>
-            </div>
-
-            <div class="lg:col-span-6">
-              <div class="gold-arc-bg text-perola rounded-3xl p-8 sm:p-10 border border-champanhe/40 shadow-luxury space-y-5">
-                <h3 class="font-editorial text-3xl sm:text-4xl font-semibold">Pronta para fazer parte?</h3>
-                <p class="text-nude/85 text-sm sm:text-base leading-relaxed">
-                  Faça o seu cadastro com o seu IBAN, conclua o pagamento no Stripe e aceda à comunidade privada, salas de atividades, vídeos, chat e link comercial do Vio.
-                </p>
-                <div class="flex flex-wrap gap-3 pt-2">
-                  <button onclick="navigateTo('auth', 'register', 'member')" class="gold-btn px-7 py-3.5 rounded-full text-xs font-bold uppercase tracking-widest">
-                    Quero Fazer Parte
-                  </button>
-                  <button onclick="navigateTo('auth', 'login', 'member')" class="px-6 py-3.5 rounded-full text-xs font-semibold uppercase tracking-widest border border-champanhe/50 text-perola hover:bg-champanhe/10">
-                    Já Sou Membro / ADM
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         <footer class="bg-ameixa text-nude/80 py-8 border-t border-champanhe/25">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
             <span>© 2026 Círculo de Excelência. Todos os direitos reservados.</span>
-            <div class="flex items-center gap-4">
+            <div class="flex flex-wrap items-center gap-4">
+              <button onclick="navigateTo('privacy')" class="text-champanhe-light hover:text-champanhe underline">
+                Proteção de Dados & Coima
+              </button>
               <button onclick="navigateTo('auth', 'login', 'admin')" class="text-champanhe-light/80 hover:text-champanhe underline">
                 Cadastro & Login Exclusivos ADM
               </button>
@@ -1145,6 +1460,39 @@
             </div>
           </div>
         </footer>
+      `;
+    }
+
+    function renderPrivacyPage() {
+      return `
+        <div class="min-h-screen flex flex-col justify-between bg-perola">
+          <header class="bg-ameixa text-perola border-b border-champanhe/30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+              <button onclick="navigateTo('landing')" class="flex items-center gap-3 text-left">
+                ${renderMonogramSVG('w-11 h-11')}
+                <div>
+                  <span class="block font-editorial text-xl tracking-[0.14em] text-champanhe font-semibold leading-none">
+                    CÍRCULO DE EXCELÊNCIA
+                  </span>
+                  <span class="block text-[10px] tracking-[0.2em] uppercase text-nude/80 mt-1">
+                    ← Voltar ao site
+                  </span>
+                </div>
+              </button>
+            </div>
+          </header>
+
+          <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-10">
+            ${renderDataProtectionContent()}
+          </main>
+
+          <footer class="bg-ameixa text-nude/80 py-6 border-t border-champanhe/25 text-xs">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between">
+              <span>© 2026 Círculo de Excelência</span>
+              <span>Desenvolvido por <strong class="text-champanhe">Crearis Core Tech</strong></span>
+            </div>
+          </footer>
+        </div>
       `;
     }
 
@@ -1190,7 +1538,7 @@
                   <p class="text-sm text-nude/80 mt-3 leading-relaxed">
                     ${isAdminPortal
                       ? 'O cadastro de ADM exige chave de convite exclusiva e o login só autentica contas administrativas.'
-                      : 'Após concluir o cadastro e o pagamento, aceda à tela de login para entrar na comunidade, usar o Vio e divulgar o seu link de 10%.'}
+                      : 'Cada venda gera 5 pontos (5 €) acumuláveis para produtos, infoprodutos ou abatimento de mentorias. Contas com mais de 2 meses sem pagamento têm o login bloqueado.'}
                   </p>
                 </div>
 
@@ -1234,7 +1582,7 @@
                       <p class="text-xs sm:text-sm text-ameixa/70 mt-1">
                         ${isAdminPortal
                           ? 'Requer chave de convite exclusiva da administração para criar uma conta ADM.'
-                          : 'Adesão da comunidade: <strong class="text-bordo">30 € / mês</strong>. Após cadastrar, será direcionada para o pagamento.'}
+                          : 'Adesão da comunidade: <strong class="text-bordo">30 € / mês</strong>. Sem necessidade de IBAN no cadastro.'}
                       </p>
                     </div>
 
@@ -1249,22 +1597,22 @@
                         <input type="email" name="email" required placeholder="${isAdminPortal ? 'direcao@ciclodeexcelencia.com' : 'ana@empresa.com'}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
                       </div>
                       <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Área / Cargo</label>
-                        <input type="text" name="specialty" required placeholder="${isAdminPortal ? 'Gestão & Curadoria' : 'Ex.: Empresária / Advogada'}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                        <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">WhatsApp / Telefone (acompanhamento)</label>
+                        <input type="text" name="phone" placeholder="Ex.: +351 910 000 000" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
                       </div>
                     </div>
 
-                    ${!isAdminPortal ? `
-                      <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">IBAN (para receber 10% de comissão nas vendas do Vio)</label>
-                        <input type="text" name="iban" required placeholder="Ex.: PT50000000000000000000000" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-champanhe/60 focus:outline-none focus:border-bordo text-sm uppercase" />
-                      </div>
-                    ` : `
+                    <div>
+                      <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Área / Cargo</label>
+                      <input type="text" name="specialty" required placeholder="${isAdminPortal ? 'Gestão & Curadoria' : 'Ex.: Empresária / Advogada'}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                    </div>
+
+                    ${isAdminPortal ? `
                       <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Chave Exclusiva de Convite ADM</label>
                         <input type="password" name="inviteCode" required placeholder="Insira a chave exclusiva de ADM" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-champanhe/60 focus:outline-none focus:border-bordo text-sm" />
                       </div>
-                    `}
+                    ` : ''}
 
                     <div>
                       <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Criar Senha</label>
@@ -1329,7 +1677,7 @@
       const matchedUser = targetEmail
         ? appState.data.users.find(u => u.email.toLowerCase() === targetEmail)
         : null;
-      const affiliateLink = matchedUser ? getUserAffiliateLink(matchedUser) : VIO_PRICING_URL;
+      const pointsLink = matchedUser ? getUserPointsLink(matchedUser) : VIO_PRICING_URL;
       const waUrl = getVioWhatsAppUrl(matchedUser);
       const userEmailForLogin = matchedUser ? matchedUser.email : targetEmail;
 
@@ -1356,7 +1704,7 @@
 
               <div class="p-8 space-y-5">
                 <p class="text-xs sm:text-sm text-ameixa/85 leading-relaxed">
-                  Você já pode usar o <strong>Vio</strong> no WhatsApp para uso próprio, divulgar o seu link comercial do Vio (<strong>${VIO_PRICING_URL}</strong>) com <strong>10% de comissão</strong> para o seu <strong>IBAN</strong> e fazer o <strong>login</strong> na plataforma.
+                  Você já pode fazer o <strong>login</strong> na plataforma, usar o <strong>Vio</strong> no WhatsApp para uso próprio e acumular <strong>5 pontos (5 €) por venda</strong> para resgatar produtos/infoprodutos ou abater mentorias.
                 </p>
 
                 <div class="p-4 rounded-2xl bg-perola border border-nude-dark space-y-2">
@@ -1368,9 +1716,9 @@
                 </div>
 
                 <div class="p-4 rounded-2xl bg-perola border border-champanhe/60 space-y-2">
-                  <p class="text-[11px] uppercase tracking-wider font-bold text-champanhe-dark">2. Link Particular Vio (10% Comissão)</p>
-                  <input type="text" readonly value="${escapeHtml(affiliateLink)}" class="w-full px-3.5 py-2 rounded-xl bg-white border border-nude-dark text-xs font-mono text-bordo" />
-                  <p class="text-[11px] text-ameixa/75">IBAN registado: <strong class="font-mono">${escapeHtml((matchedUser && matchedUser.iban) || 'Conforme cadastro')}</strong></p>
+                  <p class="text-[11px] uppercase tracking-wider font-bold text-champanhe-dark">2. Sistema de Pontos (Cada Venda = 5 Pontos = 5 €)</p>
+                  <input type="text" readonly value="${escapeHtml(pointsLink)}" class="w-full px-3.5 py-2 rounded-xl bg-white border border-nude-dark text-xs font-mono text-bordo" />
+                  <p class="text-[11px] text-ameixa/75">Pontos atuais: <strong>${Number(matchedUser?.points) || 0} pts (${Number(matchedUser?.points) || 0} €)</strong></p>
                 </div>
 
                 <button onclick="appState.registeredSuccessEmail = '${escapeHtml(userEmailForLogin)}'; navigateTo('auth', 'login', 'member');" class="w-full bg-bordo hover:bg-bordo-light text-perola font-bold py-3.5 px-5 rounded-xl text-xs uppercase tracking-wider">
@@ -1395,11 +1743,17 @@
       if (!user) return renderAuthPage();
 
       const isAdmin = user.role === 'admin';
+      const userPoints = Number(user.points) || 0;
+
+      // [ALTERAÇÃO 3 & 5] Rotas incluídas: Salas, Treinamentos em Vídeo, Ao Vivo, Pontos, Chat, Proteção de Dados, Meu Perfil e Painel ADM
       const navItems = [
         { id: 'dashboard', label: 'Início', icon: 'layout-dashboard' },
         { id: 'rooms', label: 'Salas de Atividades', icon: 'door-open' },
         { id: 'videos', label: 'Treinamentos em Vídeo', icon: 'play-circle' },
+        { id: 'live', label: 'Ao Vivo', icon: 'radio' },
+        { id: 'points', label: `Pontos (${userPoints})`, icon: 'award' },
         { id: 'chat', label: 'Chat Exclusivo', icon: 'message-square' },
+        { id: 'privacy', label: 'Proteção de Dados', icon: 'shield-alert' },
         { id: 'profile', label: 'Meu Perfil', icon: 'user-circle' }
       ];
       if (isAdmin) {
@@ -1407,7 +1761,6 @@
       }
 
       const myRooms = appState.data.rooms.filter(r => isAdmin || r.id === INITIAL_ROOM_ID || user.roomIds.includes(r.id));
-      const affiliateLink = getUserAffiliateLink(user);
       const waUrl = getVioWhatsAppUrl(user);
 
       return `
@@ -1426,12 +1779,12 @@
                 </div>
               </div>
 
-              <div class="hidden lg:flex items-center gap-1.5">
+              <div class="hidden xl:flex items-center gap-1">
                 ${navItems.map(item => `
                   <button
                     onclick="setActiveTab('${item.id}')"
-                    class="px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all ${appState.activeTab === item.id ? 'bg-champanhe text-ameixa font-bold' : 'text-nude/90 hover:bg-white/10'}">
-                    <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+                    class="px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap ${appState.activeTab === item.id ? 'bg-champanhe text-ameixa font-bold' : 'text-nude/90 hover:bg-white/10'}">
+                    <i data-lucide="${item.icon}" class="w-3.5 h-3.5"></i>
                     <span>${item.label}</span>
                   </button>
                 `).join('')}
@@ -1440,19 +1793,19 @@
               <div class="flex items-center gap-3">
                 <div class="hidden sm:block text-right">
                   <p class="text-xs font-bold text-perola">${escapeHtml(user.name)}</p>
-                  <p class="text-[11px] text-champanhe-light">${isAdmin ? 'Administradora' : 'Membro'}</p>
+                  <p class="text-[11px] text-champanhe-light">${userPoints} pts (${userPoints} €) • ${isAdmin ? 'ADM' : 'Membro'}</p>
                 </div>
                 <button onclick="logoutUser()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-champanhe/50 text-champanhe-light hover:bg-white/10">
                   Sair
                 </button>
-                <button onclick="appState.mobileMenuOpen = !appState.mobileMenuOpen; render();" class="lg:hidden p-2 rounded-xl border border-champanhe/50 text-champanhe">
+                <button onclick="appState.mobileMenuOpen = !appState.mobileMenuOpen; render();" class="xl:hidden p-2 rounded-xl border border-champanhe/50 text-champanhe">
                   <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
               </div>
             </div>
 
             ${appState.mobileMenuOpen ? `
-              <div class="lg:hidden bg-ameixa-deep border-t border-champanhe/20 px-4 py-3 flex flex-col gap-1.5">
+              <div class="xl:hidden bg-ameixa-deep border-t border-champanhe/20 px-4 py-3 flex flex-col gap-1.5">
                 ${navItems.map(item => `
                   <button
                     onclick="setActiveTab('${item.id}')"
@@ -1473,28 +1826,33 @@
                 <div>
                   <p class="text-xs uppercase tracking-widest text-champanhe font-bold mb-1">Comunidade Privada</p>
                   <h1 class="font-editorial text-3xl sm:text-4xl font-semibold">Bem-vinda, ${escapeHtml(user.name)}!</h1>
-                  <p class="text-sm text-nude/85 mt-2">${escapeHtml(user.specialty)} • ${myRooms.length} sala(s) ativa(s)</p>
+                  <p class="text-sm text-nude/85 mt-2">${escapeHtml(user.specialty)} • Saldo: <strong>${userPoints} pontos (${userPoints} €)</strong></p>
                 </div>
                 <div class="flex flex-wrap gap-3">
-                  <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="gold-btn px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider">Vio no WhatsApp</a>
+                  <button onclick="setActiveTab('live')" class="gold-btn px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider">Ao Vivo</button>
+                  <button onclick="setActiveTab('points')" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-champanhe/50 text-perola hover:bg-white/10">Meus Pontos</button>
                   <button onclick="setActiveTab('rooms')" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-champanhe/50 text-perola hover:bg-white/10">Ver Salas</button>
                   <button onclick="setActiveTab('videos')" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-champanhe/50 text-perola hover:bg-white/10">Treinamentos</button>
-                  <button onclick="setActiveTab('chat')" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-champanhe/50 text-perola hover:bg-white/10">Abrir Chat</button>
                 </div>
               </div>
 
-              <div class="grid sm:grid-cols-3 gap-5">
+              <div class="grid sm:grid-cols-4 gap-5">
+                <div class="bg-white rounded-2xl p-6 border border-nude-dark shadow-luxury">
+                  <p class="text-xs uppercase tracking-wider text-ameixa/65 font-semibold">Meus Pontos</p>
+                  <p class="font-editorial text-4xl text-bordo font-bold mt-1">${userPoints} pts</p>
+                  <p class="text-xs text-ameixa/65 mt-1">Equivalente a ${userPoints} € (cada venda = 5 pts)</p>
+                </div>
                 <div class="bg-white rounded-2xl p-6 border border-nude-dark shadow-luxury">
                   <p class="text-xs uppercase tracking-wider text-ameixa/65 font-semibold">Minhas Salas</p>
                   <p class="font-editorial text-4xl text-bordo font-bold mt-1">${myRooms.length}</p>
                 </div>
                 <div class="bg-white rounded-2xl p-6 border border-nude-dark shadow-luxury">
-                  <p class="text-xs uppercase tracking-wider text-ameixa/65 font-semibold">Vídeos Disponíveis</p>
+                  <p class="text-xs uppercase tracking-wider text-ameixa/65 font-semibold">Vídeos Gravados</p>
                   <p class="font-editorial text-4xl text-bordo font-bold mt-1">${appState.data.videos.length}</p>
                 </div>
                 <div class="bg-white rounded-2xl p-6 border border-nude-dark shadow-luxury">
-                  <p class="text-xs uppercase tracking-wider text-ameixa/65 font-semibold">Mensagens no Chat</p>
-                  <p class="font-editorial text-4xl text-bordo font-bold mt-1">${appState.data.messages.length}</p>
+                  <p class="text-xs uppercase tracking-wider text-ameixa/65 font-semibold">Sessões Ao Vivo</p>
+                  <p class="font-editorial text-4xl text-bordo font-bold mt-1">${appState.data.liveSessions.length}</p>
                 </div>
               </div>
             ` : ''}
@@ -1549,7 +1907,7 @@
                       </div>
 
                       <div class="grid md:grid-cols-2 gap-4">
-                        ${room.activities.map(act => {
+                        ${room.activities.length ? room.activities.map(act => {
                           const confirmed = act.participantsConfirmed.includes(user.id);
                           return `
                             <div class="bg-perola rounded-2xl p-5 border border-nude-dark space-y-3">
@@ -1559,12 +1917,19 @@
                               </div>
                               <h3 class="font-editorial text-xl text-bordo font-semibold">${escapeHtml(act.title)}</h3>
                               <p class="text-xs sm:text-sm text-ameixa/80">${escapeHtml(act.description)}</p>
-                              <button onclick="toggleActivityConfirmation('${room.id}', '${act.id}')" class="px-4 py-2 rounded-xl text-xs font-bold ${confirmed ? 'bg-bordo text-perola' : 'gold-btn'}">
-                                ${confirmed ? '✓ Presença Confirmada' : 'Confirmar Participação'}
-                              </button>
+                              <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="toggleActivityConfirmation('${room.id}', '${act.id}')" class="px-4 py-2 rounded-xl text-xs font-bold ${confirmed ? 'bg-bordo text-perola' : 'gold-btn'}">
+                                  ${confirmed ? '✓ Presença Confirmada' : 'Confirmar Participação'}
+                                </button>
+                                ${isAdmin ? `
+                                  <button onclick="handleAdminDeleteActivity('${room.id}', '${act.id}')" class="px-3 py-2 rounded-xl text-xs font-bold bg-red-900 text-white hover:bg-red-800">
+                                    Retirar Atividade
+                                  </button>
+                                ` : ''}
+                              </div>
                             </div>
                           `;
-                        }).join('')}
+                        }).join('') : `<p class="text-sm text-ameixa/65 col-span-2">Nenhuma atividade cadastrada nesta sala no momento.</p>`}
                       </div>
                     </div>
                   `;
@@ -1577,21 +1942,31 @@
                 <div class="lg:col-span-8 space-y-4">
                   ${(() => {
                     const vid = appState.data.videos.find(v => v.id === appState.selectedVideoId) || appState.data.videos[0];
+                    if (!vid) {
+                      return `<div class="bg-white rounded-3xl p-8 border border-nude-dark shadow-luxury text-sm text-ameixa/75">Nenhum vídeo publicado na biblioteca ainda. As ADMs podem adicionar novos vídeos no Painel ADM.</div>`;
+                    }
                     const done = user.completedVideos.includes(vid.id);
                     return `
                       ${renderVideoPlayer(vid.videoUrl, vid.title)}
                       <div class="bg-white rounded-2xl p-6 border border-nude-dark shadow-luxury space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                           <span class="px-3 py-1 rounded-full bg-nude text-bordo text-xs font-semibold">${escapeHtml(vid.category)}</span>
-                          <button onclick="toggleVideoCompleted('${vid.id}')" class="px-4 py-1.5 rounded-full text-xs font-bold ${done ? 'bg-bordo text-perola' : 'gold-btn'}">
-                            ${done ? '✓ Concluído' : 'Marcar como Concluído'}
-                          </button>
+                          <div class="flex items-center gap-2">
+                            <button onclick="toggleVideoCompleted('${vid.id}')" class="px-4 py-1.5 rounded-full text-xs font-bold ${done ? 'bg-bordo text-perola' : 'gold-btn'}">
+                              ${done ? '✓ Concluído' : 'Marcar como Concluído'}
+                            </button>
+                            ${isAdmin ? `
+                              <button onclick="handleAdminDeleteVideo('${vid.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-red-900 text-white hover:bg-red-800">
+                                Retirar Vídeo
+                              </button>
+                            ` : ''}
+                          </div>
                         </div>
                         <h2 class="font-editorial text-2xl sm:text-3xl text-bordo font-semibold">${escapeHtml(vid.title)}</h2>
                         <p class="text-xs text-ameixa/65">Mentoria: <strong>${escapeHtml(vid.mentor)}</strong> • Duração: ${escapeHtml(vid.duration)}</p>
                         <p class="text-sm text-ameixa/85 leading-relaxed">${escapeHtml(vid.description)}</p>
-                        <p class="text-xs text-ameixa/70 break-all pt-2 border-t border-nude">
-                          Link direto: <a href="${escapeHtml(vid.videoUrl)}" target="_blank" rel="noopener noreferrer" class="text-bordo underline font-medium">${escapeHtml(vid.videoUrl)}</a>
+                        <p class="text-[11px] text-bordo font-semibold pt-2 border-t border-nude">
+                          Cópia não autorizada deste vídeo está sujeita a coima nos termos da lei vigente.
                         </p>
                       </div>
                     `;
@@ -1600,13 +1975,96 @@
 
                 <div class="lg:col-span-4 space-y-3">
                   <h3 class="font-editorial text-2xl text-bordo font-semibold">Biblioteca de Vídeos</h3>
-                  ${appState.data.videos.map(v => `
-                    <button
-                      onclick="appState.selectedVideoId = '${v.id}'; render();"
-                      class="w-full text-left p-4 rounded-2xl border transition-all ${appState.selectedVideoId === v.id ? 'bg-bordo text-perola border-bordo shadow-luxury' : 'bg-white text-ameixa border-nude-dark hover:border-bordo'}">
-                      <span class="block text-[11px] uppercase tracking-wider opacity-75">${escapeHtml(v.category)} • ${escapeHtml(v.duration)}</span>
-                      <span class="block font-editorial text-lg font-semibold mt-0.5">${escapeHtml(v.title)}</span>
-                    </button>
+                  ${appState.data.videos.length ? appState.data.videos.map(v => `
+                    <div class="p-4 rounded-2xl border transition-all ${appState.selectedVideoId === v.id ? 'bg-bordo text-perola border-bordo shadow-luxury' : 'bg-white text-ameixa border-nude-dark hover:border-bordo'}">
+                      <button onclick="appState.selectedVideoId = '${v.id}'; render();" class="w-full text-left">
+                        <span class="block text-[11px] uppercase tracking-wider opacity-75">${escapeHtml(v.category)} • ${escapeHtml(v.duration)}</span>
+                        <span class="block font-editorial text-lg font-semibold mt-0.5">${escapeHtml(v.title)}</span>
+                      </button>
+                      ${isAdmin ? `
+                        <button onclick="handleAdminDeleteVideo('${v.id}')" class="mt-2 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-900 text-white hover:bg-red-800">
+                          Retirar Vídeo
+                        </button>
+                      ` : ''}
+                    </div>
+                  `).join('') : `<p class="text-xs text-ameixa/65">Sem vídeos no momento.</p>`}
+                </div>
+              </div>
+            ` : ''}
+
+            ${appState.activeTab === 'live' ? `
+              <div class="space-y-6">
+                <div class="bg-white rounded-3xl p-7 border border-nude-dark shadow-luxury space-y-4">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-nude pb-4">
+                    <div>
+                      <span class="px-3 py-1 rounded-full bg-nude text-bordo text-xs font-bold uppercase tracking-wider">Transmissões & Encontros</span>
+                      <h2 class="font-editorial text-3xl text-bordo font-semibold mt-1">Vídeos ao Vivo e Reuniões ao Vivo</h2>
+                    </div>
+                    <span class="text-xs text-ameixa/70">${appState.data.liveSessions.length} sala(s) ao vivo</span>
+                  </div>
+
+                  <div class="grid md:grid-cols-2 gap-5">
+                    ${appState.data.liveSessions.length ? appState.data.liveSessions.map(live => `
+                      <div class="bg-perola rounded-2xl p-5 border border-nude-dark space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="px-3 py-1 rounded-full bg-bordo text-perola text-[11px] font-bold">${escapeHtml(live.type)}</span>
+                          <span class="text-xs text-ameixa/70">${escapeHtml(live.scheduledAt)}</span>
+                        </div>
+                        <h3 class="font-editorial text-2xl text-bordo font-semibold">${escapeHtml(live.title)}</h3>
+                        <p class="text-xs text-ameixa/70">Condução: <strong>${escapeHtml(live.host)}</strong></p>
+                        <p class="text-xs sm:text-sm text-ameixa/85">${escapeHtml(live.notes)}</p>
+                        ${live.streamUrl ? `
+                          <div class="pt-2">${renderVideoPlayer(live.streamUrl, live.title)}</div>
+                        ` : `
+                          <p class="text-xs text-ameixa/65 italic">Link de transmissão/reunião ao vivo será disponibilizado ou atualizado pela ADM.</p>
+                        `}
+                        ${isAdmin ? `
+                          <button onclick="handleAdminDeleteLiveSession('${live.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-900 text-white hover:bg-red-800">
+                            Retirar ao Vivo
+                          </button>
+                        ` : ''}
+                      </div>
+                    `).join('') : `<p class="text-sm text-ameixa/70">Nenhuma reunião ou vídeo ao vivo agendado no momento.</p>`}
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+
+            ${appState.activeTab === 'points' ? `
+              <div class="space-y-6">
+                <div class="gold-arc-bg text-perola rounded-3xl p-7 border border-champanhe/35 shadow-luxury flex flex-col md:flex-row md:items-center justify-between gap-6">
+                  <div>
+                    <p class="text-xs uppercase tracking-widest text-champanhe font-bold">Sistema de Pontuação</p>
+                    <h2 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">
+                      Seu Saldo: ${userPoints} pontos (${userPoints} €)
+                    </h2>
+                    <p class="text-sm text-nude/85 mt-1">
+                      Cada venda gera <strong>5 pontos (equivalente a 5 €)</strong>. Acumule para resgatar produtos/infoprodutos anunciados pelas ADMs ou abater o valor de mentorias. (O Vio gera pontuação, sem comissão de 10%.)
+                    </p>
+                  </div>
+                  <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="gold-btn px-5 py-3 rounded-full text-xs font-bold uppercase tracking-wider shrink-0">
+                    Usar Vio no WhatsApp
+                  </a>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-5">
+                  ${appState.data.storeItems.map(item => `
+                    <div class="bg-white rounded-2xl p-6 border border-nude-dark shadow-luxury flex flex-col justify-between gap-4">
+                      <div>
+                        <span class="px-3 py-1 rounded-full bg-nude text-bordo text-xs font-bold">${escapeHtml(item.category)}</span>
+                        <h3 class="font-editorial text-2xl text-bordo font-semibold mt-2">${escapeHtml(item.title)}</h3>
+                        <p class="text-xs sm:text-sm text-ameixa/75 mt-1">${escapeHtml(item.description)}</p>
+                      </div>
+                      <div class="pt-3 border-t border-nude space-y-3">
+                        <div class="flex items-center justify-between text-xs font-bold text-bordo">
+                          <span>Valor: ${item.priceEur} €</span>
+                          <span>Custo: ${item.pointsCost} pts</span>
+                        </div>
+                        <button onclick="handleRedeemStoreItem('${item.id}')" class="gold-btn w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                          ${item.allowPartialAbatement ? 'Usar Pontos para Abater Mentoria' : 'Resgatar com Pontos'}
+                        </button>
+                      </div>
+                    </div>
                   `).join('')}
                 </div>
               </div>
@@ -1650,6 +2108,8 @@
               </div>
             ` : ''}
 
+            ${appState.activeTab === 'privacy' ? renderDataProtectionContent() : ''}
+
             ${appState.activeTab === 'profile' ? `
               <div class="bg-white rounded-3xl p-7 border border-nude-dark shadow-luxury max-w-2xl space-y-4">
                 <div class="flex items-center gap-4">
@@ -1662,10 +2122,10 @@
                   </div>
                 </div>
                 <p class="text-sm text-ameixa/80">${escapeHtml(user.bio)}</p>
-                <div class="p-4 rounded-2xl bg-perola border border-champanhe/50 space-y-2">
-                  <p class="text-xs font-bold uppercase text-champanhe-dark">Link Particular Vio (10% Comissão) & IBAN</p>
-                  <input type="text" readonly value="${escapeHtml(affiliateLink)}" class="w-full px-3.5 py-2 rounded-xl bg-white border border-nude-dark text-xs font-mono text-bordo" />
-                  <p class="text-xs text-ameixa/75">IBAN: <strong class="font-mono">${escapeHtml(user.iban || 'Não informado')}</strong></p>
+                <div class="p-4 rounded-2xl bg-perola border border-champanhe/50 space-y-1">
+                  <p class="text-xs font-bold uppercase text-champanhe-dark">Pontuação Acumulada</p>
+                  <p class="text-lg font-bold text-bordo">${userPoints} pontos (${userPoints} €)</p>
+                  <p class="text-xs text-ameixa/70">Cada venda gera 5 pontos (5 €) para produtos, infoprodutos ou abatimento de mentorias.</p>
                 </div>
                 <div class="pt-3 border-t border-nude">
                   <p class="text-xs font-bold uppercase tracking-wider text-ameixa/70 mb-2">Salas em que participa</p>
@@ -1678,49 +2138,55 @@
 
             ${appState.activeTab === 'admin' && isAdmin ? `
               <div class="space-y-8">
-                <div class="flex flex-wrap items-center justify-between gap-4">
-                  <div>
-                    <h2 class="font-editorial text-3xl text-bordo font-semibold">Painel Administrativo (ADM)</h2>
-                    <p class="text-xs sm:text-sm text-ameixa/75">Gestão de administradoras, membros reais, IBANs, salas, vídeos e atividades</p>
-                  </div>
+                <div>
+                  <h2 class="font-editorial text-3xl text-bordo font-semibold">Painel Administrativo (ADM)</h2>
+                  <p class="text-xs sm:text-sm text-ameixa/75">Gestão de membras, bloqueio (> 2 meses sem pagar), pontos (5 pts = 5 €), ao vivo, vídeos, salas e tentativas não efetivadas</p>
                 </div>
 
+                <!-- [ALTERAÇÃO 6 & 7] Usuárias, remover membros e controle de pagamento (> 2 meses) -->
                 <div class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury">
-                  <h3 class="font-editorial text-2xl text-bordo font-semibold mb-4">Usuárias Cadastradas, Perfis ADM/Membro, IBANs e Salas</h3>
+                  <h3 class="font-editorial text-2xl text-bordo font-semibold mb-4">Usuárias Cadastradas, Pontos & Controle de Pagamento</h3>
                   <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-sm">
                       <thead>
                         <tr class="border-b border-nude-dark text-xs uppercase text-ameixa/70">
                           <th class="py-3 px-3">Usuária</th>
-                          <th class="py-3 px-3">Perfil & Permissão</th>
-                          <th class="py-3 px-3">Salas que Participa</th>
+                          <th class="py-3 px-3">Pontos & Pagamento</th>
+                          <th class="py-3 px-3">Perfil & Ações ADM</th>
                           <th class="py-3 px-3">Gerir Salas</th>
                         </tr>
                       </thead>
                       <tbody class="divide-y divide-nude">
                         ${appState.data.users.map(u => {
-                          const uRooms = appState.data.rooms.filter(r => u.roomIds.includes(r.id));
                           const isTargetAdmin = u.role === 'admin';
+                          const overdue = isOverdueMoreThanTwoMonths(u);
+                          const pts = Number(u.points) || 0;
                           return `
                             <tr>
                               <td class="py-3.5 px-3">
                                 <p class="font-bold text-ameixa">${escapeHtml(u.name)}</p>
                                 <p class="text-xs text-ameixa/65">${escapeHtml(u.email)} • ${escapeHtml(u.specialty)}</p>
-                                <p class="text-[11px] font-mono text-bordo mt-0.5">IBAN: ${escapeHtml(u.iban || 'Não informado')} • ${escapeHtml(u.affiliateCode || generateAffiliateCode(u.email))}</p>
                               </td>
                               <td class="py-3.5 px-3">
-                                <div class="flex flex-col items-start gap-1.5">
+                                <p class="font-bold text-bordo">${pts} pts (${pts} €)</p>
+                                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${overdue ? 'bg-red-100 text-red-900' : 'bg-emerald-100 text-emerald-900'}">
+                                  ${overdue ? 'Bloqueada (+2 meses sem pagar)' : 'Pagamento em dia'}
+                                </span>
+                              </td>
+                              <td class="py-3.5 px-3">
+                                <div class="flex flex-wrap gap-1.5">
                                   <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isTargetAdmin ? 'bg-bordo text-perola' : 'bg-nude text-bordo'}">${isTargetAdmin ? 'ADM' : 'MEMBRO'}</span>
                                   ${u.id !== user.id ? `
                                     <button onclick="toggleUserAdminRole('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-champanhe/60 text-bordo hover:bg-nude">
                                       ${isTargetAdmin ? 'Remover ADM' : 'Promover a ADM'}
                                     </button>
+                                    <button onclick="handleAdminTogglePaymentOverdue('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-nude-dark text-ameixa hover:bg-nude">
+                                      ${overdue ? 'Regularizar Pagto' : 'Marcar +2m Sem Pagar'}
+                                    </button>
+                                    <button onclick="handleAdminRemoveMember('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-900 text-white hover:bg-red-800">
+                                      Retirar Membro
+                                    </button>
                                   ` : '<span class="text-[11px] text-ameixa/50">Conta atual</span>'}
-                                </div>
-                              </td>
-                              <td class="py-3.5 px-3">
-                                <div class="flex flex-wrap gap-1">
-                                  ${uRooms.length ? uRooms.map(r => `<span class="px-2.5 py-0.5 rounded-full bg-nude text-bordo text-xs font-medium">${escapeHtml(r.name)}</span>`).join('') : '<span class="text-xs text-ameixa/50">Nenhuma</span>'}
                                 </div>
                               </td>
                               <td class="py-3.5 px-3">
@@ -1743,9 +2209,97 @@
                   </div>
                 </div>
 
+                <!-- [ALTERAÇÃO 2] Lançamento de vendas (5 pontos = 5 €) e produtos/mentorias -->
                 <div class="grid lg:grid-cols-2 gap-6">
+                  <form onsubmit="handleAdminRegisterSalePoints(event)" class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Creditar Pontos por Venda (5 pts = 5 €)</h3>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-ameixa mb-1">Membra</label>
+                      <select name="userId" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm">
+                        ${appState.data.users.map(u => `<option value="${u.id}">${escapeHtml(u.name)} (${escapeHtml(u.email)})</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Quantidade de Vendas</label>
+                        <input type="number" name="salesCount" min="1" value="1" required class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Referência / Observação</label>
+                        <input type="text" name="saleNote" placeholder="Ex.: Venda Vio / Produto" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                      </div>
+                    </div>
+                    <button type="submit" class="gold-btn w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
+                      Creditar Pontos (5 Pontos por Venda)
+                    </button>
+                  </form>
+
+                  <form onsubmit="handleAdminAddStoreItem(event)" class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Anunciar Produto, Infoproduto ou Mentoria</h3>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-ameixa mb-1">Título</label>
+                      <input type="text" name="title" required placeholder="Ex.: Infoproduto / Produto / Mentoria" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Tipo</label>
+                        <select name="category" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm">
+                          <option value="Infoproduto">Infoproduto</option>
+                          <option value="Produto">Produto</option>
+                          <option value="Mentoria">Mentoria (permite abatimento)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Valor em € (1 pt = 1 €)</label>
+                        <input type="number" name="priceEur" min="5" value="25" required class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-ameixa mb-1">Descrição</label>
+                      <input type="text" name="description" placeholder="Detalhes do produto ou mentoria..." class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                    </div>
+                    <button type="submit" class="bg-bordo text-perola hover:bg-bordo-light w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
+                      Publicar Item Resgatável
+                    </button>
+                  </form>
+                </div>
+
+                <!-- [ALTERAÇÃO 5] Publicar Vídeo ao Vivo / Reunião ao Vivo -->
+                <div class="grid lg:grid-cols-2 gap-6">
+                  <form onsubmit="handleAdminAddLiveSession(event)" class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Publicar Vídeo ao Vivo / Reunião ao Vivo</h3>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-ameixa mb-1">Título</label>
+                      <input type="text" name="title" required placeholder="Ex.: Reunião Estratégica ao Vivo" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Modalidade</label>
+                        <select name="type" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm">
+                          <option value="Reunião ao Vivo">Reunião ao Vivo</option>
+                          <option value="Vídeo ao Vivo">Vídeo ao Vivo</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Data / Horário</label>
+                        <input type="text" name="scheduledAt" placeholder="Ex.: Hoje • 20h00" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-ameixa mb-1">Link da Transmissão / Reunião</label>
+                      <input type="url" name="streamUrl" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-ameixa mb-1">Observações</label>
+                      <input type="text" name="notes" placeholder="Detalhes da reunião ou transmissão..." class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                    </div>
+                    <button type="submit" class="gold-btn w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
+                      Publicar na Rota Ao Vivo
+                    </button>
+                  </form>
+
                   <form onsubmit="handleAdminAddVideo(event)" class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
-                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Cadastrar Vídeo com Link Direto</h3>
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Cadastrar Vídeo Gravado com Link Direto</h3>
                     <div>
                       <label class="block text-xs font-bold uppercase text-ameixa mb-1">Título do Treinamento</label>
                       <input type="text" name="title" required placeholder="Ex.: Estratégia de Vendas de Alto Valor" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
@@ -1776,59 +2330,105 @@
                       Publicar Vídeo na Biblioteca
                     </button>
                   </form>
+                </div>
 
-                  <div class="space-y-6">
-                    <form onsubmit="handleAdminAddRoom(event)" class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
-                      <h3 class="font-editorial text-2xl text-bordo font-semibold">Criar Nova Sala de Atividade</h3>
+                <!-- Criar Sala e Publicar Atividade -->
+                <div class="grid lg:grid-cols-2 gap-6">
+                  <form onsubmit="handleAdminAddRoom(event)" class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Criar Nova Sala de Atividade</h3>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-ameixa mb-1">Nome da Sala</label>
+                      <input type="text" name="name" required placeholder="Ex.: Sala de Parcerias" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-3">
                       <div>
-                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Nome da Sala</label>
-                        <input type="text" name="name" required placeholder="Ex.: Sala de Parcerias" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
-                      </div>
-                      <div class="grid sm:grid-cols-2 gap-3">
-                        <div>
-                          <label class="block text-xs font-bold uppercase text-ameixa mb-1">Tag</label>
-                          <input type="text" name="tag" placeholder="Ex.: Comunidade" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
-                        </div>
-                        <div>
-                          <label class="block text-xs font-bold uppercase text-ameixa mb-1">Horário</label>
-                          <input type="text" name="schedule" placeholder="Ex.: Sextas • 18h00" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
-                        </div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Tag</label>
+                        <input type="text" name="tag" placeholder="Ex.: Comunidade" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
                       </div>
                       <div>
-                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Propósito da Sala</label>
-                        <input type="text" name="subtitle" required placeholder="Objetivo desta sala..." class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Horário</label>
+                        <input type="text" name="schedule" placeholder="Ex.: Sextas • 18h00" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
                       </div>
-                      <button type="submit" class="bg-bordo text-perola hover:bg-bordo-light w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
-                        Criar Sala
-                      </button>
-                    </form>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-ameixa mb-1">Propósito da Sala</label>
+                      <input type="text" name="subtitle" required placeholder="Objetivo desta sala..." class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                    </div>
+                    <button type="submit" class="bg-bordo text-perola hover:bg-bordo-light w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
+                      Criar Sala
+                    </button>
+                  </form>
 
-                    <form onsubmit="handleAdminAddActivity(event)" class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
-                      <h3 class="font-editorial text-2xl text-bordo font-semibold">Publicar Atividade em Sala</h3>
+                  <form onsubmit="handleAdminAddActivity(event)" class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Publicar Atividade em Sala</h3>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-ameixa mb-1">Sala</label>
+                      <select name="roomId" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm">
+                        ${appState.data.rooms.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-3">
                       <div>
-                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Sala</label>
-                        <select name="roomId" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm">
-                          ${appState.data.rooms.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('')}
-                        </select>
-                      </div>
-                      <div class="grid sm:grid-cols-2 gap-3">
-                        <div>
-                          <label class="block text-xs font-bold uppercase text-ameixa mb-1">Título da Atividade</label>
-                          <input type="text" name="title" required placeholder="Ex.: Encontro de Networking" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
-                        </div>
-                        <div>
-                          <label class="block text-xs font-bold uppercase text-ameixa mb-1">Data / Horário</label>
-                          <input type="text" name="date" placeholder="Ex.: Quinta, 19h00" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
-                        </div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Título da Atividade</label>
+                        <input type="text" name="title" required placeholder="Ex.: Encontro de Networking" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
                       </div>
                       <div>
-                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Descrição</label>
-                        <input type="text" name="description" placeholder="Detalhes da atividade..." class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Data / Horário</label>
+                        <input type="text" name="date" placeholder="Ex.: Quinta, 19h00" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
                       </div>
-                      <button type="submit" class="gold-btn w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
-                        Adicionar Atividade
-                      </button>
-                    </form>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold uppercase text-ameixa mb-1">Descrição</label>
+                      <input type="text" name="description" placeholder="Detalhes da atividade..." class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                    </div>
+                    <button type="submit" class="gold-btn w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
+                      Adicionar Atividade
+                    </button>
+                  </form>
+                </div>
+
+                <!-- [ALTERAÇÃO 8] Tentativas de entrada ou cadastro não efetivadas (E-mail e WhatsApp) -->
+                <div class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
+                  <h3 class="font-editorial text-2xl text-bordo font-semibold">
+                    Tentativas de Entrada ou Cadastro Não Efetivadas (E-mail & WhatsApp)
+                  </h3>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                      <thead>
+                        <tr class="border-b border-nude-dark text-xs uppercase text-ameixa/70">
+                          <th class="py-2.5 px-3">Data</th>
+                          <th class="py-2.5 px-3">Tipo</th>
+                          <th class="py-2.5 px-3">Contato</th>
+                          <th class="py-2.5 px-3">Motivo</th>
+                          <th class="py-2.5 px-3">Ações Rápidas</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-nude">
+                        ${appState.data.unfinishedAttempts.length ? appState.data.unfinishedAttempts.map(item => {
+                          const mailPack = buildFollowUpEmailText(item);
+                          const mailHref = `mailto:${encodeURIComponent(item.email || '')}?subject=${encodeURIComponent(mailPack.subject)}&body=${encodeURIComponent(mailPack.body)}`;
+                          const waPhone = item.phone || '';
+                          const waHref = `https://wa.me/${encodeURIComponent(waPhone)}?text=${encodeURIComponent(buildFollowUpWhatsAppText(item))}`;
+                          return `
+                            <tr>
+                              <td class="py-3 px-3 whitespace-nowrap">${escapeHtml(item.createdAt)}</td>
+                              <td class="py-3 px-3 font-bold text-bordo">${escapeHtml(item.eventType)}</td>
+                              <td class="py-3 px-3">
+                                <p class="font-semibold">${escapeHtml(item.name)}</p>
+                                <p class="text-xs text-ameixa/70">${escapeHtml(item.email || 'Sem e-mail')} ${item.phone ? '• ' + escapeHtml(item.phone) : ''}</p>
+                              </td>
+                              <td class="py-3 px-3">${escapeHtml(item.reason)}</td>
+                              <td class="py-3 px-3">
+                                <div class="flex flex-wrap gap-1.5">
+                                  ${item.email ? `<a href="${mailHref}" class="px-2.5 py-1 rounded-lg bg-bordo text-perola text-xs font-semibold">E-mail</a>` : ''}
+                                  ${item.phone ? `<a href="${waHref}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-champanhe text-ameixa text-xs font-bold">WhatsApp</a>` : ''}
+                                </div>
+                              </td>
+                            </tr>
+                          `;
+                        }).join('') : `<tr><td colspan="5" class="py-4 px-3 text-ameixa/65">Nenhuma tentativa não efetivada registada até agora.</td></tr>`}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
               </div>
@@ -1838,6 +2438,9 @@
           <footer class="bg-ameixa text-nude/80 py-6 border-t border-champanhe/25 mt-auto">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
               <span>© 2026 Círculo de Excelência</span>
+              <button type="button" onclick="${appState.currentUser ? `setActiveTab('privacy')` : `navigateTo('privacy')`}" class="text-champanhe-light hover:text-champanhe underline">
+                Proteção de Dados & Coima
+              </button>
               <span>Desenvolvido por <strong class="text-champanhe">Crearis Core Tech</strong></span>
             </div>
           </footer>
@@ -1855,6 +2458,8 @@
         root.innerHTML = renderAuthPage();
       } else if (appState.view === 'success') {
         root.innerHTML = renderSuccessPage();
+      } else if (appState.view === 'privacy') {
+        root.innerHTML = renderPrivacyPage();
       } else {
         root.innerHTML = renderPortalApp();
       }

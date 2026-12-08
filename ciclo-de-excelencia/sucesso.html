@@ -27,13 +27,13 @@
       />
       <div>
         <p class="text-[11px] uppercase tracking-[0.22em] text-[#DFC191] font-semibold">Círculo de Excelência + Vio</p>
-        <h1 class="font-editorial text-3xl font-semibold leading-tight">Acesso e Parceria Liberados!</h1>
+        <h1 class="font-editorial text-3xl font-semibold leading-tight">Acesso Liberado!</h1>
       </div>
     </div>
 
     <div class="p-8 space-y-5">
       <p class="text-xs sm:text-sm text-[#2A0810]/85 leading-relaxed">
-        Faça o seu <strong>login normal</strong> na plataforma do Círculo de Excelência (com a <strong>Sala de Treinamento</strong> liberada no início; demais salas liberadas pelas ADMs), use o <strong>Vio</strong> no WhatsApp e divulgue o seu link comercial com <strong>10% de comissão</strong>.
+        Faça o seu <strong>login normal</strong> na plataforma do Círculo de Excelência, use o <strong>Vio</strong> no WhatsApp e acumule <strong>5 pontos (equivalente a 5 €) por venda</strong> para resgatar produtos/infoprodutos ou abater mentorias.
       </p>
 
       <div class="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E2D4C5] space-y-2">
@@ -48,11 +48,11 @@
       </div>
 
       <div class="p-4 rounded-2xl bg-[#FAF7F2] border border-[#C59B5F]/60 space-y-2">
-        <p class="text-[11px] uppercase tracking-wider font-bold text-[#A37B42]">2. Link de Divulgação Comercial do Vio (10% de Comissão)</p>
+        <p class="text-[11px] uppercase tracking-wider font-bold text-[#A37B42]">2. Sistema de Pontos (Cada Venda = 5 Pontos = 5 €)</p>
         <input id="input-link-vio" type="text" readonly value="https://vio.creariscoretech.com/#precos"
                class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E2D4C5] text-xs font-mono text-[#4A1220]" />
-        <p id="texto-iban-sucesso" class="text-[11px] text-[#2A0810]/75">
-          Site oficial: <a href="https://vio.creariscoretech.com/" target="_blank" rel="noopener noreferrer" class="underline">https://vio.creariscoretech.com/</a> • IBAN: <strong class="font-mono">A preencher no cadastro/perfil</strong>
+        <p id="texto-pontos-sucesso" class="text-[11px] text-[#2A0810]/75">
+          Site oficial: <a href="https://vio.creariscoretech.com/" target="_blank" rel="noopener noreferrer" class="underline">https://vio.creariscoretech.com/</a> • Pontuação: <strong>5 pontos = 5 € por venda</strong>
         </p>
       </div>
 
@@ -73,13 +73,12 @@
     (function() {
       const params = new URLSearchParams(window.location.search);
       const emailParam = (params.get('email') || '').trim().toLowerCase();
-      const ibanParam = (params.get('iban') || '').replace(/\s+/g, '').toUpperCase();
       const lastEmail = (localStorage.getItem('ce_last_registered_email') || '').trim().toLowerCase();
       const targetEmail = emailParam || lastEmail;
 
       let userMatch = null;
       try {
-        const rawPlatform = localStorage.getItem('circulo_excelencia_prod_v1');
+        const rawPlatform = localStorage.getItem('circulo_excelencia_prod_v2');
         if (rawPlatform) {
           const parsed = JSON.parse(rawPlatform);
           const users = Array.isArray(parsed && parsed.users) ? parsed.users : [];
@@ -92,17 +91,6 @@
         }
       } catch (e) {}
 
-      if (!userMatch) {
-        try {
-          const rawLegacyUsers = localStorage.getItem('ce_users_v1');
-          if (rawLegacyUsers) {
-            const users = JSON.parse(rawLegacyUsers);
-            if (targetEmail) userMatch = users.find(u => (u.email || '').toLowerCase() === targetEmail) || null;
-            if (!userMatch && users.length > 0) userMatch = users[users.length - 1];
-          }
-        } catch (e) {}
-      }
-
       const resolvedEmail = targetEmail || (userMatch && userMatch.email) || '';
       const cleanBase = (resolvedEmail || 'membro').toLowerCase();
       let hash = 0;
@@ -110,17 +98,15 @@
         hash = ((hash << 5) - hash) + cleanBase.charCodeAt(i);
         hash |= 0;
       }
-      const code = (userMatch && userMatch.affiliateCode) || ('VIO10-' + Math.abs(hash).toString(16).toUpperCase().padStart(8, '0').slice(0, 8));
+      const code = (userMatch && userMatch.pointsCode) || ('CE5PT-' + Math.abs(hash).toString(16).toUpperCase().padStart(8, '0').slice(0, 8));
       const linkDivulgacao = 'https://vio.creariscoretech.com/?ref=' + encodeURIComponent(code) + '#precos';
-      const ibanFinal = ibanParam || (userMatch && userMatch.iban) || '';
+      const pts = Number(userMatch && userMatch.points) || 0;
 
       document.getElementById('input-link-vio').value = linkDivulgacao;
-      if (ibanFinal) {
-        document.getElementById('texto-iban-sucesso').innerHTML =
-          'Site oficial: <a href="https://vio.creariscoretech.com/" target="_blank" rel="noopener noreferrer" class="underline">https://vio.creariscoretech.com/</a> • IBAN: <strong class="font-mono">' + ibanFinal + '</strong>';
-      }
+      document.getElementById('texto-pontos-sucesso').innerHTML =
+        'Site oficial: <a href="https://vio.creariscoretech.com/" target="_blank" rel="noopener noreferrer" class="underline">https://vio.creariscoretech.com/</a> • Saldo atual: <strong>' + pts + ' pontos (' + pts + ' €)</strong>';
 
-      const msg = 'Olá! Acabei de ativar minha conta no Círculo de Excelência + Vio. Meu link de 10%: ' + linkDivulgacao;
+      const msg = 'Olá! Acabei de ativar minha conta no Círculo de Excelência + Vio. Cada venda gera 5 pontos (5 €). Link: ' + linkDivulgacao;
       document.getElementById('btn-wa-vio').href = 'https://wa.me/17543244066?text=' + encodeURIComponent(msg);
 
       document.getElementById('btn-ir-login').href = resolvedEmail

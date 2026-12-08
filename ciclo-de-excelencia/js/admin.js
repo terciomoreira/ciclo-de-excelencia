@@ -26,6 +26,31 @@ function toggleUserAdminRole(userId) {
   return updatedUser;
 }
 
+function removeMemberById(userId) {
+  if (typeof getAllUsers !== 'function' || typeof saveAllUsers !== 'function') return;
+  const users = getAllUsers().filter((u) => u.id !== userId);
+  saveAllUsers(users);
+}
+
+function deleteRoomActivityById(roomId, activityId) {
+  if (typeof getRooms !== 'function') return;
+  const rooms = getRooms();
+  const room = rooms.find((r) => r.id === roomId);
+  if (!room || !Array.isArray(room.activities)) return;
+  room.activities = room.activities.filter((a) => a.id !== activityId);
+  if (typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.ROOMS) {
+    localStorage.setItem(STORAGE_KEYS.ROOMS, JSON.stringify(rooms));
+  }
+}
+
+function deleteVideoById(videoId) {
+  if (typeof getVideos !== 'function') return;
+  const videos = getVideos().filter((v) => v.id !== videoId);
+  if (typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.VIDEOS) {
+    localStorage.setItem(STORAGE_KEYS.VIDEOS, JSON.stringify(videos));
+  }
+}
+
 function renderAdminUsersTable(containerEl, onToggleRoomCallback) {
   const users = getAllUsers();
   const rooms = getRooms();
@@ -59,22 +84,30 @@ function renderAdminUsersTable(containerEl, onToggleRoomCallback) {
         })
         .join('');
 
-      const priceEur = Number(user.monthlyPriceEur) || 30;
-      const statusBadge =
-        user.subscriptionStatus === 'ATIVA'
-          ? `<span class="tag tag-ativa">Ativa (${priceEur} €/mês)</span>`
-          : `<span class="tag tag-pendente">Pendente (${priceEur} €/mês)</span>`;
+      const pts = Number(user.points) || 0;
+      const overdue = typeof isOverdueMoreThanTwoMonths === 'function' && isOverdueMoreThanTwoMonths(user);
+      const statusBadge = overdue
+        ? `<span class="tag tag-pendente">Bloqueada (+2 meses sem pagar)</span>`
+        : `<span class="tag tag-ativa">Ativa (${pts} pts = ${pts} €)</span>`;
 
       const isAdmin = user.role === 'ADMIN';
       const roleButtonHtml = `
-        <button
-          type="button"
-          class="btn btn-sm ${isAdmin ? 'btn-bordo' : 'btn-outline-bordo'}"
-          style="margin-top:0.35rem;"
-          data-toggle-role-user="${escapeAdminHtml(user.id)}"
-        >
-          ${isAdmin ? 'ADM (remover ADM)' : 'Promover a ADM'}
-        </button>
+        <div style="margin-top:0.35rem;display:flex;gap:0.35rem;flex-wrap:wrap;">
+          <button
+            type="button"
+            class="btn btn-sm ${isAdmin ? 'btn-bordo' : 'btn-outline-bordo'}"
+            data-toggle-role-user="${escapeAdminHtml(user.id)}"
+          >
+            ${isAdmin ? 'ADM (remover ADM)' : 'Promover a ADM'}
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-bordo"
+            data-remove-user="${escapeAdminHtml(user.id)}"
+          >
+            Retirar Membro
+          </button>
+        </div>
       `;
 
       return `
@@ -130,20 +163,14 @@ function renderAdminUsersTable(containerEl, onToggleRoomCallback) {
       }
     });
   });
-}
 
-function getAdminVioLinksSummary() {
-  const users = typeof getAllUsers === 'function' ? getAllUsers() : [];
-  return users.map(function (u) {
-    const code = u.affiliateCode || 'VIO10';
-    return {
-      id: u.id,
-      name: u.name,
-      email: u.email,
-      iban: u.iban || '',
-      vioUrl: 'https://vio.creariscoretech.com/',
-      vioPricesUrl: 'https://vio.creariscoretech.com/?ref=' + encodeURIComponent(code) + '#precos',
-      paymentUrl: 'https://buy.stripe.com/8x24gz3J6cA384d9461Nu03'
-    };
+  containerEl.querySelectorAll('[data-remove-user]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetUserId = btn.getAttribute('data-remove-user');
+      removeMemberById(targetUserId);
+      if (typeof onToggleRoomCallback === 'function') {
+        onToggleRoomCallback();
+      }
+    });
   });
 }

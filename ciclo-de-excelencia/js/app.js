@@ -139,19 +139,14 @@ function renderPortalView() {
   const rooms = typeof getRooms === 'function' ? getRooms() : [];
   const videos = typeof getVideos === 'function' ? getVideos() : [];
   const allUsers = typeof getAllUsers === 'function' ? getAllUsers() : [];
-  const monthlyPrice = Number(user.monthlyPriceEur) || 30;
+  const pts = Number(user.points) || 0;
 
   const userNameEl = document.getElementById('portal-user-name');
   const userMetaEl = document.getElementById('portal-user-meta');
   if (userNameEl) userNameEl.textContent = `Bem-vinda, ${user.name}`;
   if (userMetaEl) {
     userMetaEl.textContent =
-      `Perfil: ${user.role === 'ADMIN' ? 'Administradora (ADM)' : 'Membro'} • Assinatura: ${monthlyPrice} €/mês (${user.subscriptionStatus})`;
-  }
-
-  const subBanner = document.getElementById('subscription-guard-box');
-  if (subBanner && typeof hasActiveSubscription === 'function') {
-    subBanner.classList.toggle('hidden', hasActiveSubscription(user));
+      `Perfil: ${user.role === 'ADMIN' ? 'Administradora (ADM)' : 'Membro'} • Saldo: ${pts} pontos (${pts} €)`;
   }
 
   const adminTabBtn = document.getElementById('nav-tab-admin');
@@ -172,8 +167,8 @@ function renderPortalView() {
         <div class="num">${Array.isArray(user.rooms) ? user.rooms.length : 0}</div>
       </div>
       <div class="stat-card">
-        <div>Salas Disponíveis</div>
-        <div class="num">${rooms.length}</div>
+        <div>Meus Pontos</div>
+        <div class="num">${pts} pts</div>
       </div>
       <div class="stat-card">
         <div>Vídeos de Treinamento</div>
@@ -338,21 +333,20 @@ document.addEventListener('DOMContentLoaded', () => {
   if (registerForm) {
     registerForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (typeof registerUser !== 'function') return;
-      const res = registerUser({
+      if (typeof registerMember !== 'function') return;
+      const res = registerMember({
         name: document.getElementById('reg-name')?.value,
         email: document.getElementById('reg-email')?.value,
-        password: document.getElementById('reg-password')?.value,
-        initialRoomId: document.getElementById('reg-room')?.value,
-        activateSubscription: Boolean(document.getElementById('reg-pay-now')?.checked)
+        phone: document.getElementById('reg-phone')?.value,
+        password: document.getElementById('reg-password')?.value
       });
 
       if (!res.ok) {
-        showToast(res.message);
+        showToast(res.error || 'Erro no cadastro.');
         return;
       }
 
-      showToast(res.message);
+      showToast('Cadastro concluído! Faça login para entrar.');
       const loginEmailEl = document.getElementById('login-email');
       if (loginEmailEl) loginEmailEl.value = res.user.email;
       switchAuthTab('login');
@@ -363,31 +357,50 @@ document.addEventListener('DOMContentLoaded', () => {
   if (loginForm) {
     loginForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (typeof loginUser !== 'function') return;
-      const res = loginUser(
-        document.getElementById('login-email')?.value,
-        document.getElementById('login-password')?.value
-      );
-      showToast(res.message);
-      if (res.ok) renderPortalView();
+      const emailVal = (document.getElementById('login-email')?.value || '').trim().toLowerCase();
+      const passVal = (document.getElementById('login-password')?.value || '').trim();
+      const allUsers = typeof getAllUsers === 'function' ? getAllUsers() : [];
+      const found = allUsers.find((u) => (u.email || '').toLowerCase() === emailVal && u.password === passVal);
+
+      if (!found) {
+        if (typeof recordUnfinishedAttempt === 'function') {
+          recordUnfinishedAttempt({
+            eventType: 'LOGIN_FALHOU',
+            email: emailVal,
+            reason: 'E-mail ou senha incorretos'
+          });
+        }
+        showToast('E-mail ou senha incorretos.');
+        return;
+      }
+
+      if (typeof isOverdueMoreThanTwoMonths === 'function' && isOverdueMoreThanTwoMonths(found)) {
+        if (typeof recordUnfinishedAttempt === 'function') {
+          recordUnfinishedAttempt({
+            eventType: 'LOGIN_FALHOU',
+            name: found.name,
+            email: found.email,
+            phone: found.phone || '',
+            reason: 'Bloqueada por estar há mais de 2 meses sem pagar'
+          });
+        }
+        showToast('Login bloqueado: conta com mais de 2 meses sem pagamento.');
+        return;
+      }
+
+      localStorage.setItem('ce_session_user_v2', JSON.stringify(found));
+      showToast(`Bem-vinda, ${found.name}!`);
+      renderPortalView();
     });
   }
 
   onClick('btn-logout', () => {
-    if (typeof logoutUser === 'function') logoutUser();
+    localStorage.removeItem('ce_session_user_v2');
     showToast('Sessão encerrada.');
     renderLandingView();
   });
 
   onClick('btn-go-portal', () => renderPortalView());
-
-  onClick('btn-activate-sub', () => {
-    const user = typeof getSessionUser === 'function' ? getSessionUser() : null;
-    if (!user || typeof activateUserSubscription !== 'function') return;
-    activateUserSubscription(user.id);
-    showToast('Subscrição de 30 €/mês ativada!');
-    renderPortalView();
-  });
 
   document.querySelectorAll('.pill-nav').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -418,44 +431,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  const createRoomForm = document.getElementById('adm-create-room-form');
-  if (createRoomForm) {
-    createRoomForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (typeof createRoom !== 'function') return;
-      createRoom({
-        title: document.getElementById('adm-room-title')?.value,
-        category: document.getElementById('adm-room-category')?.value,
-        schedule: document.getElementById('adm-room-schedule')?.value,
-        description: document.getElementById('adm-room-desc')?.value
-      });
-      e.target.reset();
-      showToast('Nova sala criada com sucesso!');
-      renderPortalView();
-    });
-  }
-
-  const addVideoForm = document.getElementById('adm-add-video-form');
-  if (addVideoForm) {
-    addVideoForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (typeof addDirectVideo !== 'function') return;
-      addDirectVideo({
-        title: document.getElementById('adm-vid-title')?.value,
-        module: document.getElementById('adm-vid-module')?.value,
-        directUrl: document.getElementById('adm-vid-url')?.value,
-        notes: document.getElementById('adm-vid-notes')?.value
-      });
-      e.target.reset();
-      showToast('Vídeo com link direto adicionado!');
-      renderPortalView();
-    });
-  }
-
   if (typeof getSessionUser === 'function' && getSessionUser()) {
     renderPortalView();
   }
 });
+
+function getSessionUser() {
+  try {
+    const raw = localStorage.getItem('ce_session_user_v2');
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
 
 function canUserAccessRoom(user, roomId) {
   if (!user) return false;
@@ -464,6 +452,9 @@ function canUserAccessRoom(user, roomId) {
   return Array.isArray(user.rooms) && user.rooms.includes(roomId);
 }
 
-function getVioWhatsAppLink(user) {}
-  const code = (user && user.affiliateCode) || 'VIO10';
-  const shareUrl = 'https://vio.creariscoretech.com/?ref=' + encodeURIComponent(code)
+function getVioWhatsAppLink(user) {
+  const code = (user && user.pointsCode) || 'CE5PT';
+  const shareUrl = 'https://vio.creariscoretech.com/?ref=' + encodeURIComponent(code) + '#precos';
+  const text = 'Olá! Utilizo o Vio na comunidade Círculo de Excelência. Link: ' + shareUrl;
+  return 'https://wa.me/17543244066?text=' + encodeURIComponent(text);
+}

@@ -1764,7 +1764,7 @@
       const waUrl = getVioWhatsAppUrl(user);
 
       return `
-     <header class="ce-portal-header sticky top-0 z-40 bg-ameixa text-perola border-b border-champanhe/30">
+     <header class="sticky top-0 z-40 w-full bg-ameixa text-perola border-b border-champanhe/30 px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 min-w-0">
               ${renderMonogramSVG('w-10 h-10')}
               <div class="min-w-0">
@@ -1778,9 +1778,9 @@
             </div>
 
             <div class="flex items-center gap-3 shrink-0">
-              <div class="hidden sm:block text-right min-w-0">
-                <p class="ce-user-summary text-xs font-bold text-perola">${escapeHtml(user.name)}</p>
-                <p class="ce-user-summary text-[11px] text-champanhe-light">${userPoints} pts (${userPoints} €) • ${isAdmin ? 'ADM' : 'Membro'}</p>
+              <div class="hidden sm:block text-right">
+                <p class="text-xs font-bold text-perola whitespace-nowrap">${escapeHtml(user.name)}</p>
+                <p class="text-[11px] text-champanhe-light whitespace-nowrap">${userPoints} pts (${userPoints} €) • ${isAdmin ? 'ADM' : 'Membro'}</p>
               </div>
               <button type="button" onclick="logoutUser()" class="shrink-0 whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold border border-champanhe/60 bg-bordo/70 text-champanhe-light hover:bg-champanhe hover:text-ameixa transition-colors">
                 Sair
@@ -1793,21 +1793,23 @@
 
           ${renderVisibleBannerSection()}
 
-          <div class="ce-portal-body">
-            <aside aria-label="Menu da plataforma" class="ce-sidebar-column ${appState.mobileMenuOpen ? '' : 'hidden lg:flex'}">
-              <div class="ce-sidebar-title">Navegação</div>
+          <div class="max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 flex-1 grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-8 items-start">
+            <aside aria-label="Menu da plataforma" class="${appState.mobileMenuOpen ? 'flex' : 'hidden lg:flex'} flex-col gap-1.5 bg-white border border-nude-dark rounded-2xl p-3 shadow-luxury lg:sticky lg:top-24">
+              <span class="px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-champanhe-dark border-b border-nude mb-1">
+                Menu
+              </span>
               ${navItems.map(item => `
                 <button
                   type="button"
                   onclick="setActiveTab('${item.id}')"
-                  class="ce-sidebar-btn ${appState.activeTab === item.id ? 'bg-bordo text-perola shadow-sm' : 'text-ameixa hover:bg-nude'}">
+                  class="w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2.5 text-left transition-all ${appState.activeTab === item.id ? 'bg-bordo text-perola font-bold shadow-sm' : 'text-ameixa hover:bg-nude'}">
                   <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0 ${appState.activeTab === item.id ? 'text-champanhe' : 'text-bordo'}"></i>
-                  <span>${item.label}</span>
+                  <span class="truncate">${item.label}</span>
                 </button>
               `).join('')}
             </aside>
 
-            <main class="ce-main-column w-full space-y-8">
+            <main class="min-w-0 w-full space-y-8">
 
           ${renderVisibleBannerSection()}
 

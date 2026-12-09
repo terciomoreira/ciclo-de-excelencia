@@ -73,13 +73,9 @@
   <div id="app" class="min-h-screen flex flex-col"></div>
 
   <script>
-    const STORAGE_KEY = 'circulo_excelencia_prod_v3';
-    const LEGACY_KEYS = [
-      'circulo_excelencia_prod_v2',
-      'circulo_excelencia_prod_v1',
-      'ciclo_excelencia_platform_v4',
-      'ce_users_v1'
-    ];
+    // [ALTERAÇÃO 2] Pontuação: cada venda = 5 pontos = 5 € (sem comissão de 10% do Vio)
+    const STORAGE_KEY = 'circulo_excelencia_prod_v2';
+    const LEGACY_KEYS = ['circulo_excelencia_prod_v1', 'ciclo_excelencia_platform_v4', 'ce_users_v1'];
     const ADMIN_INVITE_CODE = 'CREARIS-ADM-2026';
     const STRIPE_PAYMENT_LINK = 'https://buy.stripe.com/8x24gz3J6cA384d9461Nu03';
     const VIO_WHATSAPP_NUMBER = '17543244066';
@@ -88,9 +84,9 @@
     const VIO_PRICING_URL = 'https://vio.creariscoretech.com/#precos';
     const INITIAL_ROOM_ID = 'room-treinamento';
     const POINTS_PER_SALE = 5;
-    const EURO_PER_POINT = 1;
-    const MAX_UNPAID_DAYS = 60;
-    const CREARIS_WEBHOOK_API_URL = '';
+    const EURO_PER_POINT = 1; // 5 pontos = 5 €
+    const MAX_UNPAID_DAYS = 60; // [ALTERAÇÃO 7] Bloqueio após mais de 2 meses (60 dias) sem pagamento
+    const AUTOMATION_WEBHOOK_URL = ''; // Opcional: URL de webhook (Make/n8n/API) para disparo automático externo
 
     LEGACY_KEYS.forEach((k) => {
       try { localStorage.removeItem(k); } catch (e) {}
@@ -129,6 +125,7 @@
       return `https://wa.me/${VIO_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     }
 
+    // [ALTERAÇÃO 3] Registo de violação / coima por cópia de imagem ou vídeo
     function registerMediaCopyPenalty(sourceType, detailText) {
       const actor = appState.currentUser;
       const incident = {
@@ -153,6 +150,7 @@
       );
     }
 
+    // [ALTERAÇÃO 7] Verifica se está há mais de 2 meses (60 dias) sem pagamento
     function isOverdueMoreThanTwoMonths(user) {
       if (!user || user.role === 'admin') return false;
       if (user.paymentBlocked === true || user.subscriptionStatus === 'BLOQUEADA_2M') return true;
@@ -164,12 +162,13 @@
       return diffDays > MAX_UNPAID_DAYS;
     }
 
+    // [ALTERAÇÃO 8] Regista quem tentou entrar ou cadastrar e não efetivou + dispara/prepara e-mail e WhatsApp
     function trackUnfinishedAttempt({ eventType, name, email, phone, reason }) {
       const cleanEmail = (email || '').trim().toLowerCase();
       const cleanPhone = (phone || '').replace(/\D+/g, '');
       const lead = {
         id: 'lead-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        eventType,
+        eventType, // 'LOGIN_FALHOU' | 'CADASTRO_NAO_EFETIVADO'
         name: (name || (cleanEmail ? cleanEmail.split('@')[0] : 'Visitante')).trim(),
         email: cleanEmail,
         phone: cleanPhone,
@@ -181,6 +180,27 @@
 
       appState.data.unfinishedAttempts.unshift(lead);
       saveState();
+
+      // Disparo automático via webhook externo se configurado
+      if (AUTOMATION_WEBHOOK_URL) {
+        fetch(AUTOMATION_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            source: 'circulo-de-excelencia',
+            ...lead,
+            emailTemplate: buildFollowUpEmailText(lead),
+            whatsappTemplate: buildFollowUpWhatsAppText(lead)
+          })
+        })
+          .then(() => {
+            lead.emailSent = true;
+            lead.whatsappSent = true;
+            saveState();
+          })
+          .catch(() => {});
+      }
+
       return lead;
     }
 
@@ -194,6 +214,7 @@
       return `Olá ${lead.name}! Vimos que tentou ${lead.eventType === 'LOGIN_FALHOU' ? 'entrar na plataforma' : 'efetivar o cadastro'} no Círculo de Excelência. Precisa de ajuda para concluir o seu acesso?`;
     }
 
+    // [ALTERAÇÃO 4 & 6] Sem atividades fantasmas e sem Vio na Sala de Treinamentos
     const INITIAL_PLATFORM_DATA = {
       users: [],
       rooms: [
@@ -244,7 +265,19 @@
         }
       ],
       videos: [],
-      liveSessions: [],
+      // [ALTERAÇÃO 5] Rota dedicada para vídeos ao vivo e reuniões ao vivo
+      liveSessions: [
+        {
+          id: 'live-1',
+          title: 'Reunião Geral & Alinhamento ao Vivo — Círculo de Excelência',
+          type: 'Reunião ao Vivo',
+          host: 'Direção & Curadoria CE',
+          scheduledAt: 'A definir pela ADM',
+          streamUrl: '',
+          notes: 'Sala de transmissão e reunião ao vivo para membros.'
+        }
+      ],
+      // [ALTERAÇÃO 2] Produtos/infoprodutos e mentorias resgatáveis com pontos (1 ponto = 1 €; cada venda = 5 pontos = 5 €)
       storeItems: [
         {
           id: 'prod-1',
@@ -312,11 +345,11 @@
     const appState = {
       data: loadState(),
       currentUser: null,
-      view: 'landing',
+      view: 'landing', // 'landing' | 'auth' | 'success' | 'privacy' | 'app'
       authPortal: 'member',
       authMode: 'login',
       registeredSuccessEmail: '',
-      activeTab: 'dashboard',
+      activeTab: 'dashboard', // 'dashboard' | 'rooms' | 'videos' | 'live' | 'points' | 'chat' | 'profile' | 'privacy' | 'admin'
       selectedRoomId: INITIAL_ROOM_ID,
       selectedVideoId: '',
       chatChannel: 'geral',
@@ -474,6 +507,7 @@
       `;
     }
 
+    // [ALTERAÇÃO 3] Conteúdo reutilizável da Proteção de Dados & Coima
     function renderDataProtectionContent() {
       return `
         <div class="bg-white rounded-3xl p-7 sm:p-9 border border-nude-dark shadow-luxury space-y-6">
@@ -489,7 +523,7 @@
 
           <div class="grid md:grid-cols-2 gap-5 text-sm text-ameixa/85 leading-relaxed">
             <div class="p-5 rounded-2xl bg-perola border border-nude-dark space-y-2">
-              <h3 class="font-editorial text-2xl text-bordo font-semibold">1. Proteção de Dados dos Membros</h3>
+              <h3 class="font-editorial text-2xl text-bordo font-semibold">1. Proteção de Dados das Membros</h3>
               <p>
                 Os dados pessoais e de acesso dos membros são tratados com confidencialidade, finalidade estrita de funcionamento da comunidade privada e conformidade com as leis de proteção de dados vigentes (incluindo o RGPD e demais normas aplicáveis).
               </p>
@@ -548,6 +582,7 @@
       render();
     }
 
+    // [ALTERAÇÃO 1] Cadastro sem pedido de IBAN
     function handleRegister(e) {
       e.preventDefault();
       const form = e.target;
@@ -580,7 +615,7 @@
             phone,
             reason: 'Chave de ADM inválida'
           });
-          showToast('Chave exclusiva de ADM inválida. Cadastro bloqueado.', 'error');
+          showToast('Chave exclusiva de ADM inválida. Cadastro de administradora bloqueado.', 'error');
           return;
         }
       }
@@ -611,12 +646,12 @@
         password,
         role: isAdminPortal ? 'admin' : 'member',
         specialty,
-        points: 0,
+        points: 0, // [ALTERAÇÃO 2] Cada venda gera 5 pontos = 5 €
         pointsCode,
         lastPaidAt: nowIso,
         paymentBlocked: false,
         bio: isAdminPortal
-          ? `Administrador autorizado do Círculo de Excelência (${specialty}).`
+          ? `Administradora autorizada do Círculo de Excelência (${specialty}).`
           : `Membro do Círculo de Excelência (${specialty}). Cada venda gera ${POINTS_PER_SALE} pontos (${POINTS_PER_SALE} €).`,
         joinedAt: new Date().toLocaleDateString('pt-PT'),
         joinedAtIso: nowIso,
@@ -645,6 +680,7 @@
       window.location.href = checkoutUrl;
     }
 
+    // [ALTERAÇÃO 7 & 8] Login bloqueado após > 2 meses sem pagar + registo de tentativa não efetivada
     function handleLogin(e) {
       e.preventDefault();
       const form = e.target;
@@ -657,23 +693,23 @@
         let adminUser = appState.data.users.find(u => u.email.toLowerCase() === email);
         const nowIso = new Date().toISOString();
         if (!adminUser) {
-          const fallbackName = email ? email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : 'Administrador ADM';
+          const fallbackName = email ? email.split('@')[0].replace(/[._-]+/g, ' ').replace(/ \w/g, c => c.toUpperCase()) : 'Administradora ADM';
           adminUser = {
             id: 'adm-' + Date.now(),
-            name: fallbackName || 'Administrador ADM',
-            email: email || 'admin@circulodeexcelencia.com',
+            name: fallbackName || 'Administradora ADM',
+            email: email || 'admin@comunidadecirculodeexcelencia.com',
             phone: '',
             password: password || 'adm-chave-2026',
             role: 'admin',
             specialty: 'Administração & Curadoria',
             points: 0,
-            pointsCode: generatePointsRefCode(email || 'admin@circulodeexcelencia.com'),
+            pointsCode: generatePointsRefCode(email || 'admin@comunidadecirculodeexcelencia.com'),
             lastPaidAt: nowIso,
             paymentBlocked: false,
-            bio: 'Administrador autorizado do Círculo de Excelência via chave de acesso.',
+            bio: 'Administradora autorizada do Círculo de Excelência via chave de acesso.',
             joinedAt: new Date().toLocaleDateString('pt-PT'),
             joinedAtIso: nowIso,
-            avatarInitials: getInitials(fallbackName || 'Administrador ADM'),
+            avatarInitials: getInitials(fallbackName || 'Administradora ADM'),
             roomIds: appState.data.rooms.map(r => r.id),
             completedVideos: [],
             redeemedItems: []
@@ -729,6 +765,7 @@
         return;
       }
 
+      // [ALTERAÇÃO 7] Bloqueio de login para quem está há mais de 2 meses sem pagar
       if (isOverdueMoreThanTwoMonths(user)) {
         trackUnfinishedAttempt({
           eventType: 'LOGIN_FALHOU',
@@ -753,7 +790,7 @@
       appState.activeTab = user.role === 'admin' ? 'admin' : 'dashboard';
       appState.selectedRoomId = user.role === 'admin' ? 'room-negocios' : INITIAL_ROOM_ID;
       appState.registeredSuccessEmail = '';
-      showToast(`Bem-vindo de volta, ${user.name}!`);
+      showToast(`Bem-vinda de volta, ${user.name}!`);
       render();
     }
 
@@ -765,6 +802,7 @@
       render();
     }
 
+    // [CREARIS WEBHOOK / API] Processa venda real do Vio pelo extensor de ID (WhatsApp/código) e credita 5 pontos = 5 € automaticamente
     function processCrearisVioSaleWebhook(payload) {
       const data = payload || {};
       const externalSaleId = String(data.saleId || data.orderId || data.transaction_id || '').trim();
@@ -841,22 +879,42 @@
       if (res && res.ok) form.reset();
     }
 
-    function handleClearGhostPointsAndSales() {
+    // [ALTERAÇÃO 2] Registrar venda -> adiciona 5 pontos (= 5 €)
+    function handleAdminRegisterSalePoints(e) {
+      e.preventDefault();
       if (appState.currentUser?.role !== 'admin') return;
-      appState.data.salesLog = [];
-      appState.data.users.forEach(u => {
-        u.points = 0;
-        u.redeemedItems = [];
-      });
-      if (appState.currentUser) {
-        appState.currentUser.points = 0;
-        appState.currentUser.redeemedItems = [];
+      const form = e.target;
+      const targetUserId = form.userId.value;
+      const salesCount = Math.max(1, parseInt(form.salesCount.value || '1', 10));
+      const saleNote = form.saleNote.value.trim() || 'Venda confirmada na plataforma';
+
+      const targetUser = appState.data.users.find(u => u.id === targetUserId);
+      if (!targetUser) {
+        showToast('Selecione uma usuária válida.', 'error');
+        return;
       }
+
+      const earnedPoints = salesCount * POINTS_PER_SALE;
+      targetUser.points = (Number(targetUser.points) || 0) + earnedPoints;
+
+      appState.data.salesLog.unshift({
+        id: 'sale-' + Date.now(),
+        userId: targetUser.id,
+        userName: targetUser.name,
+        salesCount,
+        pointsAdded: earnedPoints,
+        euroEquivalent: earnedPoints * EURO_PER_POINT,
+        note: saleNote,
+        createdAt: new Date().toLocaleString('pt-PT')
+      });
+
       saveState();
-      showToast('Pontos e histórico de vendas zerados com sucesso.');
+      form.reset();
+      showToast(`+${earnedPoints} pontos (${earnedPoints} €)creditados para ${targetUser.name}!`);
       render();
     }
 
+    // [ALTERAÇÃO 2] Resgatar produto/infoproduto ou abater valor de mentoria com pontos
     function handleRedeemStoreItem(itemId) {
       const user = appState.data.users.find(u => u.id === appState.currentUser?.id);
       const item = appState.data.storeItems.find(i => i.id === itemId);
@@ -920,7 +978,7 @@
         title,
         category,
         priceEur,
-        pointsCost: priceEur,
+        pointsCost: priceEur, // 1 ponto = 1 €
         allowPartialAbatement: category === 'Mentoria',
         description: description || 'Item disponível na plataforma do Círculo de Excelência.'
       });
@@ -931,6 +989,15 @@
       render();
     }
 
+    function handleAdminDeleteStoreItem(itemId) {
+      if (appState.currentUser?.role !== 'admin') return;
+      appState.data.storeItems = appState.data.storeItems.filter(i => i.id !== itemId);
+      saveState();
+      showToast('Item removido.');
+      render();
+    }
+
+    // [ALTERAÇÃO 5] Criar e excluir vídeos/reuniões ao vivo
     function handleAdminAddLiveSession(e) {
       e.preventDefault();
       if (appState.currentUser?.role !== 'admin') return;
@@ -971,6 +1038,7 @@
       render();
     }
 
+    // [ALTERAÇÃO 6] ADM pode retirar membros, atividades e vídeos, além de gerir status de pagamento (> 2 meses)
     function handleAdminRemoveMember(targetUserId) {
       if (appState.currentUser?.role !== 'admin') return;
       if (targetUserId === appState.currentUser.id) {
@@ -998,6 +1066,7 @@
       } else {
         target.paymentBlocked = true;
         target.subscriptionStatus = 'BLOQUEADA_2M';
+        // Define data há 65 dias para simular > 2 meses sem pagar
         target.lastPaidAt = new Date(Date.now() - 65 * 24 * 60 * 60 * 1000).toISOString();
         showToast(`${target.name} marcada com +2 meses sem pagamento (login bloqueado).`, 'error');
       }
@@ -1028,7 +1097,7 @@
 
     function toggleUserAdminRole(targetUserId) {
       if (appState.currentUser?.role !== 'admin') {
-        showToast('Apenas administradores podem alterar perfis.', 'error');
+        showToast('Apenas administradoras podem alterar perfis.', 'error');
         return;
       }
       const user = appState.data.users.find(u => u.id === targetUserId);
@@ -1247,6 +1316,7 @@
       render();
     }
 
+    // [ALTERAÇÃO 3] Proteção contra clique direito / atalhos de cópia em imagens e vídeos protegidos
     document.addEventListener('contextmenu', (e) => {
       if (e.target && e.target.closest('.protected-media')) {
         e.preventDefault();
@@ -1600,19 +1670,19 @@
                       <p class="text-xs sm:text-sm text-ameixa/70 mt-1">
                         ${isAdminPortal
                           ? 'Requer chave de convite exclusiva da administração para criar uma conta ADM.'
-                          : 'Adesão da comunidade: <strong class="text-bordo">30 € / mês</strong>.'}
+                          : 'Adesão da comunidade: <strong class="text-bordo">30 € / mês</strong>. Sem necessidade de IBAN no cadastro.'}
                       </p>
                     </div>
 
                     <div>
                       <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Nome Completo</label>
-                      <input type="text" name="name" required placeholder="${isAdminPortal ? 'Ex.: Diretor Executivo' : 'Ex.: Ana Paula Costa'}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                      <input type="text" name="name" required placeholder="${isAdminPortal ? 'Ex.: Diretora Executiva' : 'Ex.: Ana Paula Costa'}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
                     </div>
 
                     <div class="grid sm:grid-cols-2 gap-4">
                       <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">E-mail</label>
-                        <input type="email" name="email" required placeholder="${isAdminPortal ? 'direcao@ciclodeexcelencia.com' : 'ana@empresa.com'}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                        <input type="email" name="email" required placeholder="${isAdminPortal ? 'direcao@comunidadecirculodeexcelencia.com' : 'ana@empresa.com'}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
                       </div>
                       <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">WhatsApp (gerará o seu ID exclusivo Vio)</label>
@@ -1622,7 +1692,7 @@
 
                     <div>
                       <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Área / Cargo</label>
-                      <input type="text" name="specialty" required placeholder="${isAdminPortal ? 'Gestão & Curadoria' : 'Ex.: Empresário / Advogado'}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                      <input type="text" name="specialty" required placeholder="${isAdminPortal ? 'Gestão & Curadoria' : 'Ex.: Empresária / Advogada'}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
                     </div>
 
                     ${isAdminPortal ? `
@@ -1649,7 +1719,7 @@
                       </h2>
                       <p class="text-xs sm:text-sm text-ameixa/70 mt-1">
                         ${isAdminPortal
-                          ? 'Acesso autenticado exclusivamente para contas com perfil de administrador.'
+                          ? 'Acesso autenticado exclusivamente para contas com perfil de administradora.'
                           : 'Acesse com o seu e-mail e senha cadastrados.'}
                       </p>
                     </div>
@@ -1890,7 +1960,7 @@
                 <div class="gold-arc-bg text-perola rounded-3xl p-7 sm:p-9 border border-champanhe/35 shadow-luxury flex flex-col md:flex-row md:items-center justify-between gap-6">
                   <div>
                     <p class="text-xs uppercase tracking-widest text-champanhe font-bold mb-1">Comunidade Privada</p>
-                    <h1 class="font-editorial text-3xl sm:text-4xl font-semibold">Bem-vindo, ${escapeHtml(user.name)}!</h1>
+                    <h1 class="font-editorial text-3xl sm:text-4xl font-semibold">Bem-vinda, ${escapeHtml(user.name)}!</h1>
                     <p class="text-sm text-nude/85 mt-2">${escapeHtml(user.specialty)} • Saldo: <strong>${userPoints} pontos (${userPoints} €)</strong></p>
                   </div>
                   <div class="flex flex-wrap gap-3">
@@ -1943,9 +2013,9 @@
                     if (!unlocked) {
                       return `
                         <div class="bg-white rounded-3xl p-8 border border-nude-dark shadow-luxury space-y-4">
-                          <span class="px-3 py-1 rounded-full bg-nude text-bordo text-xs font-bold">Liberada pelos ADMs</span>
+                          <span class="px-3 py-1 rounded-full bg-nude text-bordo text-xs font-bold">Liberada pelas ADMs</span>
                           <h2 class="font-editorial text-3xl text-bordo font-semibold">${escapeHtml(room.name)}</h2>
-                          <p class="text-sm text-ameixa/80">No início, o único acesso liberado é a <strong>Sala de Treinamento</strong>. Esta sala é liberada pelos <strong>ADMs</strong>.</p>
+                          <p class="text-sm text-ameixa/80">No início, o único acesso liberado é a <strong>Sala de Treinamento</strong>. Esta sala é liberada pelas <strong>ADMs</strong>.</p>
                           <button onclick="appState.selectedRoomId = '${INITIAL_ROOM_ID}'; render();" class="gold-btn px-6 py-3 rounded-full text-xs font-bold uppercase tracking-wider">
                             Voltar para a Sala de Treinamento →
                           </button>
@@ -2008,7 +2078,7 @@
                     ${(() => {
                       const vid = appState.data.videos.find(v => v.id === appState.selectedVideoId) || appState.data.videos[0];
                       if (!vid) {
-                        return `<div class="bg-white rounded-3xl p-8 border border-nude-dark shadow-luxury text-sm text-ameixa/75">Nenhum vídeo publicado na biblioteca ainda. Os ADMs podem adicionar novos vídeos no Painel ADM.</div>`;
+                        return `<div class="bg-white rounded-3xl p-8 border border-nude-dark shadow-luxury text-sm text-ameixa/75">Nenhum vídeo publicado na biblioteca ainda. As ADMs podem adicionar novos vídeos no Painel ADM.</div>`;
                       }
                       const done = user.completedVideos.includes(vid.id);
                       return `
@@ -2104,7 +2174,7 @@
                         Seu Saldo: ${userPoints} pontos (${userPoints} €)
                       </h2>
                       <p class="text-sm text-nude/85 mt-1">
-                        Cada venda gera <strong>5 pontos (equivalente a 5 €)</strong>. Acumule para resgatar produtos/infoprodutos anunciados pelas ADMs ou abater o valor de mentorias.
+                        Cada venda gera <strong>5 pontos (equivalente a 5 €)</strong>. Acumule para resgatar produtos/infoprodutos anunciados pelas ADMs ou abater o valor de mentorias. (O Vio gera pontuação, sem comissão de 10%.)
                       </p>
                     </div>
                     <div class="flex flex-col gap-2 shrink-0 max-w-sm w-full">
@@ -2161,7 +2231,7 @@
                   <div id="chat-messages-box" class="h-80 overflow-y-auto bg-perola rounded-2xl p-4 border border-nude-dark space-y-3">
                     ${(() => {
                       const msgs = appState.data.messages.filter(m => m.channel === appState.chatChannel);
-                      if (!msgs.length) return `<p class="text-xs text-ameixa/60 text-center py-10">Nenhuma mensagem neste canal ainda. Seja o primeiro a escrever!</p>`;
+                      if (!msgs.length) return `<p class="text-xs text-ameixa/60 text-center py-10">Nenhuma mensagem neste canal ainda. Seja a primeira a escrever!</p>`;
                       return msgs.map(m => `
                         <div class="bg-white rounded-2xl p-4 border border-nude-dark">
                           <div class="flex items-center justify-between text-xs mb-1">
@@ -2219,14 +2289,9 @@
                         Cada venda confirmada via webhook/API do Vio pelo link particular do membro credita automaticamente <strong>5 pontos (5 €)</strong> na plataforma.
                       </p>
                     </div>
-                    <div class="flex items-center gap-4 shrink-0">
-                      <button type="button" onclick="handleClearGhostPointsAndSales()" class="px-4 py-2 rounded-xl bg-red-900 text-white text-xs font-bold hover:bg-red-800">
-                        Zerar Pontos / Vendas Teste
-                      </button>
-                      <div class="text-right">
-                        <p class="text-xs text-champanhe-light">Total de Vendas Rastreadas</p>
-                        <p class="font-editorial text-4xl font-bold text-perola">${appState.data.salesLog.reduce((acc, s) => acc + (Number(s.salesCount) || 1), 0)}</p>
-                      </div>
+                    <div class="text-right shrink-0">
+                      <p class="text-xs text-champanhe-light">Total de Vendas Rastreadas</p>
+                      <p class="font-editorial text-4xl font-bold text-perola">${appState.data.salesLog.reduce((acc, s) => acc + (Number(s.salesCount) || 1), 0)}</p>
                     </div>
                   </div>
 
@@ -2240,6 +2305,7 @@
   "salesCount": 1,
   "source": "vio.creariscoretech.com"
 }</pre>
+                      <p class="text-[11px] text-ameixa/70">O campo <code class="font-mono text-bordo">ref</code> corresponde ao extensor de ID (número de WhatsApp) presente no link exclusivo do membro.</p>
                     </div>
 
                     <form onsubmit="handleCrearisManualSyncTest(event)" class="lg:col-span-6 bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-3">
@@ -2341,12 +2407,12 @@
                   </div>
 
                   <div class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury">
-                    <h3 class="font-editorial text-2xl text-bordo font-semibold mb-4">Usuários Cadastrados, Pontos & Controle de Pagamento</h3>
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold mb-4">Usuárias Cadastradas, Pontos & Controle de Pagamento</h3>
                     <div class="overflow-x-auto">
                       <table class="w-full text-left border-collapse text-sm">
                         <thead>
                           <tr class="border-b border-nude-dark text-xs uppercase text-ameixa/70">
-                            <th class="py-3 px-3">Usuário</th>
+                            <th class="py-3 px-3">Usuária</th>
                             <th class="py-3 px-3">Pontos & Pagamento</th>
                             <th class="py-3 px-3">Perfil & Ações ADM</th>
                             <th class="py-3 px-3">Gerir Salas</th>
@@ -2366,7 +2432,7 @@
                                 <td class="py-3.5 px-3">
                                   <p class="font-bold text-bordo">${pts} pts (${pts} €)</p>
                                   <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${overdue ? 'bg-red-100 text-red-900' : 'bg-emerald-100 text-emerald-900'}">
-                                    ${overdue ? 'Bloqueado (+2 meses sem pagar)' : 'Pagamento em dia'}
+                                    ${overdue ? 'Bloqueada (+2 meses sem pagar)' : 'Pagamento em dia'}
                                   </span>
                                 </td>
                                 <td class="py-3.5 px-3">
@@ -2411,7 +2477,7 @@
                         <span class="px-3 py-1 rounded-full bg-nude text-bordo text-[11px] font-bold uppercase">Integração Real Crearis</span>
                         <h3 class="font-editorial text-2xl text-bordo font-semibold">Pontuação Automática via Vendas do Vio</h3>
                         <p class="text-xs sm:text-sm text-ameixa/80 leading-relaxed">
-                          Os pontos (<strong>5 pts = 5 € por venda</strong>) saem da rota exclusiva <strong>Vendas Crearis (API)</strong> conforme o volume de vendas rastreado pelo link exclusivo de cada membro.
+                          Os pontos (<strong>5 pts = 5 € por venda</strong>) não são creditados manualmente sem registo real. Eles saem automaticamente da rota exclusiva <strong>Vendas Crearis (API / Webhook)</strong> conforme o volume de vendas rastreado pelo link exclusivo de cada membro.
                         </p>
                       </div>
                       <button type="button" onclick="setActiveTab('crearis')" class="gold-btn w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
@@ -2499,8 +2565,8 @@
                         </div>
                       </div>
                       <div>
-                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Mentor</label>
-                        <input type="text" name="mentor" placeholder="Nome do mentor" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Mentora</label>
+                        <input type="text" name="mentor" placeholder="Nome da mentora" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
                       </div>
                       <div>
                         <label class="block text-xs font-bold uppercase text-ameixa mb-1">Link Direto do Vídeo (YouTube, Vimeo ou .mp4)</label>

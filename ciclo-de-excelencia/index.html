@@ -92,7 +92,15 @@
       try { localStorage.removeItem(k); } catch (e) {}
     });
 
-    function generatePointsRefCode(email) {
+    function normalizePhoneExtension(phone) {
+      return (phone || '').replace(/\D+/g, '');
+    }
+
+    function generatePointsRefCode(email, phone = '') {
+      const phoneDigits = normalizePhoneExtension(phone);
+      if (phoneDigits.length >= 7) {
+        return phoneDigits;
+      }
       const clean = (email || 'membro').trim().toLowerCase();
       let hash = 0;
       for (let i = 0; i < clean.length; i++) {
@@ -104,7 +112,10 @@
     }
 
     function getUserPointsLink(user) {
-      const code = (user && user.pointsCode) || generatePointsRefCode(user && user.email);
+      const phoneExt = normalizePhoneExtension(user && user.phone);
+      const code = phoneExt.length >= 7
+        ? phoneExt
+        : ((user && user.pointsCode) || generatePointsRefCode(user && user.email));
       return `${VIO_BASE_URL}/?ref=${encodeURIComponent(code)}#precos`;
     }
 
@@ -210,7 +221,7 @@
         {
           id: 'room-treinamento',
           name: 'Sala de Treinamento',
-          subtitle: 'Treinamentos estruturados, métodos práticos e capacitação contínua das membras.',
+          subtitle: 'Treinamentos estruturados, métodos práticos e capacitação contínua dos membros.',
           tag: 'Acesso Imediato',
           schedule: 'Disponível 24/7',
           icon: 'graduation-cap',
@@ -263,7 +274,7 @@
           host: 'Direção & Curadoria CE',
           scheduledAt: 'A definir pela ADM',
           streamUrl: '',
-          notes: 'Sala de transmissão e reunião ao vivo para membras.'
+          notes: 'Sala de transmissão e reunião ao vivo para membros.'
         }
       ],
       // [ALTERAÇÃO 2] Produtos/infoprodutos e mentorias resgatáveis com pontos (1 ponto = 1 €; cada venda = 5 pontos = 5 €)
@@ -506,15 +517,15 @@
               Política de Proteção de Dados e Coima por Cópia Não Autorizada
             </h2>
             <p class="text-xs sm:text-sm text-ameixa/75 mt-1">
-              Segurança jurídica e proteção de dados pessoais, conteúdos exclusivos, imagens e vídeos das membras do Círculo de Excelência.
+              Segurança jurídica e proteção de dados pessoais, conteúdos exclusivos, imagens e vídeos dos membros do Círculo de Excelência.
             </p>
           </div>
 
           <div class="grid md:grid-cols-2 gap-5 text-sm text-ameixa/85 leading-relaxed">
             <div class="p-5 rounded-2xl bg-perola border border-nude-dark space-y-2">
-              <h3 class="font-editorial text-2xl text-bordo font-semibold">1. Proteção de Dados das Membras</h3>
+              <h3 class="font-editorial text-2xl text-bordo font-semibold">1. Proteção de Dados das Membros</h3>
               <p>
-                Os dados pessoais e de acesso das membras são tratados com confidencialidade, finalidade estrita de funcionamento da comunidade privada e conformidade com as leis de proteção de dados vigentes (incluindo o RGPD e demais normas aplicáveis).
+                Os dados pessoais e de acesso dos membros são tratados com confidencialidade, finalidade estrita de funcionamento da comunidade privada e conformidade com as leis de proteção de dados vigentes (incluindo o RGPD e demais normas aplicáveis).
               </p>
               <p class="text-xs text-ameixa/70">
                 Não solicitamos IBAN no cadastro e protegemos o acesso de contas com controlo de pagamentos.
@@ -582,7 +593,7 @@
       const password = form.password.value.trim();
       const specialty = form.specialty.value.trim();
 
-      if (!name || !email || !password || !specialty) {
+      if (!name || !email || (!isAdminPortal && !phone) || !password || !specialty) {
         trackUnfinishedAttempt({
           eventType: 'CADASTRO_NAO_EFETIVADO',
           name,
@@ -625,7 +636,7 @@
         return;
       }
 
-      const pointsCode = generatePointsRefCode(email);
+      const pointsCode = generatePointsRefCode(email, phone);
       const nowIso = new Date().toISOString();
       const newUser = {
         id: (isAdminPortal ? 'adm-' : 'usr-') + Date.now(),
@@ -789,6 +800,83 @@
       appState.activeTab = 'dashboard';
       showToast('Sessão encerrada com segurança.');
       render();
+    }
+
+    // [CREARIS WEBHOOK / API] Processa venda real do Vio pelo extensor de ID (WhatsApp/código) e credita 5 pontos = 5 € automaticamente
+    function processCrearisVioSaleWebhook(payload) {
+      const data = payload || {};
+      const externalSaleId = String(data.saleId || data.orderId || data.transaction_id || '').trim();
+      const rawRef = String(data.ref || data.affiliateId || data.whatsappId || data.memberId || '').trim();
+      const phoneDigits = normalizePhoneExtension(rawRef);
+
+      if (!externalSaleId || !rawRef) {
+        return { ok: false, error: 'saleId e ref (ID/WhatsApp do membro) são obrigatórios.' };
+      }
+
+      if (appState.data.salesLog.some(s => s.externalSaleId === externalSaleId)) {
+        return { ok: false, error: `Venda ${externalSaleId} já foi processada anteriormente (idempotência).` };
+      }
+
+      const targetUser = appState.data.users.find(u => {
+        const uPhone = normalizePhoneExtension(u.phone);
+        const uCode = String(u.pointsCode || '').trim().toUpperCase();
+        return (phoneDigits && uPhone === phoneDigits) ||
+               (phoneDigits && uCode === phoneDigits) ||
+               (uCode && uCode === rawRef.toUpperCase()) ||
+               (u.email && u.email.toLowerCase() === rawRef.toLowerCase());
+      });
+
+      if (!targetUser) {
+        return { ok: false, error: `Nenhum membro encontrado para o extensor "${rawRef}".` };
+      }
+
+      const salesCount = Math.max(1, parseInt(data.salesCount || '1', 10));
+      const earnedPoints = salesCount * POINTS_PER_SALE;
+      targetUser.points = (Number(targetUser.points) || 0) + earnedPoints;
+
+      const entry = {
+        id: 'sale-' + Date.now(),
+        externalSaleId,
+        refUsed: rawRef,
+        source: data.source || 'Webhook Crearis / Vio',
+        userId: targetUser.id,
+        userName: targetUser.name,
+        userEmail: targetUser.email,
+        salesCount,
+        pointsAdded: earnedPoints,
+        euroEquivalent: earnedPoints * EURO_PER_POINT,
+        note: data.note || `Venda real Vio (${externalSaleId})`,
+        createdAt: new Date().toLocaleString('pt-PT')
+      };
+
+      appState.data.salesLog.unshift(entry);
+      saveState();
+      return { ok: true, entry, user: targetUser };
+    }
+
+    window.receiveCrearisVioWebhook = function(payload) {
+      const res = processCrearisVioSaleWebhook(payload);
+      if (res.ok) {
+        showToast(`Webhook Crearis: +${res.entry.pointsAdded} pts (${res.entry.euroEquivalent} €) creditados para ${res.user.name}!`);
+        render();
+      } else {
+        showToast(res.error, 'error');
+      }
+      return res;
+    };
+
+    function handleCrearisManualSyncTest(e) {
+      e.preventDefault();
+      if (appState.currentUser?.role !== 'admin') return;
+      const form = e.target;
+      const res = window.receiveCrearisVioWebhook({
+        saleId: form.saleId.value.trim(),
+        ref: form.ref.value.trim(),
+        salesCount: form.salesCount.value,
+        source: 'Sincronização API Crearis',
+        note: form.note.value.trim() || 'Venda verificada no painel Crearis'
+      });
+      if (res && res.ok) form.reset();
     }
 
     // [ALTERAÇÃO 2] Registrar venda -> adiciona 5 pontos (= 5 €)
@@ -1597,8 +1685,8 @@
                         <input type="email" name="email" required placeholder="${isAdminPortal ? 'direcao@ciclodeexcelencia.com' : 'ana@empresa.com'}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
                       </div>
                       <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">WhatsApp / Telefone (acompanhamento)</label>
-                        <input type="text" name="phone" placeholder="Ex.: +351 910 000 000" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                        <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">WhatsApp (gerará o seu ID exclusivo Vio)</label>
+                        <input type="tel" name="phone" ${isAdminPortal ? '' : 'required'} placeholder="Ex.: +351 910 000 000" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
                       </div>
                     </div>
 
@@ -1672,13 +1760,50 @@
       `;
     }
 
+    function handleSaveSuccessWhatsAppId(e) {
+      e.preventDefault();
+      const form = e.target;
+      const phoneDigits = normalizePhoneExtension(form.whatsappId.value);
+      if (phoneDigits.length < 7) {
+        showToast('Insira um número de WhatsApp válido com indicativo (ex.: 351910000000).', 'error');
+        return;
+      }
+      const targetEmail = (appState.registeredSuccessEmail || localStorage.getItem('ce_last_registered_email') || '').trim().toLowerCase();
+      const matchedUser = targetEmail
+        ? appState.data.users.find(u => u.email.toLowerCase() === targetEmail)
+        : null;
+      if (matchedUser) {
+        matchedUser.phone = phoneDigits;
+        matchedUser.pointsCode = phoneDigits;
+        saveState();
+      } else {
+        localStorage.setItem('ce_success_whatsapp_id', phoneDigits);
+      }
+      showToast('ID exclusivo do membro configurado pelo WhatsApp!');
+      render();
+    }
+
+    function copyTextToClipboard(text, msg = 'Link copiado!') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => showToast(msg));
+      } else {
+        showToast(msg);
+      }
+    }
+
     function renderSuccessPage() {
       const targetEmail = (appState.registeredSuccessEmail || localStorage.getItem('ce_last_registered_email') || '').trim().toLowerCase();
       const matchedUser = targetEmail
         ? appState.data.users.find(u => u.email.toLowerCase() === targetEmail)
         : null;
-      const pointsLink = matchedUser ? getUserPointsLink(matchedUser) : VIO_PRICING_URL;
-      const waUrl = getVioWhatsAppUrl(matchedUser);
+      const savedWaId = normalizePhoneExtension(
+        (matchedUser && (matchedUser.phone || matchedUser.pointsCode)) ||
+        localStorage.getItem('ce_success_whatsapp_id') ||
+        ''
+      );
+      const effectiveUser = matchedUser || (savedWaId ? { email: targetEmail, phone: savedWaId, pointsCode: savedWaId } : null);
+      const pointsLink = effectiveUser ? getUserPointsLink(effectiveUser) : VIO_PRICING_URL;
+      const waUrl = getVioWhatsAppUrl(effectiveUser);
       const userEmailForLogin = matchedUser ? matchedUser.email : targetEmail;
 
       return `
@@ -1698,27 +1823,47 @@
           <main class="max-w-xl w-full mx-auto px-4 py-12">
             <div class="bg-white border border-nude-dark rounded-3xl overflow-hidden shadow-luxury">
               <div class="gold-arc-bg text-perola px-8 py-6 border-b border-champanhe/40">
-                <p class="text-[11px] uppercase tracking-[0.22em] text-champanhe-light font-semibold">Pós-Pagamento • Acesso Liberado</p>
-                <h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">Bem-vinda ao Círculo de Excelência!</h1>
+                <p class="text-[11px] uppercase tracking-[0.22em] text-champanhe-light font-semibold">Pagamento Confirmado • Acesso Liberado</p>
+                <h1 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">Bem-vindo ao Círculo de Excelência!</h1>
               </div>
 
               <div class="p-8 space-y-5">
                 <p class="text-xs sm:text-sm text-ameixa/85 leading-relaxed">
-                  Você já pode fazer o <strong>login</strong> na plataforma, usar o <strong>Vio</strong> no WhatsApp para uso próprio e acumular <strong>5 pontos (5 €) por venda</strong> para resgatar produtos/infoprodutos ou abater mentorias.
+                  O seu pagamento foi efetivado! Abaixo está o contacto oficial do <strong>Vio</strong> no WhatsApp e o seu <strong>link particular e exclusivo de anúncio</strong> (com o seu extensor de ID pelo WhatsApp) para acumular <strong>5 pontos (5 €) por cada venda real</strong>.
                 </p>
 
-                <div class="p-4 rounded-2xl bg-perola border border-nude-dark space-y-2">
-                  <p class="text-[11px] uppercase tracking-wider font-bold text-champanhe-dark">1. Vio no WhatsApp (Uso Próprio)</p>
-                  <p class="text-xs text-ameixa/80">Número Oficial do Vio: <strong class="font-mono text-bordo">${VIO_WHATSAPP_DISPLAY}</strong></p>
+                <div class="p-4 rounded-2xl bg-perola border border-nude-dark space-y-2.5">
+                  <p class="text-[11px] uppercase tracking-wider font-bold text-champanhe-dark">1. Número Oficial do Vio no WhatsApp</p>
+                  <p class="text-xs text-ameixa/80">WhatsApp do Vio: <strong class="font-mono text-bordo">${VIO_WHATSAPP_DISPLAY}</strong></p>
                   <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="gold-btn block w-full text-center font-bold py-3 px-5 rounded-xl text-xs uppercase tracking-wider">
-                    Iniciar no WhatsApp com o Vio
+                    Iniciar Conversa no WhatsApp com o Vio
                   </a>
                 </div>
 
-                <div class="p-4 rounded-2xl bg-perola border border-champanhe/60 space-y-2">
-                  <p class="text-[11px] uppercase tracking-wider font-bold text-champanhe-dark">2. Sistema de Pontos (Cada Venda = 5 Pontos = 5 €)</p>
-                  <input type="text" readonly value="${escapeHtml(pointsLink)}" class="w-full px-3.5 py-2 rounded-xl bg-white border border-nude-dark text-xs font-mono text-bordo" />
-                  <p class="text-[11px] text-ameixa/75">Pontos atuais: <strong>${Number(matchedUser?.points) || 0} pts (${Number(matchedUser?.points) || 0} €)</strong></p>
+                <div class="p-4 rounded-2xl bg-perola border border-champanhe/60 space-y-3">
+                  <p class="text-[11px] uppercase tracking-wider font-bold text-champanhe-dark">2. Seu Link Particular e Exclusivo de Anúncio do Vio</p>
+                  <div class="flex gap-2">
+                    <input type="text" readonly value="${escapeHtml(pointsLink)}" class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-nude-dark text-xs font-mono text-bordo" />
+                    <button type="button" onclick="copyTextToClipboard('${escapeHtml(pointsLink)}', 'Link exclusivo do Vio copiado!')" class="px-3.5 py-2 rounded-xl bg-bordo text-perola text-xs font-bold shrink-0">
+                      Copiar
+                    </button>
+                  </div>
+
+                  <form onsubmit="handleSaveSuccessWhatsAppId(event)" class="pt-2 border-t border-nude space-y-2">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-ameixa/80">
+                      Extensor de ID pelo WhatsApp do Membro
+                    </label>
+                    <div class="flex gap-2">
+                      <input type="tel" name="whatsappId" value="${escapeHtml(savedWaId)}" placeholder="Ex.: 351910000000" class="flex-1 px-3 py-2 rounded-xl bg-white border border-nude-dark text-xs font-mono" />
+                      <button type="submit" class="px-3.5 py-2 rounded-xl border border-bordo text-bordo hover:bg-bordo hover:text-perola text-xs font-bold shrink-0">
+                        Atualizar ID
+                      </button>
+                    </div>
+                  </form>
+
+                  <p class="text-[11px] text-ameixa/75">
+                    Pontuação automática: <strong>cada venda real pelo seu link = 5 pontos (5 €)</strong> • Saldo atual: <strong>${Number(matchedUser?.points) || 0} pts (${Number(matchedUser?.points) || 0} €)</strong>
+                  </p>
                 </div>
 
                 <button onclick="appState.registeredSuccessEmail = '${escapeHtml(userEmailForLogin)}'; navigateTo('auth', 'login', 'member');" class="w-full bg-bordo hover:bg-bordo-light text-perola font-bold py-3.5 px-5 rounded-xl text-xs uppercase tracking-wider">
@@ -1757,6 +1902,7 @@
         { id: 'profile', label: 'Meu Perfil', icon: 'user-circle' }
       ];
       if (isAdmin) {
+        navItems.push({ id: 'crearis', label: 'Vendas Crearis (API)', icon: 'webhook' });
         navItems.push({ id: 'admin', label: 'Painel ADM', icon: 'shield-check' });
       }
 
@@ -1764,52 +1910,59 @@
       const waUrl = getVioWhatsAppUrl(user);
 
       return `
-     <header class="sticky top-0 z-40 w-full bg-ameixa text-perola border-b border-champanhe/30 px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3 min-w-0">
-              ${renderMonogramSVG('w-10 h-10')}
-              <div class="min-w-0">
-                <span class="block font-editorial text-lg sm:text-xl tracking-[0.12em] text-champanhe font-semibold leading-none truncate">
-                  CÍRCULO DE EXCELÊNCIA
-                </span>
-                <span class="block text-[10px] tracking-[0.18em] uppercase text-nude/80 mt-1 truncate">
-                  ${isAdmin ? 'Área Administrativa' : 'Área de Membro'}
-                </span>
+        <div class="min-h-screen flex flex-col bg-perola">
+          <header class="sticky top-0 z-40 bg-ameixa text-perola border-b border-champanhe/30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                ${renderMonogramSVG('w-11 h-11')}
+                <div>
+                  <span class="block font-editorial text-xl tracking-[0.14em] text-champanhe font-semibold leading-none">
+                    CÍRCULO DE EXCELÊNCIA
+                  </span>
+                  <span class="block text-[10px] tracking-[0.2em] uppercase text-nude/80 mt-1">
+                    ${isAdmin ? 'Área Administrativa' : 'Área de Membro'}
+                  </span>
+                </div>
               </div>
-            </div>
 
-            <div class="flex items-center gap-3 shrink-0">
-              <div class="hidden sm:block text-right">
-                <p class="text-xs font-bold text-perola whitespace-nowrap">${escapeHtml(user.name)}</p>
-                <p class="text-[11px] text-champanhe-light whitespace-nowrap">${userPoints} pts (${userPoints} €) • ${isAdmin ? 'ADM' : 'Membro'}</p>
+              <div class="hidden xl:flex items-center gap-1">
+                ${navItems.map(item => `
+                  <button
+                    onclick="setActiveTab('${item.id}')"
+                    class="px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap ${appState.activeTab === item.id ? 'bg-champanhe text-ameixa font-bold' : 'text-nude/90 hover:bg-white/10'}">
+                    <i data-lucide="${item.icon}" class="w-3.5 h-3.5"></i>
+                    <span>${item.label}</span>
+                  </button>
+                `).join('')}
               </div>
-              <button type="button" onclick="logoutUser()" class="shrink-0 whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold border border-champanhe/60 bg-bordo/70 text-champanhe-light hover:bg-champanhe hover:text-ameixa transition-colors">
-                Sair
-              </button>
-              <button type="button" onclick="appState.mobileMenuOpen = !appState.mobileMenuOpen; render();" class="lg:hidden shrink-0 p-2 rounded-xl border border-champanhe/50 text-champanhe" aria-label="Abrir menu">
-                <i data-lucide="menu" class="w-5 h-5"></i>
-              </button>
-            </div>
-          </header>
 
-          ${renderVisibleBannerSection()}
-
-          <div class="max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 flex-1 grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-8 items-start">
-            <aside aria-label="Menu da plataforma" class="${appState.mobileMenuOpen ? 'flex' : 'hidden lg:flex'} flex-col gap-1.5 bg-white border border-nude-dark rounded-2xl p-3 shadow-luxury lg:sticky lg:top-24">
-              <span class="px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-champanhe-dark border-b border-nude mb-1">
-                Menu
-              </span>
-              ${navItems.map(item => `
-                <button
-                  type="button"
-                  onclick="setActiveTab('${item.id}')"
-                  class="w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2.5 text-left transition-all ${appState.activeTab === item.id ? 'bg-bordo text-perola font-bold shadow-sm' : 'text-ameixa hover:bg-nude'}">
-                  <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0 ${appState.activeTab === item.id ? 'text-champanhe' : 'text-bordo'}"></i>
-                  <span class="truncate">${item.label}</span>
+              <div class="flex items-center gap-3">
+                <div class="hidden sm:block text-right">
+                  <p class="text-xs font-bold text-perola">${escapeHtml(user.name)}</p>
+                  <p class="text-[11px] text-champanhe-light">${userPoints} pts (${userPoints} €) • ${isAdmin ? 'ADM' : 'Membro'}</p>
+                </div>
+                <button onclick="logoutUser()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-champanhe/50 text-champanhe-light hover:bg-white/10">
+                  Sair
                 </button>
-              `).join('')}
-            </aside>
+                <button onclick="appState.mobileMenuOpen = !appState.mobileMenuOpen; render();" class="xl:hidden p-2 rounded-xl border border-champanhe/50 text-champanhe">
+                  <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+              </div>
+            </div>
 
-            <main class="min-w-0 w-full space-y-8">
+            ${appState.mobileMenuOpen ? `
+              <div class="xl:hidden bg-ameixa-deep border-t border-champanhe/20 px-4 py-3 flex flex-col gap-1.5">
+                ${navItems.map(item => `
+                  <button
+                    onclick="setActiveTab('${item.id}')"
+                    class="w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2.5 text-left ${appState.activeTab === item.id ? 'bg-champanhe text-ameixa font-bold' : 'text-nude/85 hover:bg-white/10'}">
+                    <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+                    <span>${item.label}</span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </header>
 
           ${renderVisibleBannerSection()}
 
@@ -2035,9 +2188,17 @@
                       Cada venda gera <strong>5 pontos (equivalente a 5 €)</strong>. Acumule para resgatar produtos/infoprodutos anunciados pelas ADMs ou abater o valor de mentorias. (O Vio gera pontuação, sem comissão de 10%.)
                     </p>
                   </div>
-                  <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="gold-btn px-5 py-3 rounded-full text-xs font-bold uppercase tracking-wider shrink-0">
-                    Usar Vio no WhatsApp
-                  </a>
+                  <div class="flex flex-col gap-2 shrink-0 max-w-sm w-full">
+                    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="gold-btn px-5 py-3 rounded-full text-xs font-bold uppercase tracking-wider text-center">
+                      Usar Vio no WhatsApp (${VIO_WHATSAPP_DISPLAY})
+                    </a>
+                    <div class="flex gap-1.5">
+                      <input type="text" readonly value="${escapeHtml(getUserPointsLink(user))}" class="flex-1 px-3 py-1.5 rounded-xl bg-white/10 border border-champanhe/40 text-[11px] font-mono text-perola" />
+                      <button type="button" onclick="copyTextToClipboard('${escapeHtml(getUserPointsLink(user))}', 'Seu link exclusivo do Vio foi copiado!')" class="px-3 py-1.5 rounded-xl bg-champanhe text-ameixa text-[11px] font-bold">
+                        Copiar Link
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
                 <div class="grid md:grid-cols-3 gap-5">
@@ -2129,11 +2290,131 @@
               </div>
             ` : ''}
 
+            ${appState.activeTab === 'crearis' && isAdmin ? `
+              <div class="space-y-6">
+                <div class="gold-arc-bg text-perola rounded-3xl p-7 border border-champanhe/35 shadow-luxury flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div>
+                    <p class="text-xs uppercase tracking-widest text-champanhe font-bold">Acesso Exclusivo Crearis Core Tech</p>
+                    <h2 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">Painel de Vendas Reais Vio & Webhook API</h2>
+                    <p class="text-xs sm:text-sm text-nude/85 mt-1">
+                      Cada venda confirmada via webhook/API do Vio pelo link particular do membro credita automaticamente <strong>5 pontos (5 €)</strong> na plataforma.
+                    </p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="text-xs text-champanhe-light">Total de Vendas Rastreadas</p>
+                    <p class="font-editorial text-4xl font-bold text-perola">${appState.data.salesLog.reduce((acc, s) => acc + (Number(s.salesCount) || 1), 0)}</p>
+                  </div>
+                </div>
+
+                <div class="grid lg:grid-cols-12 gap-6">
+                  <div class="lg:col-span-6 bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-3">
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Endpoint Webhook / API (Crearis → Plataforma)</h3>
+                    <p class="text-xs text-ameixa/75">Envie um <code class="px-1.5 py-0.5 bg-perola rounded font-mono text-bordo">POST /api/webhooks/crearis-vio-sale</code> sempre que uma venda for concluída no Vio:</p>
+                    <pre class="p-3.5 rounded-2xl bg-ameixa text-champanhe-light text-[11px] font-mono overflow-x-auto leading-relaxed">{
+  "saleId": "VIO-2026-0001",
+  "ref": "351910000000",
+  "salesCount": 1,
+  "source": "vio.creariscoretech.com"
+}</pre>
+                    <p class="text-[11px] text-ameixa/70">O campo <code class="font-mono text-bordo">ref</code> corresponde ao extensor de ID (número de WhatsApp) presente no link exclusivo do membro.</p>
+                  </div>
+
+                  <form onsubmit="handleCrearisManualSyncTest(event)" class="lg:col-span-6 bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-3">
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Registar / Simular Recebimento de Webhook Real</h3>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">ID Real da Venda (Vio)</label>
+                        <input type="text" name="saleId" required placeholder="Ex.: VIO-2026-001" class="w-full px-3.5 py-2 rounded-xl bg-perola border border-nude-dark text-xs font-mono" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Extensor ID / WhatsApp do Membro</label>
+                        <input type="text" name="ref" required placeholder="Ex.: 351910000000" class="w-full px-3.5 py-2 rounded-xl bg-perola border border-nude-dark text-xs font-mono" />
+                      </div>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Qtd. Vendas</label>
+                        <input type="number" name="salesCount" min="1" value="1" required class="w-full px-3.5 py-2 rounded-xl bg-perola border border-nude-dark text-xs" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Observação</label>
+                        <input type="text" name="note" placeholder="Ex.: Plano Vio Mensal" class="w-full px-3.5 py-2 rounded-xl bg-perola border border-nude-dark text-xs" />
+                      </div>
+                    </div>
+                    <button type="submit" class="gold-btn w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
+                      Processar Venda Real & Creditar 5 Pontos/Venda
+                    </button>
+                  </form>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
+                  <h3 class="font-editorial text-2xl text-bordo font-semibold">Links Exclusivos Ativos por Membro (Extensor WhatsApp)</h3>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr class="border-b border-nude-dark uppercase text-ameixa/70">
+                          <th class="py-2.5 px-3">Membro</th>
+                          <th class="py-2.5 px-3">Extensor ID (WhatsApp)</th>
+                          <th class="py-2.5 px-3">Link Exclusivo Vio</th>
+                          <th class="py-2.5 px-3">Pontos Gerados</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-nude">
+                        ${appState.data.users.map(u => {
+                          const ext = normalizePhoneExtension(u.phone) || u.pointsCode || '-';
+                          const link = getUserPointsLink(u);
+                          const pts = Number(u.points) || 0;
+                          return `
+                            <tr>
+                              <td class="py-2.5 px-3 font-semibold">${escapeHtml(u.name)}<br><span class="text-ameixa/60 font-normal">${escapeHtml(u.email)}</span></td>
+                              <td class="py-2.5 px-3 font-mono text-bordo font-bold">${escapeHtml(ext)}</td>
+                              <td class="py-2.5 px-3 font-mono"><a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="underline text-bordo">${escapeHtml(link)}</a></td>
+                              <td class="py-2.5 px-3 font-bold text-bordo">${pts} pts (${pts} €)</td>
+                            </tr>
+                          `;
+                        }).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
+                  <h3 class="font-editorial text-2xl text-bordo font-semibold">Histórico de Vendas Reais Recebidas via Crearis / Vio</h3>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr class="border-b border-nude-dark uppercase text-ameixa/70">
+                          <th class="py-2.5 px-3">Data</th>
+                          <th class="py-2.5 px-3">ID Venda</th>
+                          <th class="py-2.5 px-3">Membro</th>
+                          <th class="py-2.5 px-3">Extensor Ref</th>
+                          <th class="py-2.5 px-3">Vendas</th>
+                          <th class="py-2.5 px-3">Pontuação Automática</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-nude">
+                        ${appState.data.salesLog.length ? appState.data.salesLog.map(s => `
+                          <tr>
+                            <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(s.createdAt)}</td>
+                            <td class="py-2.5 px-3 font-mono font-bold text-bordo">${escapeHtml(s.externalSaleId || s.id)}</td>
+                            <td class="py-2.5 px-3 font-semibold">${escapeHtml(s.userName)}</td>
+                            <td class="py-2.5 px-3 font-mono">${escapeHtml(s.refUsed || '-')}</td>
+                            <td class="py-2.5 px-3">${s.salesCount}</td>
+                            <td class="py-2.5 px-3 font-bold text-emerald-800">+${s.pointsAdded} pts (${s.euroEquivalent} €)</td>
+                          </tr>
+                        `).join('') : `<tr><td colspan="6" class="py-4 px-3 text-ameixa/65">Nenhuma venda recebida via webhook/API até o momento.</td></tr>`}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+
             ${appState.activeTab === 'admin' && isAdmin ? `
               <div class="space-y-8">
                 <div>
                   <h2 class="font-editorial text-3xl text-bordo font-semibold">Painel Administrativo (ADM)</h2>
-                  <p class="text-xs sm:text-sm text-ameixa/75">Gestão de membras, bloqueio (> 2 meses sem pagar), pontos (5 pts = 5 €), ao vivo, vídeos, salas e tentativas não efetivadas</p>
+                  <p class="text-xs sm:text-sm text-ameixa/75">Gestão de membros, bloqueio (> 2 meses sem pagar), pontos (5 pts = 5 €), ao vivo, vídeos, salas e tentativas não efetivadas</p>
                 </div>
 
                 <!-- [ALTERAÇÃO 6 & 7] Usuárias, remover membros e controle de pagamento (> 2 meses) -->
@@ -2204,28 +2485,18 @@
 
                 <!-- [ALTERAÇÃO 2] Lançamento de vendas (5 pontos = 5 €) e produtos/mentorias -->
                 <div class="grid lg:grid-cols-2 gap-6">
-                  <form onsubmit="handleAdminRegisterSalePoints(event)" class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
-                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Creditar Pontos por Venda (5 pts = 5 €)</h3>
-                    <div>
-                      <label class="block text-xs font-bold uppercase text-ameixa mb-1">Membra</label>
-                      <select name="userId" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm">
-                        ${appState.data.users.map(u => `<option value="${u.id}">${escapeHtml(u.name)} (${escapeHtml(u.email)})</option>`).join('')}
-                      </select>
+                  <div class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury flex flex-col justify-between gap-4">
+                    <div class="space-y-2">
+                      <span class="px-3 py-1 rounded-full bg-nude text-bordo text-[11px] font-bold uppercase">Integração Real Crearis</span>
+                      <h3 class="font-editorial text-2xl text-bordo font-semibold">Pontuação Automática via Vendas do Vio</h3>
+                      <p class="text-xs sm:text-sm text-ameixa/80 leading-relaxed">
+                        Os pontos (<strong>5 pts = 5 € por venda</strong>) não são creditados manualmente sem registo real. Eles saem automaticamente da rota exclusiva <strong>Vendas Crearis (API / Webhook)</strong> conforme o volume de vendas rastreado pelo link exclusivo de cada membro.
+                      </p>
                     </div>
-                    <div class="grid sm:grid-cols-2 gap-3">
-                      <div>
-                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Quantidade de Vendas</label>
-                        <input type="number" name="salesCount" min="1" value="1" required class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
-                      </div>
-                      <div>
-                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Referência / Observação</label>
-                        <input type="text" name="saleNote" placeholder="Ex.: Venda Vio / Produto" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
-                      </div>
-                    </div>
-                    <button type="submit" class="gold-btn w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
-                      Creditar Pontos (5 Pontos por Venda)
+                    <button type="button" onclick="setActiveTab('crearis')" class="gold-btn w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
+                      Abrir Rota Exclusiva Vendas Crearis (API) →
                     </button>
-                  </form>
+                  </div>
 
                   <form onsubmit="handleAdminAddStoreItem(event)" class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
                     <h3 class="font-editorial text-2xl text-bordo font-semibold">Anunciar Produto, Infoproduto ou Mentoria</h3>

@@ -1056,6 +1056,17 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
       showToast('Item removido.');
       render();
     }
+    function renderAdminDeleteStoreItemButton(itemId) {
+      if (appState.currentUser?.role !== 'admin') return '';
+      return `
+        <button
+          type="button"
+          onclick="handleAdminDeleteStoreItem('${itemId}')"
+          class="w-full py-2 rounded-xl text-xs font-bold bg-red-900 text-white hover:bg-red-800 transition-colors">
+          Excluir Item
+        </button>
+      `;
+    }
 
     // [ALTERAÇÃO 5] Criar e excluir vídeos/reuniões ao vivo
     function handleAdminAddLiveSession(e) {
@@ -2258,7 +2269,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                           <h3 class="font-editorial text-2xl text-bordo font-semibold mt-2">${escapeHtml(item.title)}</h3>
                           <p class="text-xs sm:text-sm text-ameixa/75 mt-1">${escapeHtml(item.description)}</p>
                         </div>
-                        <div class="pt-3 border-t border-nude space-y-3">
+                        <div class="pt-3 border-t border-nude space-y-2">
                           <div class="flex items-center justify-between text-xs font-bold text-bordo">
                             <span>Valor: ${item.priceEur} €</span>
                             <span>Custo: ${item.pointsCost} pts</span>
@@ -2266,12 +2277,10 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                           <button onclick="handleRedeemStoreItem('${item.id}')" class="gold-btn w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
                             ${item.allowPartialAbatement ? 'Usar Pontos para Abater Mentoria' : 'Resgatar com Pontos'}
                           </button>
+                          ${renderAdminDeleteStoreItemButton(item.id)}
                         </div>
                           <button onclick="handleRedeemStoreItem('${item.id}')" class="gold-btn w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
                             ${item.allowPartialAbatement ? 'Usar Pontos para Abater Mentoria' : 'Resgatar com Pontos'}
-                          </button>
-                        </div>
-                      </div>
                     `).join('')}
                   </div>
                 </div>

@@ -864,7 +864,67 @@
       }
       return res;
     };
+const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api/webhooks/crearis-vio-sale/events';
+    let _crearisSyncInFlight = false;
 
+    async function syncCrearisVioSalesFromApi({ silent = false } = {}) {
+      if (_crearisSyncInFlight) return { ok: false, busy: true };
+      _crearisSyncInFlight = true;
+
+      try {
+        const resp = await fetch(CREARIS_WEBHOOK_EVENTS_URL, { cache: 'no-store' });
+        if (!resp.ok) {
+          if (!silent) showToast(`Falha ao consultar API (${resp.status}).`, 'error');
+          return { ok: false };
+        }
+
+        const data = await resp.json();
+        const events = Array.isArray(data?.events) ? data.events : [];
+        let creditedCount = 0;
+
+        // Processa do mais antigo para o mais recente para manter a ordem no histórico
+        for (const evt of [...events].reverse()) {
+          const saleId = String(evt?.saleId || '').trim();
+          const alreadyLogged = Array.isArray(appState.data.salesLog) &&
+            appState.data.salesLog.some((s) => String(s.externalSaleId || '').trim() === saleId);
+
+          if (!saleId || alreadyLogged) continue;
+
+          const res = processCrearisVioSaleWebhook({
+            saleId,
+            ref: evt.ref,
+            salesCount: evt.salesCount || 1,
+            source: evt.source || 'API Render Crearis / Vio',
+            note: evt.note || `Venda Vio (${saleId})`
+          });
+
+          if (res.ok) {
+            creditedCount += 1;
+          }
+        }
+
+        if (creditedCount > 0) {
+          if (appState.currentUser) {
+            const refreshedMe = appState.data.users.find((u) => u.id === appState.currentUser.id);
+            if (refreshedMe) appState.currentUser = refreshedMe;
+          }
+          saveState();
+          render();
+          if (!silent) {
+            showToast(`${creditedCount} nova(s) venda(s) sincronizada(s) e creditada(s) (5 pts = 5 € cada)!`);
+          }
+        } else if (!silent) {
+          showToast('Nenhuma venda nova pendente na API.');
+        }
+
+        return { ok: true, creditedCount };
+      } catch (err) {
+        if (!silent) showToast('Erro de rede ao sincronizar vendas da API.', 'error');
+        return { ok: false, error: err };
+      } finally {
+        _crearisSyncInFlight = false;
+      }
+    }
     function handleCrearisManualSyncTest(e) {
       e.preventDefault();
       if (appState.currentUser?.role !== 'admin') return;

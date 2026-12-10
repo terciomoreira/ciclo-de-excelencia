@@ -2267,6 +2267,10 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                             ${item.allowPartialAbatement ? 'Usar Pontos para Abater Mentoria' : 'Resgatar com Pontos'}
                           </button>
                         </div>
+                          <button onclick="handleRedeemStoreItem('${item.id}')" class="gold-btn w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                            ${item.allowPartialAbatement ? 'Usar Pontos para Abater Mentoria' : 'Resgatar com Pontos'}
+                          </button>
+                        </div>
                       </div>
                     `).join('')}
                   </div>

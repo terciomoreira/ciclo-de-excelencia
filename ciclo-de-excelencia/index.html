@@ -162,6 +162,59 @@
       return diffDays > MAX_UNPAID_DAYS;
     }
 
+    const VIO_SYNC_SUBSCRIPTION_URL = 'https://vioapi.creariscoretech.com/api/circulo-excelencia/sincronizar-assinatura';
+    const VIO_SYNC_TOKEN = ''; // Não coloque token secreto em HTML público; envie via backend/automação
+
+    function formatWhatsAppForVio(phone) {
+      const digits = normalizePhoneExtension(phone);
+      return digits ? `+${digits}` : '';
+    }
+
+    function getVioSubscriptionBadge(user) {
+      const overdue = isOverdueMoreThanTwoMonths(user);
+      const waNorm = formatWhatsAppForVio(user && user.phone);
+      if (overdue) {
+        return {
+          statusLabel: 'Vio Pausado (Atraso +2m)',
+          waDisplay: waNorm || 'Sem WhatsApp',
+          badgeClass: 'bg-red-100 text-red-900'
+        };
+      }
+      return {
+        statusLabel: 'Vio Ativo (Conta em Dia)',
+        waDisplay: waNorm || 'Vincular WhatsApp',
+        badgeClass: 'bg-emerald-100 text-emerald-900'
+      };
+    }
+
+    function syncVioSubscriptionForUser(user, { active = true, days = 35 } = {}) {
+      if (!user) return;
+      const waNorm = formatWhatsAppForVio(user.phone);
+      if (!waNorm && !user.email) return;
+
+      user.vioAccessActive = active;
+      user.vioLastSyncedAt = new Date().toISOString();
+      saveState();
+
+      const headers = { 'Content-Type': 'application/json' };
+      if (VIO_SYNC_TOKEN) headers['X-Circulo-Token'] = VIO_SYNC_TOKEN;
+
+      fetch(VIO_SYNC_SUBSCRIPTION_URL, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          whatsapp: waNorm,
+          email: user.email || '',
+          nome: user.name || '',
+          ativo: active,
+          dias: active ? days : 0,
+          source: 'circulo_excelencia'
+        })
+      }).catch((err) => {
+        console.warn('Falha ao sincronizar assinatura com o Vio:', err);
+      });
+    }
+    
     // [ALTERAÇÃO 8] Regista quem tentou entrar ou cadastrar e não efetivou + dispara/prepara e-mail e WhatsApp
     function trackUnfinishedAttempt({ eventType, name, email, phone, reason }) {
       const cleanEmail = (email || '').trim().toLowerCase();
@@ -790,6 +843,9 @@
       appState.activeTab = user.role === 'admin' ? 'admin' : 'dashboard';
       appState.selectedRoomId = user.role === 'admin' ? 'room-negocios' : INITIAL_ROOM_ID;
       appState.registeredSuccessEmail = '';
+      if (user.role !== 'admin' && !isOverdueMoreThanTwoMonths(user)) {
+        syncVioSubscriptionForUser(user, { active: true, days: 35 });
+      }
       showToast(`Bem-vinda de volta, ${user.name}!`);
       render();
     }
@@ -1142,6 +1198,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
         showToast(`${target.name} marcada com +2 meses sem pagamento (login bloqueado).`, 'error');
       }
       saveState();
+      syncVioSubscriptionForUser(target, { active: !currentlyBlocked, days: 35 });
       render();
     }
 
@@ -2337,6 +2394,20 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                     </div>
                   </div>
                   <p class="text-sm text-ameixa/80">${escapeHtml(user.bio)}</p>
+                  ${(() => {
+                    const vioInfo = getVioSubscriptionBadge(user);
+                    return `
+                      <div class="p-4 rounded-2xl bg-perola border border-nude-dark flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div>
+                          <span class="font-bold uppercase text-champanhe-dark block">Integração Vio</span>
+                          <span class="font-mono text-bordo font-semibold">${escapeHtml(vioInfo.waDisplay)}</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full font-bold ${vioInfo.badgeClass}">
+                          ${escapeHtml(vioInfo.statusLabel)}
+                        </span>
+                      </div>
+                    `;
+                  })()}
                   <div class="p-4 rounded-2xl bg-perola border border-champanhe/50 space-y-1">
                     <p class="text-xs font-bold uppercase text-champanhe-dark">Pontuação Acumulada</p>
                     <p class="text-lg font-bold text-bordo">${userPoints} pontos (${userPoints} €)</p>
@@ -2506,6 +2577,15 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                                   <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${overdue ? 'bg-red-100 text-red-900' : 'bg-emerald-100 text-emerald-900'}">
                                     ${overdue ? 'Bloqueada (+2 meses sem pagar)' : 'Pagamento em dia'}
                                   </span>
+                                  ${(() => {
+                                    const vioInfo = getVioSubscriptionBadge(u);
+                                    return `
+                                      <p class="text-[11px] text-ameixa/70 mt-1 font-mono">${escapeHtml(vioInfo.waDisplay)}</p>
+                                      <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${vioInfo.badgeClass}">
+                                        ${escapeHtml(vioInfo.statusLabel)}
+                                      </span>
+                                    `;
+                                  })()}
                                 </td>
                                 <td class="py-3.5 px-3">
                                   <div class="flex flex-wrap gap-1.5">

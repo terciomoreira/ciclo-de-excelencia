@@ -364,21 +364,36 @@
       copyIncidents: []
     };
 
+    const CE_STATE_API_URL = 'https://vioapi.creariscoretech.com/api/ce/state';
+    let _lastServerUpdatedTs = 0;
+    let _ceSyncTimer = null;
+    let _isPushingState = false;
+
+    function normalizePlatformData(raw) {
+      const base = JSON.parse(JSON.stringify(INITIAL_PLATFORM_DATA));
+      if (!raw || typeof raw !== 'object') return base;
+      return {
+        ...base,
+        ...raw,
+        users: Array.isArray(raw.users) ? raw.users : [],
+        rooms: Array.isArray(raw.rooms) && raw.rooms.length ? raw.rooms : base.rooms,
+        videos: Array.isArray(raw.videos) ? raw.videos : [],
+        liveSessions: Array.isArray(raw.liveSessions) ? raw.liveSessions : base.liveSessions,
+        storeItems: Array.isArray(raw.storeItems) ? raw.storeItems : base.storeItems,
+        salesLog: Array.isArray(raw.salesLog) ? raw.salesLog : [],
+        messages: Array.isArray(raw.messages) ? raw.messages : [],
+        unfinishedAttempts: Array.isArray(raw.unfinishedAttempts) ? raw.unfinishedAttempts : [],
+        copyIncidents: Array.isArray(raw.copyIncidents) ? raw.copyIncidents : []
+      };
+    }
+
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
           if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.rooms)) {
-            return {
-              ...JSON.parse(JSON.stringify(INITIAL_PLATFORM_DATA)),
-              ...parsed,
-              liveSessions: Array.isArray(parsed.liveSessions) ? parsed.liveSessions : [],
-              storeItems: Array.isArray(parsed.storeItems) ? parsed.storeItems : INITIAL_PLATFORM_DATA.storeItems,
-              salesLog: Array.isArray(parsed.salesLog) ? parsed.salesLog : [],
-              unfinishedAttempts: Array.isArray(parsed.unfinishedAttempts) ? parsed.unfinishedAttempts : [],
-              copyIncidents: Array.isArray(parsed.copyIncidents) ? parsed.copyIncidents : []
-            };
+            return normalizePlatformData(parsed);
           }
         }
       } catch (e) {
@@ -387,12 +402,94 @@
       return JSON.parse(JSON.stringify(INITIAL_PLATFORM_DATA));
     }
 
-    function saveState() {
+    function saveState({ syncRemote = true } = {}) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.data));
       } catch (e) {
         console.warn('Erro ao salvar localStorage:', e);
       }
+
+      if (!syncRemote) return;
+      _isPushingState = true;
+      fetch(CE_STATE_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        body: JSON.stringify({ data: appState.data })
+      })
+        .then((r) => r.ok ? r.json() : null)
+        .then((res) => {
+          if (res && res.ok && typeof res.updatedTs === 'number') {
+            _lastServerUpdatedTs = res.updatedTs;
+          }
+        })
+        .catch((err) => {
+          console.warn('Falha ao enviar estado para o banco compartilhado:', err);
+        })
+        .finally(() => {
+          _isPushingState = false;
+        });
+    }
+
+    function refreshCurrentUserReference() {
+      if (!appState.currentUser) return;
+      const found = appState.data.users.find((u) => u.id === appState.currentUser.id);
+      if (found) {
+        appState.currentUser = found;
+      }
+    }
+
+    async function pullSharedStateFromServer({ forceRender = false } = {}) {
+      if (_isPushingState) return;
+      try {
+        const resp = await fetch(CE_STATE_API_URL, { cache: 'no-store' });
+        if (!resp.ok) return;
+        const json = await resp.json();
+        if (!json || !json.ok) return;
+
+        const remoteTs = typeof json.updatedTs === 'number' ? json.updatedTs : 0;
+        const remotePayload = json.data && typeof json.data === 'object' ? json.data : null;
+        const hasRemoteContent = Boolean(
+          remotePayload &&
+          ((Array.isArray(remotePayload.users) && remotePayload.users.length > 0) ||
+           (Array.isArray(remotePayload.rooms) && remotePayload.rooms.some((r) => Array.isArray(r.activities) && r.activities.length > 0)) ||
+           (Array.isArray(remotePayload.videos) && remotePayload.videos.length > 0) ||
+           (Array.isArray(remotePayload.messages) && remotePayload.messages.length > 0))
+        );
+
+        if (!hasRemoteContent && Array.isArray(appState.data.users) && appState.data.users.length > 0) {
+          saveState({ syncRemote: true });
+          return;
+        }
+
+        if (!remotePayload) return;
+
+        const normalizedRemote = normalizePlatformData(remotePayload);
+        const changed = JSON.stringify(appState.data) !== JSON.stringify(normalizedRemote);
+        if (remoteTs !== _lastServerUpdatedTs || changed) {
+          _lastServerUpdatedTs = remoteTs;
+          appState.data = normalizedRemote;
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.data));
+          } catch (e) {}
+          refreshCurrentUserReference();
+
+          const activeEl = document.activeElement;
+          const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
+          if ((forceRender || changed) && !isTyping) {
+            render();
+          }
+        }
+      } catch (err) {
+        console.warn('Falha ao buscar estado compartilhado:', err);
+      }
+    }
+
+    function startSharedStatePolling() {
+      if (_ceSyncTimer) clearInterval(_ceSyncTimer);
+      _ceSyncTimer = setInterval(() => {
+        pullSharedStateFromServer({ forceRender: false });
+      }, 10000);
     }
 
     const appState = {
@@ -2872,6 +2969,8 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
 
     applyQueryNavigation();
     render();
+    pullSharedStateFromServer({ forceRender: true });
+    startSharedStatePolling();
   </script>
 </body>
 </html>

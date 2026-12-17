@@ -73,7 +73,7 @@
   <div id="app" class="min-h-screen flex flex-col"></div>
 
   <script>
-    // [ALTERAÇÃO 2] Pontuação: cada venda = 2 pontos (válidos por até 6 meses) para crédito em produtos e mentorias
+    // Pontuação: cada venda = 2 pontos (válidos por até 6 meses) para crédito em produtos e mentorias
     const STORAGE_KEY = 'circulo_excelencia_prod_v2';
     const LEGACY_KEYS = ['circulo_excelencia_prod_v1', 'ciclo_excelencia_platform_v4', 'ce_users_v1'];
     const ADMIN_INVITE_CODE = 'CREARIS-ADM-2026';
@@ -86,12 +86,396 @@
     const POINTS_PER_SALE = 2;
     const EURO_PER_POINT = 1; // 1 ponto = 1 € em produtos e mentorias
     const MAX_POINTS_MONTHS = 6; // Acumuláveis por até 6 meses no máximo
-    const MAX_UNPAID_DAYS = 60; // [ALTERAÇÃO 7] Bloqueio após mais de 2 meses (60 dias) sem pagamento
+    const MAX_UNPAID_DAYS = 60; // Bloqueio após mais de 2 meses (60 dias) sem pagamento
     const AUTOMATION_WEBHOOK_URL = ''; // Opcional: URL de webhook (Make/n8n/API) para disparo automático externo
 
     LEGACY_KEYS.forEach((k) => {
       try { localStorage.removeItem(k); } catch (e) {}
     });
+
+    // --- SELETOR DE BANDEIRA / IDIOMA ---
+    const COUNTRY_LOCALE_OPTIONS = [
+      { code: 'pt-PT', label: 'Portugal', flag: '🇵🇹', prefixes: ['pt-pt', 'pt'] },
+      { code: 'es-ES', label: 'Espanha', flag: '🇪🇸', prefixes: ['es'] },
+      { code: 'pt-BR', label: 'Brasil', flag: '🇧🇷', prefixes: ['pt-br'] },
+      { code: 'en',     label: 'English',  flag: '🇬🇧', prefixes: ['en'] }
+    ];
+
+    const LOCALE_STORAGE_KEY = 'ce_selected_locale_v1';
+
+    function detectDeviceLocale() {
+      try {
+        const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
+        if (saved && COUNTRY_LOCALE_OPTIONS.some(opt => opt.code === saved)) {
+          return saved;
+        }
+      } catch (e) {}
+
+      const candidates = Array.isArray(navigator.languages) && navigator.languages.length
+        ? navigator.languages
+        : [navigator.language || 'pt-PT'];
+
+      for (const rawLang of candidates) {
+        const lang = String(rawLang || '').toLowerCase();
+        if (lang.startsWith('pt-br')) return 'pt-BR';
+        if (lang.startsWith('pt-pt')) return 'pt-PT';
+        if (lang.startsWith('es')) return 'es-ES';
+        if (lang.startsWith('pt')) return 'pt-PT';
+        if (lang.startsWith('en')) return 'en';
+      }
+
+      return 'pt-PT';
+    }
+
+    // --- SISTEMA DE TRADUÇÃO ALARGADO (pt-PT, es-ES, pt-BR, en) ---
+    const I18N_TRANSLATIONS = {
+      'pt-PT': {
+        brand_subtitle: 'Comunidade Privada',
+        nav_home: 'Início',
+        nav_about: 'Sobre Nós',
+        nav_community: 'A Comunidade',
+        nav_rooms: 'Salas & Mentorias',
+        nav_privacy: 'Proteção de Dados',
+        btn_login: 'Entrar',
+        btn_join: 'Tornar-se Membro',
+        btn_adm: 'ADM',
+        btn_logout: 'Sair',
+        btn_back_site: '← Voltar ao site',
+        hero_badge: 'Uma Comunidade. Novas Possibilidades.',
+        hero_title_1: 'O seu próximo nível começa nas ',
+        hero_title_highlight: 'conexões certas',
+        hero_desc: 'O <strong>Círculo de Excelência</strong> é um ecossistema exclusivo criado para mulheres visionárias que desejam expandir os seus negócios, aprimorar a sua liderança e acumular <strong>2 pontos por venda</strong> (válidos por até <strong>6 meses</strong>) para crédito em produtos, infoprodutos ou mentorias da plataforma.',
+        cta_join: 'Faça Parte da Comunidade',
+        cta_members: 'Área de Membros',
+        cta_stripe: 'Pagamento Stripe',
+        hero_note_1: '“Cada venda = 2 pontos (até 6 meses).”',
+        hero_note_2: '“Vídeos & reuniões ao vivo + proteção de dados.”',
+        card_club_sub: 'Clube Executivo Feminino',
+        card_badge_excl: 'Exclusivo',
+        card_find_title: 'O que encontra na plataforma',
+        card_feat_1_title: 'Salas Temáticas',
+        card_feat_1_desc: 'Treinamento, Negócios, Liderança, Conexões & Mastermind',
+        card_feat_2_title: 'Vídeos & Reuniões ao Vivo',
+        card_feat_2_desc: 'Rota dedicada para transmissões e encontros ao vivo',
+        card_feat_3_title: 'Sistema de Pontos (2 pts/venda)',
+        card_feat_3_desc: 'Válidos por até 6 meses para produtos e mentorias',
+        card_feat_4_title: 'Proteção de Dados',
+        card_feat_4_desc: 'Segurança de dados e coima legal por cópia de mídia',
+        card_auth_note: 'Acesso autenticado de Membros e ADM',
+        card_access_btn: 'Aceder Plataforma →',
+        about_eyebrow: 'Conceito & Propósito',
+        about_title: 'Uma comunidade de mulheres. Uma rede de poder. Um movimento de crescimento.',
+        about_p1: 'O <strong>Círculo de Excelência</strong> é um clube privado de mulheres que desejam crescer, criar conexões estratégicas, desenvolver a sua liderança e ter acesso a oportunidades exclusivas em um ambiente seguro, sofisticado e orientado a resultados.',
+        about_p2: 'Cada venda gera <strong>2 pontos</strong> acumuláveis por <strong>até 6 meses</strong> na plataforma para crédito na compra de produtos/infoprodutos ou mentorias.',
+        pillars_title: 'Os Pilares da Marca',
+        pillar_1_t: 'Poder',
+        pillar_1_d: 'Autonomia, influência e protagonismo nos negócios.',
+        pillar_2_t: 'Conexão',
+        pillar_2_d: 'Relacionamentos estratégicos baseados em confiança e troca real.',
+        pillar_3_t: 'Excelência',
+        pillar_3_d: 'Busca constante pelo mais alto padrão de entrega e evolução.',
+        comm_1_t: 'Aceleração',
+        comm_1_d: 'Direcionamento estratégico e mentorias direcionadas.',
+        comm_2_t: 'Visibilidade',
+        comm_2_d: 'Posicione a sua marca e conquiste novas oportunidades.',
+        comm_3_t: 'Pertencimento',
+        comm_3_d: 'Caminhe acompanhada por mulheres com a mesma ambição.',
+        rooms_eyebrow: 'Salas Temáticas & Mentorias',
+        rooms_title: 'Ambientes criados para conectar com propósito',
+        rooms_explore: 'Explorar todas as salas na plataforma →',
+        rooms_participate: 'Participar →',
+        footer_rights: '© 2026 Círculo de Excelência. Todos os direitos reservados.',
+        footer_privacy: 'Proteção de Dados & Coima',
+        footer_adm: 'Cadastro & Login Exclusivos ADM',
+        footer_dev: 'Desenvolvido por',
+        menu_title: 'Menu',
+        tab_dashboard: 'Início',
+        tab_rooms: 'Salas de Atividades',
+        tab_videos: 'Treinamentos em Vídeo',
+        tab_live: 'Ao Vivo',
+        tab_points: 'Pontos',
+        tab_chat: 'Chat Exclusivo',
+        tab_privacy: 'Proteção de Dados',
+        tab_profile: 'Meu Perfil',
+        tab_crearis: 'Vendas Crearis (API)',
+        tab_admin: 'Painel ADM',
+        auth_member_area: 'Área de Membro',
+        auth_admin_area: 'Área Administrativa'
+      },
+      'es-ES': {
+        brand_subtitle: 'Comunidad Privada',
+        nav_home: 'Inicio',
+        nav_about: 'Sobre Nosotros',
+        nav_community: 'La Comunidad',
+        nav_rooms: 'Salas y Mentorías',
+        nav_privacy: 'Protección de Datos',
+        btn_login: 'Entrar',
+        btn_join: 'Hacerse Miembro',
+        btn_adm: 'ADM',
+        btn_logout: 'Salir',
+        btn_back_site: '← Volver al sitio',
+        hero_badge: 'Una Comunidad. Nuevas Posibilidades.',
+        hero_title_1: 'Tu próximo nivel comienza en las ',
+        hero_title_highlight: 'conexiones correctas',
+        hero_desc: 'El <strong>Círculo de Excelencia</strong> es un ecosistema exclusivo creado para mujeres visionarias que desean expandir sus negocios, potenciar su liderazgo y acumular <strong>2 puntos por venta</strong> (válidos hasta <strong>6 meses</strong>) para crédito en productos, infoproductos o mentorías de la plataforma.',
+        cta_join: 'Únete a la Comunidad',
+        cta_members: 'Área de Miembros',
+        cta_stripe: 'Pago Stripe',
+        hero_note_1: '“Cada venta = 2 puntos (hasta 6 meses).”',
+        hero_note_2: '“Vídeos y reuniones en vivo + protección de datos.”',
+        card_club_sub: 'Club Ejecutivo Femenino',
+        card_badge_excl: 'Exclusivo',
+        card_find_title: 'Qué encuentras en la plataforma',
+        card_feat_1_title: 'Salas Temáticas',
+        card_feat_1_desc: 'Formación, Negocios, Liderazgo, Conexiones y Mastermind',
+        card_feat_2_title: 'Vídeos y Reuniones en Vivo',
+        card_feat_2_desc: 'Ruta dedicada para transmisiones y encuentros en directo',
+        card_feat_3_title: 'Sistema de Puntos (2 pts/venta)',
+        card_feat_3_desc: 'Válidos hasta 6 meses para productos y mentorías',
+        card_feat_4_title: 'Protección de Datos',
+        card_feat_4_desc: 'Seguridad de datos y sanción legal por copia de contenido',
+        card_auth_note: 'Acceso autenticado de Miembros y ADM',
+        card_access_btn: 'Acceder a la Plataforma →',
+        about_eyebrow: 'Concepto y Propósito',
+        about_title: 'Una comunidad de mujeres. Una red de poder. Un movimiento de crecimiento.',
+        about_p1: 'El <strong>Círculo de Excelencia</strong> es un club privado de mujeres que desean crecer, crear conexiones estratégicas, desarrollar su liderazgo y acceder a oportunidades exclusivas en un entorno seguro, sofisticado y orientado a resultados.',
+        about_p2: 'Cada venta genera <strong>2 puntos</strong> acumulables hasta <strong>6 meses</strong> en la plataforma para crédito en la compra de productos/infoproductos o mentorías.',
+        pillars_title: 'Los Pilares de la Marca',
+        pillar_1_t: 'Poder',
+        pillar_1_d: 'Autonomía, influencia y protagonismo en los negocios.',
+        pillar_2_t: 'Conexión',
+        pillar_2_d: 'Relaciones estratégicas basadas en confianza e intercambio real.',
+        pillar_3_t: 'Excelencia',
+        pillar_3_d: 'Búsqueda constante del más alto estándar de entrega y evolución.',
+        comm_1_t: 'Aceleración',
+        comm_1_d: 'Dirección estratégica y mentorías especializadas.',
+        comm_2_t: 'Visibilidad',
+        comm_2_d: 'Posiciona tu marca y conquista nuevas oportunidades.',
+        comm_3_t: 'Pertenencia',
+        comm_3_d: 'Avanza acompañada por mujeres con la misma ambición.',
+        rooms_eyebrow: 'Salas Temáticas y Mentorías',
+        rooms_title: 'Entornos creados para conectar con propósito',
+        rooms_explore: 'Explorar todas las salas en la plataforma →',
+        rooms_participate: 'Participar →',
+        footer_rights: '© 2026 Círculo de Excelencia. Todos los derechos reservados.',
+        footer_privacy: 'Protección de Datos y Sanciones',
+        footer_adm: 'Registro y Login Exclusivos ADM',
+        footer_dev: 'Desarrollado por',
+        menu_title: 'Menú',
+        tab_dashboard: 'Inicio',
+        tab_rooms: 'Salas de Actividades',
+        tab_videos: 'Formación en Vídeo',
+        tab_live: 'En Vivo',
+        tab_points: 'Puntos',
+        tab_chat: 'Chat Exclusivo',
+        tab_privacy: 'Protección de Datos',
+        tab_profile: 'Mi Perfil',
+        tab_crearis: 'Ventas Crearis (API)',
+        tab_admin: 'Panel ADM',
+        auth_member_area: 'Área de Miembro',
+        auth_admin_area: 'Área Administrativa'
+      },
+      'pt-BR': {
+        brand_subtitle: 'Comunidade Privada',
+        nav_home: 'Início',
+        nav_about: 'Sobre Nós',
+        nav_community: 'A Comunidade',
+        nav_rooms: 'Salas & Mentorias',
+        nav_privacy: 'Proteção de Dados',
+        btn_login: 'Entrar',
+        btn_join: 'Tornar-se Membro',
+        btn_adm: 'ADM',
+        btn_logout: 'Sair',
+        btn_back_site: '← Voltar ao site',
+        hero_badge: 'Uma Comunidade. Novas Possibilidades.',
+        hero_title_1: 'O seu próximo nível começa nas ',
+        hero_title_highlight: 'conexões certas',
+        hero_desc: 'O <strong>Círculo de Excelência</strong> é um ecossistema exclusivo criado para mulheres visionárias que desejam expandir seus negócios, aprimorar sua liderança e acumular <strong>2 pontos por venda</strong> (válidos por até <strong>6 meses</strong>) para crédito em produtos, infoprodutos ou mentorias da plataforma.',
+        cta_join: 'Faça Parte da Comunidade',
+        cta_members: 'Área de Membros',
+        cta_stripe: 'Pagamento Stripe',
+        hero_note_1: '“Cada venda = 2 pontos (até 6 meses).”',
+        hero_note_2: '“Vídeos & reuniões ao vivo + proteção de dados.”',
+        card_club_sub: 'Clube Executivo Feminino',
+        card_badge_excl: 'Exclusivo',
+        card_find_title: 'O que você encontra na plataforma',
+        card_feat_1_title: 'Salas Temáticas',
+        card_feat_1_desc: 'Treinamento, Negócios, Liderança, Conexões & Mastermind',
+        card_feat_2_title: 'Vídeos & Reuniões ao Vivo',
+        card_feat_2_desc: 'Rota dedicada para transmissões e encontros ao vivo',
+        card_feat_3_title: 'Sistema de Pontos (2 pts/venda)',
+        card_feat_3_desc: 'Válidos por até 6 meses para produtos e mentorias',
+        card_feat_4_title: 'Proteção de Dados',
+        card_feat_4_desc: 'Segurança de dados e multa legal por cópia de mídia',
+        card_auth_note: 'Acesso autenticado de Membros e ADM',
+        card_access_btn: 'Acessar Plataforma →',
+        about_eyebrow: 'Conceito & Propósito',
+        about_title: 'Uma comunidade de mulheres. Uma rede de poder. Um movimento de crescimento.',
+        about_p1: 'O <strong>Círculo de Excelência</strong> é um clube privado de mulheres que desejam crescer, criar conexões estratégicas, desenvolver sua liderança e ter acesso a oportunidades exclusivas em um ambiente seguro, sofisticado e orientado a resultados.',
+        about_p2: 'Cada venda gera <strong>2 pontos</strong> acumuláveis por <strong>até 6 meses</strong> na plataforma para crédito na compra de produtos/infoprodutos ou mentorias.',
+        pillars_title: 'Os Pilares da Marca',
+        pillar_1_t: 'Poder',
+        pillar_1_d: 'Autonomia, influência e protagonismo nos negócios.',
+        pillar_2_t: 'Conexão',
+        pillar_2_d: 'Relacionamentos estratégicos baseados em confiança e troca real.',
+        pillar_3_t: 'Excelência',
+        pillar_3_d: 'Busca constante pelo mais alto padrão de entrega e evolução.',
+        comm_1_t: 'Aceleração',
+        comm_1_d: 'Direcionamento estratégico e mentorias direcionadas.',
+        comm_2_t: 'Visibilidade',
+        comm_2_d: 'Posicione sua marca e conquiste novas oportunidades.',
+        comm_3_t: 'Pertencimento',
+        comm_3_d: 'Caminhe acompanhada por mulheres com a mesma ambição.',
+        rooms_eyebrow: 'Salas Temáticas & Mentorias',
+        rooms_title: 'Ambientes criados para conectar com propósito',
+        rooms_explore: 'Explorar todas as salas na plataforma →',
+        rooms_participate: 'Participar →',
+        footer_rights: '© 2026 Círculo de Excelência. Todos os direitos reservados.',
+        footer_privacy: 'Proteção de Dados & Multa',
+        footer_adm: 'Cadastro & Login Exclusivos ADM',
+        footer_dev: 'Desenvolvido por',
+        menu_title: 'Menu',
+        tab_dashboard: 'Início',
+        tab_rooms: 'Salas de Atividades',
+        tab_videos: 'Treinamentos em Vídeo',
+        tab_live: 'Ao Vivo',
+        tab_points: 'Pontos',
+        tab_chat: 'Chat Exclusivo',
+        tab_privacy: 'Proteção de Dados',
+        tab_profile: 'Meu Perfil',
+        tab_crearis: 'Vendas Crearis (API)',
+        tab_admin: 'Painel ADM',
+        auth_member_area: 'Área de Membro',
+        auth_admin_area: 'Área Administrativa'
+      },
+      'en': {
+        brand_subtitle: 'Private Community',
+        nav_home: 'Home',
+        nav_about: 'About Us',
+        nav_community: 'The Community',
+        nav_rooms: 'Rooms & Mentorships',
+        nav_privacy: 'Data Protection',
+        btn_login: 'Sign In',
+        btn_join: 'Become a Member',
+        btn_adm: 'ADMIN',
+        btn_logout: 'Log Out',
+        btn_back_site: '← Back to site',
+        hero_badge: 'One Community. New Possibilities.',
+        hero_title_1: 'Your next level starts with the ',
+        hero_title_highlight: 'right connections',
+        hero_desc: '<strong>Círculo de Excelência</strong> is an exclusive ecosystem created for visionary women looking to grow their businesses, elevate their leadership, and earn <strong>2 points per sale</strong> (valid for up to <strong>6 months</strong>) toward credit on platform products, digital products, or mentorships.',
+        cta_join: 'Join the Community',
+        cta_members: 'Members Area',
+        cta_stripe: 'Stripe Payment',
+        hero_note_1: '“Each sale = 2 points (up to 6 months).”',
+        hero_note_2: '“Live videos & meetings + data protection.”',
+        card_club_sub: 'Women Executive Club',
+        card_badge_excl: 'Exclusive',
+        card_find_title: 'What you find on the platform',
+        card_feat_1_title: 'Thematic Rooms',
+        card_feat_1_desc: 'Training, Business, Leadership, Connections & Mastermind',
+        card_feat_2_title: 'Live Videos & Meetings',
+        card_feat_2_desc: 'Dedicated route for live broadcasts and meetings',
+        card_feat_3_title: 'Points System (2 pts/sale)',
+        card_feat_3_desc: 'Valid for up to 6 months for products & mentorships',
+        card_feat_4_title: 'Data Protection',
+        card_feat_4_desc: 'Data security & legal penalty for unauthorized copying',
+        card_auth_note: 'Authenticated access for Members & ADMIN',
+        card_access_btn: 'Access Platform →',
+        about_eyebrow: 'Concept & Purpose',
+        about_title: 'A community of women. A network of power. A growth movement.',
+        about_p1: '<strong>Círculo de Excelência</strong> is a private club for women who want to grow, build strategic connections, develop leadership, and access exclusive opportunities in a safe, sophisticated, results-driven environment.',
+        about_p2: 'Each sale earns <strong>2 points</strong> valid for <strong>up to 6 months</strong> on the platform toward credit for products, digital products, or mentorships.',
+        pillars_title: 'Brand Pillars',
+        pillar_1_t: 'Power',
+        pillar_1_d: 'Autonomy, influence, and leadership in business.',
+        pillar_2_t: 'Connection',
+        pillar_2_d: 'Strategic relationships built on trust and real exchange.',
+        pillar_3_t: 'Excellence',
+        pillar_3_d: 'Constant pursuit of the highest standard of delivery and growth.',
+        comm_1_t: 'Acceleration',
+        comm_1_d: 'Strategic guidance and focused mentorships.',
+        comm_2_t: 'Visibility',
+        comm_2_d: 'Position your brand and unlock new opportunities.',
+        comm_3_t: 'Belonging',
+        comm_3_d: 'Walk alongside women who share the same ambition.',
+        rooms_eyebrow: 'Thematic Rooms & Mentorships',
+        rooms_title: 'Environments built to connect with purpose',
+        rooms_explore: 'Explore all rooms on the platform →',
+        rooms_participate: 'Join →',
+        footer_rights: '© 2026 Círculo de Excelência. All rights reserved.',
+        footer_privacy: 'Data Protection & Penalties',
+        footer_adm: 'Exclusive ADMIN Sign Up & Login',
+        footer_dev: 'Developed by',
+        menu_title: 'Menu',
+        tab_dashboard: 'Home',
+        tab_rooms: 'Activity Rooms',
+        tab_videos: 'Video Trainings',
+        tab_live: 'Live',
+        tab_points: 'Points',
+        tab_chat: 'Exclusive Chat',
+        tab_privacy: 'Data Protection',
+        tab_profile: 'My Profile',
+        tab_crearis: 'Crearis Sales (API)',
+        tab_admin: 'ADMIN Panel',
+        auth_member_area: 'Member Area',
+        auth_admin_area: 'Admin Area'
+      }
+    };
+
+    function t(key) {
+      const code = (typeof appState !== 'undefined' && appState.locale) || detectDeviceLocale();
+      const dict = I18N_TRANSLATIONS[code] || I18N_TRANSLATIONS['pt-PT'];
+      return dict[key] || I18N_TRANSLATIONS['pt-PT'][key] || key;
+    }
+
+    function getLocaleOption(code) {
+      return COUNTRY_LOCALE_OPTIONS.find(opt => opt.code === code) || COUNTRY_LOCALE_OPTIONS[0];
+    }
+
+    function setSelectedLocale(code, onChange) {
+      const chosen = getLocaleOption(code);
+      try {
+        localStorage.setItem(LOCALE_STORAGE_KEY, chosen.code);
+      } catch (e) {}
+      document.documentElement.setAttribute('lang', chosen.code);
+      if (typeof appState !== 'undefined') {
+        appState.locale = chosen.code;
+      }
+      if (typeof onChange === 'function') {
+        onChange(chosen);
+      } else if (typeof render === 'function') {
+        render();
+      }
+    }
+
+    function renderLocaleSelector(darkHeader = false) {
+      const currentCode = (typeof appState !== 'undefined' && appState.locale) || detectDeviceLocale();
+      const wrapClass = darkHeader
+        ? 'inline-flex items-center gap-1 p-1 rounded-full bg-white/10 border border-champanhe/40'
+        : 'inline-flex items-center gap-1 p-1 rounded-full bg-nude/80 border border-nude-dark';
+
+      return `
+        <div class="${wrapClass}" aria-label="Selecionar idioma / país">
+          ${COUNTRY_LOCALE_OPTIONS.map(opt => {
+            const active = opt.code === currentCode;
+            const btnClass = active
+              ? 'bg-bordo text-perola shadow-sm scale-105'
+              : (darkHeader ? 'hover:bg-white/15 opacity-75 hover:opacity-100' : 'hover:bg-white opacity-75 hover:opacity-100');
+            return `
+              <button
+                type="button"
+                onclick="setSelectedLocale('${opt.code}')"
+                title="${opt.label}"
+                aria-label="${opt.label}"
+                class="w-7 h-7 rounded-full flex items-center justify-center text-sm transition-all ${btnClass}">
+                ${opt.flag}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
 
     function normalizePhoneExtension(phone) {
       return (phone || '').replace(/\D+/g, '');
@@ -172,7 +556,7 @@
       return `https://wa.me/${VIO_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     }
 
-    // [ALTERAÇÃO 3] Registo de violação / coima por cópia de imagem ou vídeo
+    // Registo de violação / coima por cópia de imagem ou vídeo
     function registerMediaCopyPenalty(sourceType, detailText) {
       const actor = appState.currentUser;
       const incident = {
@@ -197,7 +581,7 @@
       );
     }
 
-    // [ALTERAÇÃO 7] Verifica se está há mais de 2 meses (60 dias) sem pagamento
+    // Verifica se está há mais de 2 meses (60 dias) sem pagamento
     function isOverdueMoreThanTwoMonths(user) {
       if (!user || user.role === 'admin') return false;
       if (user.paymentBlocked === true || user.subscriptionStatus === 'BLOQUEADA_2M') return true;
@@ -261,8 +645,8 @@
         console.warn('Falha ao sincronizar assinatura com o Vio:', err);
       });
     }
-    
-    // [ALTERAÇÃO 8] Regista quem tentou entrar ou cadastrar e não efetivou + dispara/prepara e-mail e WhatsApp
+
+    // Regista quem tentou entrar ou cadastrar e não efetivou + dispara/prepara e-mail e WhatsApp
     function trackUnfinishedAttempt({ eventType, name, email, phone, reason }) {
       const cleanEmail = (email || '').trim().toLowerCase();
       const cleanPhone = (phone || '').replace(/\D+/g, '');
@@ -281,7 +665,6 @@
       appState.data.unfinishedAttempts.unshift(lead);
       saveState();
 
-      // Disparo automático via webhook externo se configurado
       if (AUTOMATION_WEBHOOK_URL) {
         fetch(AUTOMATION_WEBHOOK_URL, {
           method: 'POST',
@@ -314,7 +697,6 @@
       return `Olá ${lead.name}! Vimos que tentou ${lead.eventType === 'LOGIN_FALHOU' ? 'entrar na plataforma' : 'efetivar o cadastro'} no Círculo de Excelência. Precisa de ajuda para concluir o seu acesso?`;
     }
 
-    // [ALTERAÇÃO 4 & 6] Sem atividades fantasmas e sem Vio na Sala de Treinamentos
     const INITIAL_PLATFORM_DATA = {
       users: [],
       rooms: [
@@ -365,7 +747,6 @@
         }
       ],
       videos: [],
-      // [ALTERAÇÃO 5] Rota dedicada para vídeos ao vivo e reuniões ao vivo
       liveSessions: [
         {
           id: 'live-1',
@@ -377,7 +758,6 @@
           notes: 'Sala de transmissão e reunião ao vivo para membros.'
         }
       ],
-      // [ALTERAÇÃO 2] Produtos/infoprodutos e mentorias resgatáveis com pontos válidos por até 6 meses (cada venda = 2 pontos)
       storeItems: [
         {
           id: 'prod-1',
@@ -542,11 +922,12 @@
     const appState = {
       data: loadState(),
       currentUser: null,
+      locale: detectDeviceLocale(),
       view: 'landing', // 'landing' | 'auth' | 'success' | 'privacy' | 'app'
       authPortal: 'member',
       authMode: 'login',
       registeredSuccessEmail: '',
-      activeTab: 'dashboard', // 'dashboard' | 'rooms' | 'videos' | 'live' | 'points' | 'chat' | 'profile' | 'privacy' | 'admin'
+      activeTab: 'dashboard', // 'dashboard' | 'rooms' | 'videos' | 'live' | 'points' | 'chat' | 'profile' | 'privacy' | 'crearis' | 'admin'
       selectedRoomId: INITIAL_ROOM_ID,
       selectedVideoId: '',
       chatChannel: 'geral',
@@ -599,11 +980,11 @@
     function escapeHtml(str) {
       if (!str) return '';
       return String(str)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, '');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function getInitials(name) {
@@ -704,7 +1085,6 @@
       `;
     }
 
-    // [ALTERAÇÃO 3] Conteúdo reutilizável da Proteção de Dados & Coima
     function renderDataProtectionContent() {
       return `
         <div class="bg-white rounded-3xl p-7 sm:p-9 border border-nude-dark shadow-luxury space-y-6">
@@ -779,7 +1159,6 @@
       render();
     }
 
-    // [ALTERAÇÃO 1] Cadastro sem pedido de IBAN
     function handleRegister(e) {
       e.preventDefault();
       const form = e.target;
@@ -843,7 +1222,7 @@
         password,
         role: isAdminPortal ? 'admin' : 'member',
         specialty,
-        points: 0, // [ALTERAÇÃO 2] Cada venda gera 2 pontos válidos por até 6 meses
+        points: 0,
         pointsCode,
         lastPaidAt: nowIso,
         paymentBlocked: false,
@@ -877,7 +1256,6 @@
       window.location.href = checkoutUrl;
     }
 
-    // [ALTERAÇÃO 7 & 8] Login bloqueado após > 2 meses sem pagar + registo de tentativa não efetivada
     function handleLogin(e) {
       e.preventDefault();
       const form = e.target;
@@ -962,7 +1340,6 @@
         return;
       }
 
-      // [ALTERAÇÃO 7] Bloqueio de login para quem está há mais de 2 meses sem pagar
       if (isOverdueMoreThanTwoMonths(user)) {
         trackUnfinishedAttempt({
           eventType: 'LOGIN_FALHOU',
@@ -1002,7 +1379,7 @@
       render();
     }
 
-    // [CREARIS WEBHOOK / API] Processa venda real do Vio pelo extensor de ID (WhatsApp/código) e credita 2 pontos (válidos por até 6 meses)
+    // Processa venda real do Vio pelo extensor de ID (WhatsApp/código) e credita 2 pontos (válidos por até 6 meses)
     function processCrearisVioSaleWebhook(payload) {
       const data = payload || {};
       const externalSaleId = String(data.saleId || data.orderId || data.transaction_id || '').trim();
@@ -1069,7 +1446,8 @@
       }
       return res;
     };
-const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api/webhooks/crearis-vio-sale/events';
+
+    const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api/webhooks/crearis-vio-sale/events';
     let _crearisSyncInFlight = false;
 
     async function syncCrearisVioSalesFromApi({ silent = false } = {}) {
@@ -1087,7 +1465,6 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
         const events = Array.isArray(data?.events) ? data.events : [];
         let creditedCount = 0;
 
-        // Processa do mais antigo para o mais recente para manter a ordem no histórico
         for (const evt of [...events].reverse()) {
           const saleId = String(evt?.saleId || '').trim();
           const alreadyLogged = Array.isArray(appState.data.salesLog) &&
@@ -1130,6 +1507,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
         _crearisSyncInFlight = false;
       }
     }
+
     function handleCrearisManualSyncTest(e) {
       e.preventDefault();
       if (appState.currentUser?.role !== 'admin') return;
@@ -1144,47 +1522,6 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
       if (res && res.ok) form.reset();
     }
 
-    // [ALTERAÇÃO 2] Registrar venda -> adiciona 2 pontos por venda (válidos por até 6 meses)
-    function handleAdminRegisterSalePoints(e) {
-      e.preventDefault();
-      if (appState.currentUser?.role !== 'admin') return;
-      const form = e.target;
-      const targetUserId = form.userId.value;
-      const salesCount = Math.max(1, parseInt(form.salesCount.value || '1', 10));
-      const saleNote = form.saleNote.value.trim() || 'Venda confirmada na plataforma';
-
-      const targetUser = appState.data.users.find(u => u.id === targetUserId);
-      if (!targetUser) {
-        showToast('Selecione uma usuária válida.', 'error');
-        return;
-      }
-
-      const earnedPoints = salesCount * POINTS_PER_SALE;
-      const nowDate = new Date();
-      const createdAtIso = nowDate.toISOString();
-
-      appState.data.salesLog.unshift({
-        id: 'sale-' + Date.now(),
-        userId: targetUser.id,
-        userName: targetUser.name,
-        userEmail: targetUser.email,
-        salesCount,
-        pointsAdded: earnedPoints,
-        euroEquivalent: earnedPoints * EURO_PER_POINT,
-        note: saleNote,
-        createdAt: nowDate.toLocaleString('pt-PT'),
-        createdAtIso,
-        expiresAt: addMonthsIso(createdAtIso, MAX_POINTS_MONTHS)
-      });
-
-      targetUser.points = getUserActivePoints(targetUser);
-      saveState();
-      form.reset();
-      showToast(`+${earnedPoints} pontos (validade de ${MAX_POINTS_MONTHS} meses) creditados para ${targetUser.name}!`);
-      render();
-    }
-
-    // [ALTERAÇÃO 2] Resgatar produto/infoproduto ou abater valor de mentoria com pontos válidos por até 6 meses
     function handleRedeemStoreItem(itemId) {
       const user = appState.data.users.find(u => u.id === appState.currentUser?.id);
       const item = appState.data.storeItems.find(i => i.id === itemId);
@@ -1248,7 +1585,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
         title,
         category,
         priceEur,
-        pointsCost: priceEur, // 1 ponto = 1 €
+        pointsCost: priceEur,
         allowPartialAbatement: category === 'Mentoria',
         description: description || 'Item disponível na plataforma do Círculo de Excelência.'
       });
@@ -1266,6 +1603,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
       showToast('Item removido.');
       render();
     }
+
     function renderAdminDeleteStoreItemButton(itemId) {
       if (appState.currentUser?.role !== 'admin') return '';
       return `
@@ -1278,7 +1616,6 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
       `;
     }
 
-    // [ALTERAÇÃO 5] Criar e excluir vídeos/reuniões ao vivo
     function handleAdminAddLiveSession(e) {
       e.preventDefault();
       if (appState.currentUser?.role !== 'admin') return;
@@ -1319,7 +1656,6 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
       render();
     }
 
-    // [ALTERAÇÃO 6] ADM pode retirar membros, atividades e vídeos, além de gerir status de pagamento (> 2 meses)
     function handleAdminRemoveMember(targetUserId) {
       if (appState.currentUser?.role !== 'admin') return;
       if (targetUserId === appState.currentUser.id) {
@@ -1347,7 +1683,6 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
       } else {
         target.paymentBlocked = true;
         target.subscriptionStatus = 'BLOQUEADA_2M';
-        // Define data há 65 dias para simular > 2 meses sem pagar
         target.lastPaidAt = new Date(Date.now() - 65 * 24 * 60 * 60 * 1000).toISOString();
         showToast(`${target.name} marcada com +2 meses sem pagamento (login bloqueado).`, 'error');
       }
@@ -1598,7 +1933,6 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
       render();
     }
 
-    // [ALTERAÇÃO 3] Proteção contra clique direito / atalhos de cópia em imagens e vídeos protegidos
     document.addEventListener('contextmenu', (e) => {
       if (e.target && e.target.closest('.protected-media')) {
         e.preventDefault();
@@ -1624,28 +1958,29 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                   CÍRCULO DE EXCELÊNCIA
                 </span>
                 <span class="block text-[10px] tracking-[0.2em] uppercase text-ameixa/70 mt-1">
-                  Comunidade Privada
+                  ${t('brand_subtitle')}
                 </span>
               </div>
             </a>
 
             <nav class="hidden xl:flex items-center gap-6 text-xs sm:text-sm font-medium text-ameixa/85">
-              <a href="#inicio" class="hover:text-bordo transition-colors whitespace-nowrap">Início</a>
-              <a href="#sobre-nos" class="hover:text-bordo transition-colors whitespace-nowrap">Sobre Nós</a>
-              <a href="#a-comunidade" class="hover:text-bordo transition-colors whitespace-nowrap">A Comunidade</a>
-              <a href="#salas-mentorias" class="hover:text-bordo transition-colors whitespace-nowrap">Salas & Mentorias</a>
-              <button type="button" onclick="navigateTo('privacy')" class="hover:text-bordo transition-colors whitespace-nowrap">Proteção de Dados</button>
+              <a href="#inicio" class="hover:text-bordo transition-colors whitespace-nowrap">${t('nav_home')}</a>
+              <a href="#sobre-nos" class="hover:text-bordo transition-colors whitespace-nowrap">${t('nav_about')}</a>
+              <a href="#a-comunidade" class="hover:text-bordo transition-colors whitespace-nowrap">${t('nav_community')}</a>
+              <a href="#salas-mentorias" class="hover:text-bordo transition-colors whitespace-nowrap">${t('nav_rooms')}</a>
+              <button type="button" onclick="navigateTo('privacy')" class="hover:text-bordo transition-colors whitespace-nowrap">${t('nav_privacy')}</button>
             </nav>
 
             <div class="flex items-center gap-2 shrink-0">
+              ${renderLocaleSelector(false)}
               <button onclick="navigateTo('auth', 'login', 'member')" class="px-4 py-2 rounded-full text-xs font-semibold border border-nude-dark bg-white text-ameixa hover:border-bordo transition-colors">
-                Entrar
+                ${t('btn_login')}
               </button>
               <button onclick="navigateTo('auth', 'register', 'member')" class="bg-bordo hover:bg-bordo-light text-perola px-4 py-2.5 rounded-full text-xs font-bold transition-colors">
-                Tornar-se Membro
+                ${t('btn_join')}
               </button>
               <button onclick="navigateTo('auth', 'login', 'admin')" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border border-champanhe/60 text-bordo hover:bg-nude transition-colors">
-                <i data-lucide="shield" class="w-3.5 h-3.5"></i> ADM
+                <i data-lucide="shield" class="w-3.5 h-3.5"></i> ${t('btn_adm')}
               </button>
             </div>
           </div>
@@ -1657,28 +1992,28 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-center">
             <div class="lg:col-span-7 space-y-5">
               <span class="inline-block px-4 py-1.5 rounded-full bg-champanhe/15 border border-champanhe/40 text-champanhe-light text-xs uppercase tracking-[0.18em] font-semibold">
-                Uma Comunidade. Novas Possibilidades.
+                ${t('hero_badge')}
               </span>
               <h1 class="font-editorial text-4xl sm:text-5xl lg:text-6xl leading-[1.08] font-semibold">
-                O seu próximo nível começa nas <span class="gold-gradient-text italic">conexões certas</span>.
+                ${t('hero_title_1')}<span class="gold-gradient-text italic">${t('hero_title_highlight')}</span>.
               </h1>
               <p class="text-nude/90 text-base sm:text-lg leading-relaxed max-w-2xl">
-                O <strong>Círculo de Excelência</strong> é um ecossistema exclusivo criado para mulheres visionárias que desejam expandir seus negócios, aprimorar sua liderança e acumular <strong>2 pontos por venda</strong> (válidos por até <strong>6 meses</strong>) para crédito em produtos, infoprodutos ou mentorias da plataforma.
+                ${t('hero_desc')}
               </p>
               <div class="flex flex-wrap items-center gap-3.5 pt-2">
                 <button onclick="navigateTo('auth', 'register', 'member')" class="gold-btn px-7 py-3.5 rounded-full text-xs font-bold uppercase tracking-widest inline-flex items-center gap-2">
-                  Faça Parte da Comunidade <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  ${t('cta_join')} <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </button>
                 <button onclick="navigateTo('auth', 'login', 'member')" class="px-6 py-3.5 rounded-full text-xs font-semibold uppercase tracking-widest border border-champanhe/50 text-perola hover:bg-champanhe/10 transition-colors">
-                  Área de Membros
+                  ${t('cta_members')}
                 </button>
                 <a href="${STRIPE_PAYMENT_LINK}" target="_blank" rel="noopener noreferrer" class="px-5 py-3.5 rounded-full text-xs font-semibold uppercase tracking-widest border border-champanhe/30 text-champanhe-light hover:bg-white/10 transition-colors">
-                  Pagamento Stripe
+                  ${t('cta_stripe')}
                 </a>
               </div>
               <div class="flex flex-wrap gap-6 pt-3 text-xs text-nude/75 border-t border-champanhe/20">
-                <span>“Cada venda = 2 pontos (até 6 meses).”</span>
-                <span>“Vídeos & reuniões ao vivo + proteção de dados.”</span>
+                <span>${t('hero_note_1')}</span>
+                <span>${t('hero_note_2')}</span>
               </div>
             </div>
 
@@ -1694,36 +2029,36 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                     />
                     <div>
                       <p class="font-editorial text-xl text-bordo font-semibold leading-tight">CÍRCULO DE EXCELÊNCIA</p>
-                      <p class="text-[11px] text-ameixa/65">Clube Executivo Feminino</p>
+                      <p class="text-[11px] text-ameixa/65">${t('card_club_sub')}</p>
                     </div>
                   </div>
-                  <span class="px-3 py-1 rounded-full bg-nude text-bordo text-[11px] font-bold">Exclusivo</span>
+                  <span class="px-3 py-1 rounded-full bg-nude text-bordo text-[11px] font-bold">${t('card_badge_excl')}</span>
                 </div>
 
-                <p class="text-xs uppercase tracking-widest text-champanhe-dark font-bold">O que encontra na plataforma</p>
+                <p class="text-xs uppercase tracking-widest text-champanhe-dark font-bold">${t('card_find_title')}</p>
                 <div class="grid sm:grid-cols-2 gap-3 text-xs">
                   <div class="p-3.5 rounded-2xl bg-perola border border-nude-dark">
-                    <p class="font-bold text-bordo">Salas Temáticas</p>
-                    <p class="text-ameixa/70 mt-0.5">Treinamento, Negócios, Liderança, Conexões & Mastermind</p>
+                    <p class="font-bold text-bordo">${t('card_feat_1_title')}</p>
+                    <p class="text-ameixa/70 mt-0.5">${t('card_feat_1_desc')}</p>
                   </div>
                   <div class="p-3.5 rounded-2xl bg-perola border border-nude-dark">
-                    <p class="font-bold text-bordo">Vídeos & Reuniões ao Vivo</p>
-                    <p class="text-ameixa/70 mt-0.5">Rota dedicada para transmissões e encontros ao vivo</p>
+                    <p class="font-bold text-bordo">${t('card_feat_2_title')}</p>
+                    <p class="text-ameixa/70 mt-0.5">${t('card_feat_2_desc')}</p>
                   </div>
                   <div class="p-3.5 rounded-2xl bg-perola border border-nude-dark">
-                    <p class="font-bold text-bordo">Sistema de Pontos (2 pts/venda)</p>
-                    <p class="text-ameixa/70 mt-0.5">Válidos por até 6 meses para produtos e mentorias</p>
+                    <p class="font-bold text-bordo">${t('card_feat_3_title')}</p>
+                    <p class="text-ameixa/70 mt-0.5">${t('card_feat_3_desc')}</p>
                   </div>
                   <div class="p-3.5 rounded-2xl bg-perola border border-nude-dark">
-                    <p class="font-bold text-bordo">Proteção de Dados</p>
-                    <p class="text-ameixa/70 mt-0.5">Segurança de dados e coima legal por cópia de mídia</p>
+                    <p class="font-bold text-bordo">${t('card_feat_4_title')}</p>
+                    <p class="text-ameixa/70 mt-0.5">${t('card_feat_4_desc')}</p>
                   </div>
                 </div>
 
                 <div class="pt-3 border-t border-nude-dark flex items-center justify-between gap-2 text-xs">
-                  <span class="text-ameixa/70">Acesso autenticado de Membros e ADM</span>
+                  <span class="text-ameixa/70">${t('card_auth_note')}</span>
                   <button onclick="navigateTo('auth', 'login', 'member')" class="font-bold text-bordo hover:underline">
-                    Aceder Plataforma →
+                    ${t('card_access_btn')}
                   </button>
                 </div>
               </div>
@@ -1734,33 +2069,33 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
         <section id="sobre-nos" class="py-20 bg-perola">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-start">
             <div class="lg:col-span-6 space-y-4">
-              <p class="text-xs uppercase tracking-[0.22em] text-champanhe-dark font-bold">Conceito & Propósito</p>
+              <p class="text-xs uppercase tracking-[0.22em] text-champanhe-dark font-bold">${t('about_eyebrow')}</p>
               <h2 class="font-editorial text-3xl sm:text-5xl text-bordo font-semibold leading-tight">
-                Uma comunidade de mulheres. Uma rede de poder. Um movimento de crescimento.
+                ${t('about_title')}
               </h2>
               <p class="text-ameixa/80 text-sm sm:text-base leading-relaxed">
-                O <strong>Círculo de Excelência</strong> é um clube privado de mulheres que desejam crescer, criar conexões estratégicas, desenvolver a sua liderança e ter acesso a oportunidades exclusivas em um ambiente seguro, sofisticado e orientado a resultados.
+                ${t('about_p1')}
               </p>
               <p class="text-ameixa/80 text-sm sm:text-base leading-relaxed">
-                Cada venda gera <strong>2 pontos</strong> acumuláveis por <strong>até 6 meses</strong> na plataforma para crédito na compra de produtos/infoprodutos ou mentorias.
+                ${t('about_p2')}
               </p>
             </div>
 
             <div class="lg:col-span-6 space-y-5">
               <div class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury">
-                <p class="text-xs uppercase tracking-widest text-champanhe-dark font-bold mb-4">Os Pilares da Marca</p>
+                <p class="text-xs uppercase tracking-widest text-champanhe-dark font-bold mb-4">${t('pillars_title')}</p>
                 <div class="grid sm:grid-cols-3 gap-4">
                   <div class="p-4 rounded-2xl bg-perola border border-nude-dark">
-                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Poder</h3>
-                    <p class="text-xs text-ameixa/75 mt-1">Autonomia, influência e protagonismo nos negócios.</p>
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold">${t('pillar_1_t')}</h3>
+                    <p class="text-xs text-ameixa/75 mt-1">${t('pillar_1_d')}</p>
                   </div>
                   <div class="p-4 rounded-2xl bg-perola border border-nude-dark">
-                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Conexão</h3>
-                    <p class="text-xs text-ameixa/75 mt-1">Relacionamentos estratégicos baseados em confiança e troca real.</p>
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold">${t('pillar_2_t')}</h3>
+                    <p class="text-xs text-ameixa/75 mt-1">${t('pillar_2_d')}</p>
                   </div>
                   <div class="p-4 rounded-2xl bg-perola border border-nude-dark">
-                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Excelência</h3>
-                    <p class="text-xs text-ameixa/75 mt-1">Busca constante pelo mais alto padrão de entrega e evolução.</p>
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold">${t('pillar_3_t')}</h3>
+                    <p class="text-xs text-ameixa/75 mt-1">${t('pillar_3_d')}</p>
                   </div>
                 </div>
               </div>
@@ -1768,18 +2103,18 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
               <div id="a-comunidade" class="grid sm:grid-cols-3 gap-4">
                 <div class="bg-white rounded-2xl p-5 border border-nude-dark shadow-luxury">
                   <span class="inline-flex w-7 h-7 rounded-full bg-bordo text-perola text-xs font-bold items-center justify-center mb-3">1</span>
-                  <h4 class="font-editorial text-xl text-bordo font-semibold">Aceleração</h4>
-                  <p class="text-xs text-ameixa/75 mt-1">Direcionamento estratégico e mentorias direcionadas.</p>
+                  <h4 class="font-editorial text-xl text-bordo font-semibold">${t('comm_1_t')}</h4>
+                  <p class="text-xs text-ameixa/75 mt-1">${t('comm_1_d')}</p>
                 </div>
                 <div class="bg-white rounded-2xl p-5 border border-nude-dark shadow-luxury">
                   <span class="inline-flex w-7 h-7 rounded-full bg-bordo text-perola text-xs font-bold items-center justify-center mb-3">2</span>
-                  <h4 class="font-editorial text-xl text-bordo font-semibold">Visibilidade</h4>
-                  <p class="text-xs text-ameixa/75 mt-1">Posicione a sua marca e conquiste novas oportunidades.</p>
+                  <h4 class="font-editorial text-xl text-bordo font-semibold">${t('comm_2_t')}</h4>
+                  <p class="text-xs text-ameixa/75 mt-1">${t('comm_2_d')}</p>
                 </div>
                 <div class="bg-white rounded-2xl p-5 border border-nude-dark shadow-luxury">
                   <span class="inline-flex w-7 h-7 rounded-full bg-bordo text-perola text-xs font-bold items-center justify-center mb-3">3</span>
-                  <h4 class="font-editorial text-xl text-bordo font-semibold">Pertencimento</h4>
-                  <p class="text-xs text-ameixa/75 mt-1">Caminhe acompanhada por mulheres com a mesma ambição.</p>
+                  <h4 class="font-editorial text-xl text-bordo font-semibold">${t('comm_3_t')}</h4>
+                  <p class="text-xs text-ameixa/75 mt-1">${t('comm_3_d')}</p>
                 </div>
               </div>
             </div>
@@ -1790,11 +2125,11 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
               <div>
-                <p class="text-xs uppercase tracking-[0.22em] text-champanhe-dark font-bold mb-2">Salas Temáticas & Mentorias</p>
-                <h2 class="font-editorial text-3xl sm:text-5xl text-bordo font-semibold">Ambientes criados para conectar com propósito</h2>
+                <p class="text-xs uppercase tracking-[0.22em] text-champanhe-dark font-bold mb-2">${t('rooms_eyebrow')}</p>
+                <h2 class="font-editorial text-3xl sm:text-5xl text-bordo font-semibold">${t('rooms_title')}</h2>
               </div>
               <button onclick="openPortalWithTab('rooms')" class="text-xs font-bold uppercase tracking-wider text-bordo hover:underline">
-                Explorar todas as salas na plataforma →
+                ${t('rooms_explore')}
               </button>
             </div>
 
@@ -1808,7 +2143,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                   </div>
                   <div class="pt-3 border-t border-nude flex items-center justify-between text-xs text-ameixa/70">
                     <span>${escapeHtml(room.schedule)}</span>
-                    <button onclick="openPortalWithTab('rooms')" class="font-bold text-bordo hover:underline">Participar →</button>
+                    <button onclick="openPortalWithTab('rooms')" class="font-bold text-bordo hover:underline">${t('rooms_participate')}</button>
                   </div>
                 </div>
               `).join('')}
@@ -1818,15 +2153,15 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
 
         <footer class="bg-ameixa text-nude/80 py-8 border-t border-champanhe/25">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-            <span>© 2026 Círculo de Excelência. Todos os direitos reservados.</span>
+            <span>${t('footer_rights')}</span>
             <div class="flex flex-wrap items-center gap-4">
               <button onclick="navigateTo('privacy')" class="text-champanhe-light hover:text-champanhe underline">
-                Proteção de Dados & Coima
+                ${t('footer_privacy')}
               </button>
               <button onclick="navigateTo('auth', 'login', 'admin')" class="text-champanhe-light/80 hover:text-champanhe underline">
-                Cadastro & Login Exclusivos ADM
+                ${t('footer_adm')}
               </button>
-              <span>Desenvolvido por <strong class="text-champanhe">Crearis Core Tech</strong></span>
+              <span>${t('footer_dev')} <strong class="text-champanhe">Crearis Core Tech</strong></span>
             </div>
           </div>
         </footer>
@@ -1845,10 +2180,11 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                     CÍRCULO DE EXCELÊNCIA
                   </span>
                   <span class="block text-[10px] tracking-[0.2em] uppercase text-nude/80 mt-1">
-                    ← Voltar ao site
+                    ${t('btn_back_site')}
                   </span>
                 </div>
               </button>
+              ${renderLocaleSelector(true)}
             </div>
           </header>
 
@@ -1858,8 +2194,8 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
 
           <footer class="bg-ameixa text-nude/80 py-6 border-t border-champanhe/25 text-xs">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between">
-              <span>© 2026 Círculo de Excelência</span>
-              <span>Desenvolvido por <strong class="text-champanhe">Crearis Core Tech</strong></span>
+              <span>${t('footer_rights')}</span>
+              <span>${t('footer_dev')} <strong class="text-champanhe">Crearis Core Tech</strong></span>
             </div>
           </footer>
         </div>
@@ -1884,10 +2220,11 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                     CÍRCULO DE EXCELÊNCIA
                   </span>
                   <span class="block text-[10px] tracking-[0.2em] uppercase text-nude/80 mt-1">
-                    ← Voltar ao site
+                    ${t('btn_back_site')}
                   </span>
                 </div>
               </button>
+              ${renderLocaleSelector(true)}
             </div>
           </header>
 
@@ -2034,8 +2371,8 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
 
           <footer class="bg-ameixa text-nude/80 py-6 border-t border-champanhe/25">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-              <span>© 2026 Círculo de Excelência</span>
-              <span>Desenvolvido por <strong class="text-champanhe">Crearis Core Tech</strong></span>
+              <span>${t('footer_rights')}</span>
+              <span>${t('footer_dev')} <strong class="text-champanhe">Crearis Core Tech</strong></span>
             </div>
           </footer>
         </div>
@@ -2097,9 +2434,12 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                 ${renderMonogramSVG('w-11 h-11')}
                 <span class="font-editorial text-xl tracking-[0.14em] text-champanhe font-semibold">CÍRCULO DE EXCELÊNCIA</span>
               </button>
-              <button onclick="navigateTo('auth', 'login', 'member')" class="gold-btn px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider">
-                Fazer Login
-              </button>
+              <div class="flex items-center gap-2">
+                ${renderLocaleSelector(true)}
+                <button onclick="navigateTo('auth', 'login', 'member')" class="gold-btn px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider">
+                  Fazer Login
+                </button>
+              </div>
             </div>
           </header>
 
@@ -2158,8 +2498,8 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
 
           <footer class="bg-ameixa text-nude/80 py-6 border-t border-champanhe/25 text-xs">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between">
-              <span>© 2026 Círculo de Excelência</span>
-              <span>Desenvolvido por <strong class="text-champanhe">Crearis Core Tech</strong></span>
+              <span>${t('footer_rights')}</span>
+              <span>${t('footer_dev')} <strong class="text-champanhe">Crearis Core Tech</strong></span>
             </div>
           </footer>
         </div>
@@ -2174,18 +2514,18 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
       const userPoints = getUserActivePoints(user);
 
       const navItems = [
-        { id: 'dashboard', label: 'Início', icon: 'layout-dashboard' },
-        { id: 'rooms', label: 'Salas de Atividades', icon: 'door-open' },
-        { id: 'videos', label: 'Treinamentos em Vídeo', icon: 'play-circle' },
-        { id: 'live', label: 'Ao Vivo', icon: 'radio' },
-        { id: 'points', label: `Pontos (${userPoints})`, icon: 'award' },
-        { id: 'chat', label: 'Chat Exclusivo', icon: 'message-square' },
-        { id: 'privacy', label: 'Proteção de Dados', icon: 'shield-alert' },
-        { id: 'profile', label: 'Meu Perfil', icon: 'user-circle' }
+        { id: 'dashboard', label: t('tab_dashboard'), icon: 'layout-dashboard' },
+        { id: 'rooms', label: t('tab_rooms'), icon: 'door-open' },
+        { id: 'videos', label: t('tab_videos'), icon: 'play-circle' },
+        { id: 'live', label: t('tab_live'), icon: 'radio' },
+        { id: 'points', label: `${t('tab_points')} (${userPoints})`, icon: 'award' },
+        { id: 'chat', label: t('tab_chat'), icon: 'message-square' },
+        { id: 'privacy', label: t('tab_privacy'), icon: 'shield-alert' },
+        { id: 'profile', label: t('tab_profile'), icon: 'user-circle' }
       ];
       if (isAdmin) {
-        navItems.push({ id: 'crearis', label: 'Vendas Crearis (API)', icon: 'webhook' });
-        navItems.push({ id: 'admin', label: 'Painel ADM', icon: 'shield-check' });
+        navItems.push({ id: 'crearis', label: t('tab_crearis'), icon: 'webhook' });
+        navItems.push({ id: 'admin', label: t('tab_admin'), icon: 'shield-check' });
       }
 
       const myRooms = appState.data.rooms.filter(r => isAdmin || r.id === INITIAL_ROOM_ID || user.roomIds.includes(r.id));
@@ -2201,18 +2541,19 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                   CÍRCULO DE EXCELÊNCIA
                 </span>
                 <span class="block text-[10px] tracking-[0.18em] uppercase text-nude/80 mt-1 truncate">
-                  ${isAdmin ? 'Área Administrativa' : 'Área de Membro'}
+                  ${isAdmin ? t('auth_admin_area') : t('auth_member_area')}
                 </span>
               </div>
             </div>
 
             <div class="flex items-center gap-3 shrink-0">
+              ${renderLocaleSelector(true)}
               <div class="hidden sm:block text-right">
                 <p class="text-xs font-bold text-perola whitespace-nowrap">${escapeHtml(user.name)}</p>
                 <p class="text-[11px] text-champanhe-light whitespace-nowrap">${userPoints} pts (${userPoints * EURO_PER_POINT} €) • ${isAdmin ? 'ADM' : 'Membro'}</p>
               </div>
               <button type="button" onclick="logoutUser()" class="shrink-0 whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold border border-champanhe/60 bg-bordo/70 text-champanhe-light hover:bg-champanhe hover:text-ameixa transition-colors">
-                Sair
+                ${t('btn_logout')}
               </button>
               <button type="button" onclick="appState.mobileMenuOpen = !appState.mobileMenuOpen; render();" class="lg:hidden shrink-0 p-2 rounded-xl border border-champanhe/50 text-champanhe" aria-label="Abrir menu">
                 <i data-lucide="menu" class="w-5 h-5"></i>
@@ -2225,7 +2566,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
           <div class="max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 flex-1 grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-8 items-start">
             <aside aria-label="Menu da plataforma" class="${appState.mobileMenuOpen ? 'flex' : 'hidden lg:flex'} flex-col gap-1.5 bg-white border border-nude-dark rounded-2xl p-3 shadow-luxury lg:sticky lg:top-24">
               <span class="px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-champanhe-dark border-b border-nude mb-1">
-                Menu
+                ${t('menu_title')}
               </span>
               ${navItems.map(item => `
                 <button
@@ -2996,11 +3337,11 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
 
           <footer class="bg-ameixa text-nude/80 py-6 border-t border-champanhe/25 mt-auto">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-              <span>© 2026 Círculo de Excelência</span>
+              <span>${t('footer_rights')}</span>
               <button type="button" onclick="${appState.currentUser ? `setActiveTab('privacy')` : `navigateTo('privacy')`}" class="text-champanhe-light hover:text-champanhe underline">
-                Proteção de Dados & Coima
+                ${t('footer_privacy')}
               </button>
-              <span>Desenvolvido por <strong class="text-champanhe">Crearis Core Tech</strong></span>
+              <span>${t('footer_dev')} <strong class="text-champanhe">Crearis Core Tech</strong></span>
             </div>
           </footer>
         </div>
@@ -3029,6 +3370,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
     }
 
     applyQueryNavigation();
+    try { document.documentElement.setAttribute('lang', (appState && appState.locale) || detectDeviceLocale()); } catch (e) {}
     render();
     pullSharedStateFromServer({ forceRender: true });
     startSharedStatePolling();

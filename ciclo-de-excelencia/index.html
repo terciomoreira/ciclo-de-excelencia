@@ -73,7 +73,7 @@
   <div id="app" class="min-h-screen flex flex-col"></div>
 
   <script>
-    // [ALTERAÇÃO 2] Pontuação: cada venda = 5 pontos = 5 € (sem comissão de 10% do Vio)
+    // [ALTERAÇÃO 2] Pontuação: cada venda = 2 pontos (válidos por até 6 meses) para crédito em produtos e mentorias
     const STORAGE_KEY = 'circulo_excelencia_prod_v2';
     const LEGACY_KEYS = ['circulo_excelencia_prod_v1', 'ciclo_excelencia_platform_v4', 'ce_users_v1'];
     const ADMIN_INVITE_CODE = 'CREARIS-ADM-2026';
@@ -83,8 +83,9 @@
     const VIO_BASE_URL = 'https://vio.creariscoretech.com';
     const VIO_PRICING_URL = 'https://vio.creariscoretech.com/#precos';
     const INITIAL_ROOM_ID = 'room-treinamento';
-    const POINTS_PER_SALE = 5;
-    const EURO_PER_POINT = 1; // 5 pontos = 5 €
+    const POINTS_PER_SALE = 2;
+    const EURO_PER_POINT = 1; // 1 ponto = 1 € em produtos e mentorias
+    const MAX_POINTS_MONTHS = 6; // Acumuláveis por até 6 meses no máximo
     const MAX_UNPAID_DAYS = 60; // [ALTERAÇÃO 7] Bloqueio após mais de 2 meses (60 dias) sem pagamento
     const AUTOMATION_WEBHOOK_URL = ''; // Opcional: URL de webhook (Make/n8n/API) para disparo automático externo
 
@@ -94,6 +95,52 @@
 
     function normalizePhoneExtension(phone) {
       return (phone || '').replace(/\D+/g, '');
+    }
+
+    function addMonthsIso(dateInput, months = MAX_POINTS_MONTHS) {
+      const base = dateInput ? new Date(dateInput) : new Date();
+      const safe = Number.isNaN(base.getTime()) ? new Date() : new Date(base.getTime());
+      safe.setMonth(safe.getMonth() + months);
+      return safe.toISOString();
+    }
+
+    function isSaleEventActive(saleEntry, nowMs = Date.now()) {
+      if (!saleEntry) return false;
+      const createdMs = saleEntry.createdAtIso
+        ? Date.parse(saleEntry.createdAtIso)
+        : (saleEntry.createdAt ? Date.parse(saleEntry.createdAt) : nowMs);
+      const expiresMs = saleEntry.expiresAt
+        ? Date.parse(saleEntry.expiresAt)
+        : Date.parse(addMonthsIso(Number.isNaN(createdMs) ? new Date().toISOString() : new Date(createdMs).toISOString(), MAX_POINTS_MONTHS));
+      return Number.isNaN(expiresMs) ? true : nowMs <= expiresMs;
+    }
+
+    function getUserActivePoints(user, nowMs = Date.now()) {
+      if (!user) return 0;
+      const sales = Array.isArray(appState?.data?.salesLog) ? appState.data.salesLog : [];
+      const userSales = sales.filter((s) => {
+        if (user.id && s.userId === user.id) return true;
+        if (user.email && s.userEmail && s.userEmail.toLowerCase() === user.email.toLowerCase()) return true;
+        const uPhone = normalizePhoneExtension(user.phone);
+        const sDigits = normalizePhoneExtension(s.refUsed);
+        return Boolean(uPhone && sDigits && uPhone === sDigits);
+      });
+
+      if (userSales.length > 0) {
+        let activeEarned = 0;
+        for (const s of userSales) {
+          if (isSaleEventActive(s, nowMs)) {
+            const pts = Number(s.pointsAdded ?? ((Number(s.salesCount) || 1) * POINTS_PER_SALE)) || 0;
+            activeEarned += pts;
+          }
+        }
+        const redeemedTotal = Array.isArray(user.redeemedItems)
+          ? user.redeemedItems.reduce((sum, r) => sum + (Number(r.pointsUsed) || 0), 0)
+          : 0;
+        return Math.max(0, activeEarned - redeemedTotal);
+      }
+
+      return Math.max(0, Number(user.points) || 0);
     }
 
     function generatePointsRefCode(email, phone = '') {
@@ -108,7 +155,7 @@
         hash |= 0;
       }
       const hex = Math.abs(hash).toString(16).toUpperCase().padStart(8, '0').slice(0, 8);
-      return 'CE5PT-' + hex;
+      return 'CE2PT-' + hex;
     }
 
     function getUserPointsLink(user) {
@@ -121,7 +168,7 @@
 
     function getVioWhatsAppUrl(user) {
       const link = user ? getUserPointsLink(user) : VIO_PRICING_URL;
-      const msg = `Olá! Sou membro do Círculo de Excelência e utilizo o Vio (cada venda gera 5 pontos = 5 € na plataforma). Meu link de indicação: ${link}`;
+      const msg = `Olá! Sou membro do Círculo de Excelência e utilizo o Vio (cada venda gera 2 pontos válidos por até 6 meses na plataforma). Meu link de indicação: ${link}`;
       return `https://wa.me/${VIO_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     }
 
@@ -330,7 +377,7 @@
           notes: 'Sala de transmissão e reunião ao vivo para membros.'
         }
       ],
-      // [ALTERAÇÃO 2] Produtos/infoprodutos e mentorias resgatáveis com pontos (1 ponto = 1 €; cada venda = 5 pontos = 5 €)
+      // [ALTERAÇÃO 2] Produtos/infoprodutos e mentorias resgatáveis com pontos válidos por até 6 meses (cada venda = 2 pontos)
       storeItems: [
         {
           id: 'prod-1',
@@ -346,7 +393,7 @@
           category: 'Produto',
           priceEur: 40,
           pointsCost: 40,
-          description: 'Produto anunciado pelas administradoras resgatável com pontos acumulados.'
+          description: 'Produto anunciado pelas administradoras resgatável com pontos acumulados (válidos por até 6 meses).'
         },
         {
           id: 'ment-1',
@@ -355,7 +402,7 @@
           priceEur: 120,
           pointsCost: 120,
           allowPartialAbatement: true,
-          description: 'Use os seus pontos acumulados (cada venda = 5 pontos = 5 €) para abater parcial ou totalmente o valor desta mentoria.'
+          description: 'Use os seus pontos acumulados por até 6 meses (cada venda = 2 pontos) para abater parcial ou totalmente o valor desta mentoria.'
         }
       ],
       salesLog: [],
@@ -796,13 +843,13 @@
         password,
         role: isAdminPortal ? 'admin' : 'member',
         specialty,
-        points: 0, // [ALTERAÇÃO 2] Cada venda gera 5 pontos = 5 €
+        points: 0, // [ALTERAÇÃO 2] Cada venda gera 2 pontos válidos por até 6 meses
         pointsCode,
         lastPaidAt: nowIso,
         paymentBlocked: false,
         bio: isAdminPortal
           ? `Administradora autorizada do Círculo de Excelência (${specialty}).`
-          : `Membro do Círculo de Excelência (${specialty}). Cada venda gera ${POINTS_PER_SALE} pontos (${POINTS_PER_SALE} €).`,
+          : `Membro do Círculo de Excelência (${specialty}). Cada venda gera ${POINTS_PER_SALE} pontos válidos por até ${MAX_POINTS_MONTHS} meses.`,
         joinedAt: new Date().toLocaleDateString('pt-PT'),
         joinedAtIso: nowIso,
         avatarInitials: getInitials(name),
@@ -955,7 +1002,7 @@
       render();
     }
 
-    // [CREARIS WEBHOOK / API] Processa venda real do Vio pelo extensor de ID (WhatsApp/código) e credita 5 pontos = 5 € automaticamente
+    // [CREARIS WEBHOOK / API] Processa venda real do Vio pelo extensor de ID (WhatsApp/código) e credita 2 pontos (válidos por até 6 meses)
     function processCrearisVioSaleWebhook(payload) {
       const data = payload || {};
       const externalSaleId = String(data.saleId || data.orderId || data.transaction_id || '').trim();
@@ -985,7 +1032,9 @@
 
       const salesCount = Math.max(1, parseInt(data.salesCount || '1', 10));
       const earnedPoints = salesCount * POINTS_PER_SALE;
-      targetUser.points = (Number(targetUser.points) || 0) + earnedPoints;
+      const nowDate = new Date();
+      const createdAtIso = nowDate.toISOString();
+      const expiresAt = addMonthsIso(createdAtIso, MAX_POINTS_MONTHS);
 
       const entry = {
         id: 'sale-' + Date.now(),
@@ -999,10 +1048,13 @@
         pointsAdded: earnedPoints,
         euroEquivalent: earnedPoints * EURO_PER_POINT,
         note: data.note || `Venda real Vio (${externalSaleId})`,
-        createdAt: new Date().toLocaleString('pt-PT')
+        createdAt: nowDate.toLocaleString('pt-PT'),
+        createdAtIso,
+        expiresAt
       };
 
       appState.data.salesLog.unshift(entry);
+      targetUser.points = getUserActivePoints(targetUser);
       saveState();
       return { ok: true, entry, user: targetUser };
     }
@@ -1010,7 +1062,7 @@
     window.receiveCrearisVioWebhook = function(payload) {
       const res = processCrearisVioSaleWebhook(payload);
       if (res.ok) {
-        showToast(`Webhook Crearis: +${res.entry.pointsAdded} pts (${res.entry.euroEquivalent} €) creditados para ${res.user.name}!`);
+        showToast(`Webhook Crearis: +${res.entry.pointsAdded} pts (validade de ${MAX_POINTS_MONTHS} meses) creditados para ${res.user.name}!`);
         render();
       } else {
         showToast(res.error, 'error');
@@ -1064,7 +1116,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
           saveState();
           render();
           if (!silent) {
-            showToast(`${creditedCount} nova(s) venda(s) sincronizada(s) e creditada(s) (5 pts = 5 € cada)!`);
+            showToast(`${creditedCount} nova(s) venda(s) sincronizada(s) e creditada(s) (${POINTS_PER_SALE} pts por venda, até ${MAX_POINTS_MONTHS} meses)!`);
           }
         } else if (!silent) {
           showToast('Nenhuma venda nova pendente na API.');
@@ -1092,7 +1144,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
       if (res && res.ok) form.reset();
     }
 
-    // [ALTERAÇÃO 2] Registrar venda -> adiciona 5 pontos (= 5 €)
+    // [ALTERAÇÃO 2] Registrar venda -> adiciona 2 pontos por venda (válidos por até 6 meses)
     function handleAdminRegisterSalePoints(e) {
       e.preventDefault();
       if (appState.currentUser?.role !== 'admin') return;
@@ -1108,34 +1160,39 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
       }
 
       const earnedPoints = salesCount * POINTS_PER_SALE;
-      targetUser.points = (Number(targetUser.points) || 0) + earnedPoints;
+      const nowDate = new Date();
+      const createdAtIso = nowDate.toISOString();
 
       appState.data.salesLog.unshift({
         id: 'sale-' + Date.now(),
         userId: targetUser.id,
         userName: targetUser.name,
+        userEmail: targetUser.email,
         salesCount,
         pointsAdded: earnedPoints,
         euroEquivalent: earnedPoints * EURO_PER_POINT,
         note: saleNote,
-        createdAt: new Date().toLocaleString('pt-PT')
+        createdAt: nowDate.toLocaleString('pt-PT'),
+        createdAtIso,
+        expiresAt: addMonthsIso(createdAtIso, MAX_POINTS_MONTHS)
       });
 
+      targetUser.points = getUserActivePoints(targetUser);
       saveState();
       form.reset();
-      showToast(`+${earnedPoints} pontos (${earnedPoints} €)creditados para ${targetUser.name}!`);
+      showToast(`+${earnedPoints} pontos (validade de ${MAX_POINTS_MONTHS} meses) creditados para ${targetUser.name}!`);
       render();
     }
 
-    // [ALTERAÇÃO 2] Resgatar produto/infoproduto ou abater valor de mentoria com pontos
+    // [ALTERAÇÃO 2] Resgatar produto/infoproduto ou abater valor de mentoria com pontos válidos por até 6 meses
     function handleRedeemStoreItem(itemId) {
       const user = appState.data.users.find(u => u.id === appState.currentUser?.id);
       const item = appState.data.storeItems.find(i => i.id === itemId);
       if (!user || !item) return;
 
-      const currentPoints = Number(user.points) || 0;
+      const currentPoints = getUserActivePoints(user);
       if (currentPoints <= 0) {
-        showToast('Você ainda não possui pontos acumulados. Cada venda gera 5 pontos (5 €).', 'error');
+        showToast(`Você não possui pontos ativos no momento (cada venda gera ${POINTS_PER_SALE} pontos válidos por até ${MAX_POINTS_MONTHS} meses).`, 'error');
         return;
       }
 
@@ -1147,14 +1204,13 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
         remainingEur = Math.max(0, item.priceEur - (pointsUsed * EURO_PER_POINT));
       } else {
         if (currentPoints < item.pointsCost) {
-          showToast(`Você precisa de ${item.pointsCost} pontos (${item.pointsCost} €) para resgatar "${item.title}".`, 'error');
+          showToast(`Você precisa de ${item.pointsCost} pontos para resgatar "${item.title}".`, 'error');
           return;
         }
         pointsUsed = item.pointsCost;
         remainingEur = 0;
       }
 
-      user.points = currentPoints - pointsUsed;
       if (!Array.isArray(user.redeemedItems)) user.redeemedItems = [];
       user.redeemedItems.unshift({
         id: 'red-' + Date.now(),
@@ -1164,13 +1220,14 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
         date: new Date().toLocaleDateString('pt-PT')
       });
 
+      user.points = getUserActivePoints(user);
       appState.currentUser = user;
       saveState();
 
       if (remainingEur > 0) {
-        showToast(`Abatimento de ${pointsUsed} pontos (${pointsUsed} €) aplicado! Saldo restante da mentoria: ${remainingEur} €.`);
+        showToast(`Abatimento de ${pointsUsed} pontos (${pointsUsed * EURO_PER_POINT} €) aplicado! Saldo restante da mentoria: ${remainingEur} €.`);
       } else {
-        showToast(`Resgate concluído com ${pointsUsed} pontos (${pointsUsed} €)!`);
+        showToast(`Resgate concluído com ${pointsUsed} pontos (${pointsUsed * EURO_PER_POINT} € em crédito)!`);
       }
       render();
     }
@@ -1606,7 +1663,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                 O seu próximo nível começa nas <span class="gold-gradient-text italic">conexões certas</span>.
               </h1>
               <p class="text-nude/90 text-base sm:text-lg leading-relaxed max-w-2xl">
-                O <strong>Círculo de Excelência</strong> é um ecossistema exclusivo criado para mulheres visionárias que desejam expandir seus negócios, aprimorar sua liderança e acumular <strong>5 pontos (5 €) por venda</strong> para resgatar produtos, infoprodutos ou abater mentorias.
+                O <strong>Círculo de Excelência</strong> é um ecossistema exclusivo criado para mulheres visionárias que desejam expandir seus negócios, aprimorar sua liderança e acumular <strong>2 pontos por venda</strong> (válidos por até <strong>6 meses</strong>) para crédito em produtos, infoprodutos ou mentorias da plataforma.
               </p>
               <div class="flex flex-wrap items-center gap-3.5 pt-2">
                 <button onclick="navigateTo('auth', 'register', 'member')" class="gold-btn px-7 py-3.5 rounded-full text-xs font-bold uppercase tracking-widest inline-flex items-center gap-2">
@@ -1620,7 +1677,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                 </a>
               </div>
               <div class="flex flex-wrap gap-6 pt-3 text-xs text-nude/75 border-t border-champanhe/20">
-                <span>“Cada venda = 5 pontos (5 €).”</span>
+                <span>“Cada venda = 2 pontos (até 6 meses).”</span>
                 <span>“Vídeos & reuniões ao vivo + proteção de dados.”</span>
               </div>
             </div>
@@ -1654,8 +1711,8 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                     <p class="text-ameixa/70 mt-0.5">Rota dedicada para transmissões e encontros ao vivo</p>
                   </div>
                   <div class="p-3.5 rounded-2xl bg-perola border border-nude-dark">
-                    <p class="font-bold text-bordo">Sistema de Pontos (5 pts = 5 €)</p>
-                    <p class="text-ameixa/70 mt-0.5">Acumule por venda e resgate produtos ou abata mentorias</p>
+                    <p class="font-bold text-bordo">Sistema de Pontos (2 pts/venda)</p>
+                    <p class="text-ameixa/70 mt-0.5">Válidos por até 6 meses para produtos e mentorias</p>
                   </div>
                   <div class="p-3.5 rounded-2xl bg-perola border border-nude-dark">
                     <p class="font-bold text-bordo">Proteção de Dados</p>
@@ -1685,7 +1742,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                 O <strong>Círculo de Excelência</strong> é um clube privado de mulheres que desejam crescer, criar conexões estratégicas, desenvolver a sua liderança e ter acesso a oportunidades exclusivas em um ambiente seguro, sofisticado e orientado a resultados.
               </p>
               <p class="text-ameixa/80 text-sm sm:text-base leading-relaxed">
-                Cada venda gera <strong>5 pontos (equivalente a 5 €)</strong> acumuláveis na plataforma para resgatar produtos/infoprodutos anunciados pelas ADMs ou abater o valor de mentorias.
+                Cada venda gera <strong>2 pontos</strong> acumuláveis por <strong>até 6 meses</strong> na plataforma para crédito na compra de produtos/infoprodutos ou mentorias.
               </p>
             </div>
 
@@ -1851,7 +1908,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                   <p class="text-sm text-nude/80 mt-3 leading-relaxed">
                     ${isAdminPortal
                       ? 'O cadastro de ADM exige chave de convite exclusiva e o login só autentica contas administrativas.'
-                      : 'Cada venda gera 5 pontos (5 €) acumuláveis para produtos, infoprodutos ou abatimento de mentorias. Contas com mais de 2 meses sem pagamento têm o login bloqueado.'}
+                      : 'Cada venda gera 2 pontos válidos por até 6 meses para crédito em produtos, infoprodutos ou mentorias da plataforma. Contas com mais de 2 meses sem pagamento têm o login bloqueado.'}
                   </p>
                 </div>
 
@@ -2030,6 +2087,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
       const pointsLink = effectiveUser ? getUserPointsLink(effectiveUser) : VIO_PRICING_URL;
       const waUrl = getVioWhatsAppUrl(effectiveUser);
       const userEmailForLogin = matchedUser ? matchedUser.email : targetEmail;
+      const currentPts = matchedUser ? getUserActivePoints(matchedUser) : 0;
 
       return `
         <div class="min-h-screen flex flex-col justify-between bg-perola">
@@ -2054,7 +2112,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
 
               <div class="p-8 space-y-5">
                 <p class="text-xs sm:text-sm text-ameixa/85 leading-relaxed">
-                  O seu pagamento foi efetivado! Abaixo está o contacto oficial do <strong>Vio</strong> no WhatsApp e o seu <strong>link particular e exclusivo de anúncio</strong> (com o seu extensor de ID pelo WhatsApp) para acumular <strong>5 pontos (5 €) por cada venda real</strong>.
+                  O seu pagamento foi efetivado! Abaixo está o contacto oficial do <strong>Vio</strong> no WhatsApp e o seu <strong>link particular e exclusivo de anúncio</strong> (com o seu extensor de ID pelo WhatsApp) para acumular <strong>${POINTS_PER_SALE} pontos por venda</strong> (válidos por até <strong>${MAX_POINTS_MONTHS} meses</strong>) para crédito em produtos e mentorias.
                 </p>
 
                 <div class="p-4 rounded-2xl bg-perola border border-nude-dark space-y-2.5">
@@ -2087,7 +2145,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                   </form>
 
                   <p class="text-[11px] text-ameixa/75">
-                    Pontuação automática: <strong>cada venda real pelo seu link = 5 pontos (5 €)</strong> • Saldo atual: <strong>${Number(matchedUser?.points) || 0} pts (${Number(matchedUser?.points) || 0} €)</strong>
+                    Pontuação automática: <strong>cada venda real pelo seu link = ${POINTS_PER_SALE} pontos (até ${MAX_POINTS_MONTHS} meses)</strong> • Saldo ativo: <strong>${currentPts} pts (${currentPts * EURO_PER_POINT} € em crédito)</strong>
                   </p>
                 </div>
 
@@ -2113,7 +2171,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
       if (!user) return renderAuthPage();
 
       const isAdmin = user.role === 'admin';
-      const userPoints = Number(user.points) || 0;
+      const userPoints = getUserActivePoints(user);
 
       const navItems = [
         { id: 'dashboard', label: 'Início', icon: 'layout-dashboard' },
@@ -2151,7 +2209,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
             <div class="flex items-center gap-3 shrink-0">
               <div class="hidden sm:block text-right">
                 <p class="text-xs font-bold text-perola whitespace-nowrap">${escapeHtml(user.name)}</p>
-                <p class="text-[11px] text-champanhe-light whitespace-nowrap">${userPoints} pts (${userPoints} €) • ${isAdmin ? 'ADM' : 'Membro'}</p>
+                <p class="text-[11px] text-champanhe-light whitespace-nowrap">${userPoints} pts (${userPoints * EURO_PER_POINT} €) • ${isAdmin ? 'ADM' : 'Membro'}</p>
               </div>
               <button type="button" onclick="logoutUser()" class="shrink-0 whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold border border-champanhe/60 bg-bordo/70 text-champanhe-light hover:bg-champanhe hover:text-ameixa transition-colors">
                 Sair
@@ -2186,7 +2244,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                   <div>
                     <p class="text-xs uppercase tracking-widest text-champanhe font-bold mb-1">Comunidade Privada</p>
                     <h1 class="font-editorial text-3xl sm:text-4xl font-semibold">Bem-vinda, ${escapeHtml(user.name)}!</h1>
-                    <p class="text-sm text-nude/85 mt-2">${escapeHtml(user.specialty)} • Saldo: <strong>${userPoints} pontos (${userPoints} €)</strong></p>
+                    <p class="text-sm text-nude/85 mt-2">${escapeHtml(user.specialty)} • Saldo ativo: <strong>${userPoints} pontos (${userPoints * EURO_PER_POINT} € em crédito)</strong></p>
                   </div>
                   <div class="flex flex-wrap gap-3">
                     <button onclick="setActiveTab('live')" class="gold-btn px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider">Ao Vivo</button>
@@ -2200,7 +2258,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                   <div class="bg-white rounded-2xl p-6 border border-nude-dark shadow-luxury">
                     <p class="text-xs uppercase tracking-wider text-ameixa/65 font-semibold">Meus Pontos</p>
                     <p class="font-editorial text-4xl text-bordo font-bold mt-1">${userPoints} pts</p>
-                    <p class="text-xs text-ameixa/65 mt-1">Equivalente a ${userPoints} € (cada venda = 5 pts)</p>
+                    <p class="text-xs text-ameixa/65 mt-1">Cada venda = ${POINTS_PER_SALE} pts (até ${MAX_POINTS_MONTHS} meses)</p>
                   </div>
                   <div class="bg-white rounded-2xl p-6 border border-nude-dark shadow-luxury">
                     <p class="text-xs uppercase tracking-wider text-ameixa/65 font-semibold">Minhas Salas</p>
@@ -2396,10 +2454,10 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                     <div>
                       <p class="text-xs uppercase tracking-widest text-champanhe font-bold">Sistema de Pontuação</p>
                       <h2 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">
-                        Seu Saldo: ${userPoints} pontos (${userPoints} €)
+                        Seu Saldo Ativo: ${userPoints} pontos (${userPoints * EURO_PER_POINT} € em crédito)
                       </h2>
                       <p class="text-sm text-nude/85 mt-1">
-                        Cada venda gera <strong>5 pontos (equivalente a 5 €)</strong>. Acumule para resgatar produtos/infoprodutos anunciados pelas ADMs ou abater o valor de mentorias. (O Vio gera pontuação, sem comissão de 10%.)
+                        Cada venda gera <strong>${POINTS_PER_SALE} pontos</strong>, acumuláveis por <strong>até ${MAX_POINTS_MONTHS} meses</strong> no máximo, para crédito na compra de produtos, infoprodutos ou mentorias da plataforma.
                       </p>
                     </div>
                     <div class="flex flex-col gap-2 shrink-0 max-w-sm w-full">
@@ -2507,8 +2565,8 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                   })()}
                   <div class="p-4 rounded-2xl bg-perola border border-champanhe/50 space-y-1">
                     <p class="text-xs font-bold uppercase text-champanhe-dark">Pontuação Acumulada</p>
-                    <p class="text-lg font-bold text-bordo">${userPoints} pontos (${userPoints} €)</p>
-                    <p class="text-xs text-ameixa/70">Cada venda gera 5 pontos (5 €) para produtos, infoprodutos ou abatimento de mentorias.</p>
+                    <p class="text-lg font-bold text-bordo">${userPoints} pontos (${userPoints * EURO_PER_POINT} € em crédito)</p>
+                    <p class="text-xs text-ameixa/70">Cada venda gera ${POINTS_PER_SALE} pontos válidos por até ${MAX_POINTS_MONTHS} meses para produtos, infoprodutos ou abatimento de mentorias.</p>
                   </div>
                   <div class="pt-3 border-t border-nude">
                     <p class="text-xs font-bold uppercase tracking-wider text-ameixa/70 mb-2">Salas em que participa</p>
@@ -2526,7 +2584,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                       <p class="text-xs uppercase tracking-widest text-champanhe font-bold">Acesso Exclusivo Crearis Core Tech</p>
                       <h2 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">Painel de Vendas Reais Vio & Webhook API</h2>
                       <p class="text-xs sm:text-sm text-nude/85 mt-1">
-                        Cada venda confirmada via webhook/API do Vio pelo link particular do membro credita automaticamente <strong>5 pontos (5 €)</strong> na plataforma.
+                        Cada venda confirmada via webhook/API do Vio pelo link particular do membro credita automaticamente <strong>${POINTS_PER_SALE} pontos</strong> (válidos por até <strong>${MAX_POINTS_MONTHS} meses</strong>) para crédito em produtos e mentorias.
                       </p>
                     </div>
                     <div class="text-right shrink-0">
@@ -2571,7 +2629,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                         </div>
                       </div>
                       <button type="submit" class="gold-btn w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
-                        Processar Venda Real & Creditar 5 Pontos/Venda
+                        Processar Venda Real & Creditar ${POINTS_PER_SALE} Pontos/Venda (Até ${MAX_POINTS_MONTHS} Meses)
                       </button>
                     </form>
                   </div>
@@ -2585,20 +2643,20 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                             <th class="py-2.5 px-3">Membro</th>
                             <th class="py-2.5 px-3">Extensor ID (WhatsApp)</th>
                             <th class="py-2.5 px-3">Link Exclusivo Vio</th>
-                            <th class="py-2.5 px-3">Pontos Gerados</th>
+                            <th class="py-2.5 px-3">Pontos Ativos</th>
                           </tr>
                         </thead>
                         <tbody class="divide-y divide-nude">
                           ${appState.data.users.map(u => {
                             const ext = normalizePhoneExtension(u.phone) || u.pointsCode || '-';
                             const link = getUserPointsLink(u);
-                            const pts = Number(u.points) || 0;
+                            const pts = getUserActivePoints(u);
                             return `
                               <tr>
                                 <td class="py-2.5 px-3 font-semibold">${escapeHtml(u.name)}<br><span class="text-ameixa/60 font-normal">${escapeHtml(u.email)}</span></td>
                                 <td class="py-2.5 px-3 font-mono text-bordo font-bold">${escapeHtml(ext)}</td>
                                 <td class="py-2.5 px-3 font-mono"><a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="underline text-bordo">${escapeHtml(link)}</a></td>
-                                <td class="py-2.5 px-3 font-bold text-bordo">${pts} pts (${pts} €)</td>
+                                <td class="py-2.5 px-3 font-bold text-bordo">${pts} pts (${pts * EURO_PER_POINT} €)</td>
                               </tr>
                             `;
                           }).join('')}
@@ -2622,16 +2680,19 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                           </tr>
                         </thead>
                         <tbody class="divide-y divide-nude">
-                          ${appState.data.salesLog.length ? appState.data.salesLog.map(s => `
-                            <tr>
-                              <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(s.createdAt)}</td>
-                              <td class="py-2.5 px-3 font-mono font-bold text-bordo">${escapeHtml(s.externalSaleId || s.id)}</td>
-                              <td class="py-2.5 px-3 font-semibold">${escapeHtml(s.userName)}</td>
-                              <td class="py-2.5 px-3 font-mono">${escapeHtml(s.refUsed || '-')}</td>
-                              <td class="py-2.5 px-3">${s.salesCount}</td>
-                              <td class="py-2.5 px-3 font-bold text-emerald-800">+${s.pointsAdded} pts (${s.euroEquivalent} €)</td>
-                            </tr>
-                          `).join('') : `<tr><td colspan="6" class="py-4 px-3 text-ameixa/65">Nenhuma venda recebida via webhook/API até o momento.</td></tr>`}
+                          ${appState.data.salesLog.length ? appState.data.salesLog.map(s => {
+                            const activeSale = isSaleEventActive(s);
+                            return `
+                              <tr>
+                                <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(s.createdAt)}</td>
+                                <td class="py-2.5 px-3 font-mono font-bold text-bordo">${escapeHtml(s.externalSaleId || s.id)}</td>
+                                <td class="py-2.5 px-3 font-semibold">${escapeHtml(s.userName)}</td>
+                                <td class="py-2.5 px-3 font-mono">${escapeHtml(s.refUsed || '-')}</td>
+                                <td class="py-2.5 px-3">${s.salesCount}</td>
+                                <td class="py-2.5 px-3 font-bold ${activeSale ? 'text-emerald-800' : 'text-ameixa/55 line-through'}">+${s.pointsAdded} pts (${s.euroEquivalent} € • até ${MAX_POINTS_MONTHS}m)</td>
+                              </tr>
+                            `;
+                          }).join('') : `<tr><td colspan="6" class="py-4 px-3 text-ameixa/65">Nenhuma venda recebida via webhook/API até o momento.</td></tr>`}
                         </tbody>
                       </table>
                     </div>
@@ -2643,7 +2704,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                 <div class="space-y-8">
                   <div>
                     <h2 class="font-editorial text-3xl text-bordo font-semibold">Painel Administrativo (ADM)</h2>
-                    <p class="text-xs sm:text-sm text-ameixa/75">Gestão de membros, bloqueio (> 2 meses sem pagar), pontos (5 pts = 5 €), ao vivo, vídeos, salas e tentativas não efetivadas</p>
+                    <p class="text-xs sm:text-sm text-ameixa/75">Gestão de membros, bloqueio (> 2 meses sem pagar), pontos (${POINTS_PER_SALE} pts/venda • até ${MAX_POINTS_MONTHS} meses), ao vivo, vídeos, salas e tentativas não efetivadas</p>
                   </div>
 
                   <div class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury">
@@ -2662,7 +2723,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                           ${appState.data.users.map(u => {
                             const isTargetAdmin = u.role === 'admin';
                             const overdue = isOverdueMoreThanTwoMonths(u);
-                            const pts = Number(u.points) || 0;
+                            const pts = getUserActivePoints(u);
                             return `
                               <tr>
                                 <td class="py-3.5 px-3">
@@ -2670,7 +2731,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                                   <p class="text-xs text-ameixa/65">${escapeHtml(u.email)} • ${escapeHtml(u.specialty)}</p>
                                 </td>
                                 <td class="py-3.5 px-3">
-                                  <p class="font-bold text-bordo">${pts} pts (${pts} €)</p>
+                                  <p class="font-bold text-bordo">${pts} pts (${pts * EURO_PER_POINT} €)</p>
                                   <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${overdue ? 'bg-red-100 text-red-900' : 'bg-emerald-100 text-emerald-900'}">
                                     ${overdue ? 'Bloqueada (+2 meses sem pagar)' : 'Pagamento em dia'}
                                   </span>
@@ -2726,7 +2787,7 @@ const CREARIS_WEBHOOK_EVENTS_URL = 'https://webhook-crearis-vio.onrender.com/api
                         <span class="px-3 py-1 rounded-full bg-nude text-bordo text-[11px] font-bold uppercase">Integração Real Crearis</span>
                         <h3 class="font-editorial text-2xl text-bordo font-semibold">Pontuação Automática via Vendas do Vio</h3>
                         <p class="text-xs sm:text-sm text-ameixa/80 leading-relaxed">
-                          Os pontos (<strong>5 pts = 5 € por venda</strong>) não são creditados manualmente sem registo real. Eles saem automaticamente da rota exclusiva <strong>Vendas Crearis (API / Webhook)</strong> conforme o volume de vendas rastreado pelo link exclusivo de cada membro.
+                          Os pontos (<strong>${POINTS_PER_SALE} pts por venda</strong>, acumuláveis por <strong>até ${MAX_POINTS_MONTHS} meses</strong> para crédito em produtos e mentorias) saem automaticamente da rota exclusiva <strong>Vendas Crearis (API / Webhook)</strong> conforme o volume de vendas rastreado pelo link exclusivo de cada membro.
                         </p>
                       </div>
                       <button type="button" onclick="setActiveTab('crearis')" class="gold-btn w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">

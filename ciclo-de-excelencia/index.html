@@ -95,7 +95,6 @@
   </style>
 
   <script>
-    // Pontuação: cada venda = 2 pontos (válidos por até 6 meses) para crédito em produtos e mentorias
     const STORAGE_KEY = 'circulo_excelencia_prod_v2';
     const SESSION_STORAGE_KEY = 'ce_active_session_v1';
     const LEGACY_KEYS = ['circulo_excelencia_prod_v1', 'ciclo_excelencia_platform_v4', 'ce_users_v1'];
@@ -108,14 +107,30 @@
     const VIO_PRICING_URL = 'https://vio.creariscoretech.com/#precos';
     const INITIAL_ROOM_ID = 'room-treinamento';
     const POINTS_PER_SALE = 2;
-    const EURO_PER_POINT = 1; // 1 ponto = 1 € em produtos e mentorias
-    const MAX_POINTS_MONTHS = 6; // Acumuláveis por até 6 meses no máximo
-    const MAX_UNPAID_DAYS = 60; // Bloqueio após mais de 2 meses (60 dias) sem pagamento
+    const EURO_PER_POINT = 1;
+    const MAX_POINTS_MONTHS = 6;
+    const MAX_UNPAID_DAYS = 60;
     const AUTOMATION_WEBHOOK_URL = '';
 
     LEGACY_KEYS.forEach((k) => {
       try { localStorage.removeItem(k); } catch (e) {}
     });
+
+    function isValidStripeUrl(url) {
+      const val = String(url || '').trim();
+      if (!val) return false;
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function getStoreItemStripeUrl(item) {
+      const raw = item && item.stripeUrl ? String(item.stripeUrl).trim() : '';
+      return isValidStripeUrl(raw) ? raw : STRIPE_PAYMENT_LINK;
+    }
 
     function isAuthorizedAdminIdentity(nameOrEmail) {
       const val = String(nameOrEmail || '').trim().toLowerCase();
@@ -152,7 +167,6 @@
       return 'Membro';
     }
 
-    // --- SELETOR DE BANDEIRA / IDIOMA ---
     const COUNTRY_LOCALE_OPTIONS = [
       { code: 'pt-PT', label: 'Portugal', flag: '🇵🇹', prefixes: ['pt-pt', 'pt'] },
       { code: 'es-ES', label: 'Espanha', flag: '🇪🇸', prefixes: ['es'] },
@@ -186,7 +200,6 @@
       return 'pt-PT';
     }
 
-    // --- SISTEMA DE TRADUÇÃO ALARGADO (pt-PT, es-ES, pt-BR, en) ---
     const I18N_TRANSLATIONS = {
       'pt-PT': {
         brand_subtitle: 'Comunidade Privada',
@@ -757,11 +770,10 @@
       return `Olá ${lead.name}! Vimos que tentou ${lead.eventType === 'LOGIN_FALHOU' ? 'entrar na plataforma' : 'efetivar o cadastro'} no Círculo de Excelência. Precisa de ajuda para concluir o seu acesso?`;
     }
 
-    // --- CALENDÁRIO POPOVER DATA & HORÁRIO (PARA ATIVIDADES, VÍDEOS, AO VIVO, PRODUTOS E INFOPRODUTOS) ---
     let dateTimePickerState = {
       activeTargetKey: null,
       viewYear: 2026,
-      viewMonth: 11 // 0-indexed (11 = Dezembro 2026)
+      viewMonth: 11
     };
 
     function parseScheduleString(rawVal) {
@@ -786,7 +798,6 @@
       const parsed = parseScheduleString(currentDateVal);
       if (parsed.dateStr) {
         const parts = parsed.dateStr.split('/');
-        const d = parseInt(parts[0], 10);
         const m = parseInt(parts[1], 10) - 1;
         const y = parseInt(parts[2], 10);
         if (!Number.isNaN(y) && !Number.isNaN(m) && m >= 0 && m <= 11) {
@@ -1009,6 +1020,7 @@
           category: 'Infoproduto',
           priceEur: 25,
           pointsCost: 25,
+          stripeUrl: STRIPE_PAYMENT_LINK,
           releaseDate: '',
           releaseTime: '',
           pdfDoc: null,
@@ -1020,10 +1032,11 @@
           category: 'Produto',
           priceEur: 40,
           pointsCost: 40,
+          stripeUrl: STRIPE_PAYMENT_LINK,
           releaseDate: '',
           releaseTime: '',
           pdfDoc: null,
-          description: 'Produto anunciado pelas administradoras resgatável com pontos acumulados (válidos por até 6 meses).'
+          description: 'Produto anunciado pelas administradoras disponível para compra direta (Stripe) ou resgate com pontos.'
         },
         {
           id: 'ment-1',
@@ -1031,11 +1044,12 @@
           category: 'Mentoria',
           priceEur: 120,
           pointsCost: 120,
+          stripeUrl: STRIPE_PAYMENT_LINK,
           releaseDate: '',
           releaseTime: '',
           allowPartialAbatement: true,
           pdfDoc: null,
-          description: 'Use os seus pontos acumulados por até 6 meses (cada venda = 2 pontos) para abater parcial ou totalmente o valor desta mentoria.'
+          description: 'Compre diretamente via Stripe ou use os seus pontos acumulados por até 6 meses (cada venda = 2 pontos) para abater parcial ou totalmente o valor desta mentoria.'
         }
       ],
       salesLog: [],
@@ -1124,6 +1138,7 @@
       const storeItems = Array.isArray(raw.storeItems)
         ? raw.storeItems.map((it) => ({
             ...it,
+            stripeUrl: isValidStripeUrl(it.stripeUrl) ? String(it.stripeUrl).trim() : STRIPE_PAYMENT_LINK,
             releaseDate: String(it.releaseDate || ''),
             releaseTime: String(it.releaseTime || ''),
             pdfDoc: it.pdfDoc || null
@@ -1319,12 +1334,60 @@
       selectedVideoId: '',
       videoFilterRoomId: 'all',
       chatChannel: 'geral',
+      highlightedProductId: '',
+      saleRouteItemId: '',
       mobileMenuOpen: false
     };
+
+    function openSaleRoute(itemId) {
+      const item = appState.data.storeItems.find(i => i.id === itemId);
+      if (!item) {
+        showToast('Produto não encontrado.', 'error');
+        return;
+      }
+      appState.saleRouteItemId = item.id;
+      appState.highlightedProductId = item.id;
+      try {
+        const cleanId = encodeURIComponent(item.id);
+        window.history.replaceState(null, '', `#venda/${cleanId}`);
+      } catch (e) {}
+      render();
+    }
+
+    function closeSaleRoute() {
+      appState.saleRouteItemId = '';
+      try {
+        if (window.location.hash.includes('venda')) {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      } catch (e) {}
+      render();
+    }
+
+    function buyStoreItemDirectStripe(itemId) {
+      const item = appState.data.storeItems.find(i => i.id === itemId);
+      if (!item) return;
+      const checkoutUrl = getStoreItemStripeUrl(item);
+      const userEmail = appState.currentUser && appState.currentUser.email ? appState.currentUser.email : '';
+      const finalUrl = userEmail && checkoutUrl.includes('buy.stripe.com') && !checkoutUrl.includes('prefilled_email=')
+        ? `${checkoutUrl}${checkoutUrl.includes('?') ? '&' : '?'}prefilled_email=${encodeURIComponent(userEmail)}`
+        : checkoutUrl;
+      window.open(finalUrl, '_blank', 'noopener,noreferrer');
+      showToast(`A abrir checkout Stripe para "${item.title}" (${item.priceEur} €).`);
+    }
 
     function applyQueryNavigation() {
       const params = new URLSearchParams(window.location.search);
       const emailParam = (params.get('email') || '').trim().toLowerCase();
+      const saleParam = (params.get('venda') || '').trim();
+      const hashSaleMatch = String(window.location.hash || '').match(/venda[=/]([a-zA-Z0-9_-]+)/);
+      const resolvedSaleId = saleParam || (hashSaleMatch ? hashSaleMatch[1] : '');
+
+      if (resolvedSaleId && appState.data.storeItems.some(i => i.id === resolvedSaleId)) {
+        appState.saleRouteItemId = resolvedSaleId;
+        appState.highlightedProductId = resolvedSaleId;
+      }
+
       if (params.get('pos_pagamento') === '1' || params.get('sucesso') === '1') {
         appState.view = 'success';
         if (emailParam) appState.registeredSuccessEmail = emailParam;
@@ -1409,6 +1472,70 @@
             </div>
           </div>
         </section>
+      `;
+    }
+
+    function renderSaleRouteModal() {
+      if (!appState.saleRouteItemId) return '';
+      const item = appState.data.storeItems.find(i => i.id === appState.saleRouteItemId);
+      if (!item) return '';
+
+      const user = appState.currentUser;
+      const currentPoints = user ? getUserActivePoints(user) : 0;
+      const abatementEur = Math.min(item.priceEur, currentPoints * EURO_PER_POINT);
+      const remainingEur = Math.max(0, item.priceEur - abatementEur);
+      const stripeUrl = getStoreItemStripeUrl(item);
+
+      return `
+        <div class="fixed inset-0 z-[140] bg-ameixa/75 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
+          <div class="bg-white border border-champanhe rounded-3xl max-w-lg w-full overflow-hidden shadow-luxury">
+            <div class="gold-arc-bg text-perola px-7 py-5 flex items-start justify-between gap-4 border-b border-champanhe/35">
+              <div>
+                <p class="text-[11px] uppercase tracking-[0.2em] text-champanhe-light font-bold">Rota de Venda • ${escapeHtml(item.category)}</p>
+                <h2 class="font-editorial text-3xl font-semibold mt-1">${escapeHtml(item.title)}</h2>
+              </div>
+              <button type="button" onclick="closeSaleRoute()" class="px-2.5 py-1 rounded-lg bg-white/10 text-perola hover:bg-white/20 text-xs font-bold">✕</button>
+            </div>
+
+            <div class="p-7 space-y-5 text-sm">
+              <p class="text-ameixa/80 leading-relaxed">${escapeHtml(item.description)}</p>
+
+              <div class="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-perola border border-nude-dark">
+                <div>
+                  <p class="text-[11px] uppercase text-ameixa/65 font-bold">Valor em dinheiro</p>
+                  <p class="font-editorial text-3xl text-bordo font-bold">${item.priceEur} €</p>
+                </div>
+                <div>
+                  <p class="text-[11px] uppercase text-ameixa/65 font-bold">Custo em pontos</p>
+                  <p class="font-editorial text-3xl text-bordo font-bold">${item.pointsCost} pts</p>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-nude/70 border border-nude-dark space-y-1.5 text-xs">
+                <p class="font-bold text-bordo">Opção 1 — Compra direta (sem pontos via Stripe)</p>
+                <p class="text-ameixa/75 truncate font-mono">${escapeHtml(stripeUrl)}</p>
+                <button type="button" onclick="buyStoreItemDirectStripe('${item.id}')" class="mt-2 bg-bordo hover:bg-bordo-light text-perola w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
+                  Comprar Agora no Stripe (${item.priceEur} €) →
+                </button>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-perola border border-champanhe/60 space-y-2 text-xs">
+                <p class="font-bold text-bordo">Opção 2 — Resgatar ou abater com pontos</p>
+                ${user ? `
+                  <p class="text-ameixa/80">Seu saldo ativo: <strong>${currentPoints} pts</strong> • Abatimento estimado: <strong>${abatementEur} €</strong> • Restante: <strong>${remainingEur} €</strong></p>
+                  <button type="button" onclick="handleRedeemStoreItem('${item.id}')" class="gold-btn w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
+                    ${item.allowPartialAbatement ? 'Usar Pontos para Abater Mentoria' : 'Resgatar com Pontos'}
+                  </button>
+                ` : `
+                  <p class="text-ameixa/75">Entre na sua conta de membro para aplicar pontos acumulados (cada venda = ${POINTS_PER_SALE} pts, até ${MAX_POINTS_MONTHS} meses).</p>
+                  <button type="button" onclick="closeSaleRoute(); navigateTo('auth', 'login', 'member');" class="w-full py-2.5 rounded-xl border border-bordo text-bordo font-bold uppercase tracking-wider">
+                    Entrar para Usar Pontos
+                  </button>
+                `}
+              </div>
+            </div>
+          </div>
+        </div>
       `;
     }
 
@@ -2048,7 +2175,7 @@
 
       const currentPoints = getUserActivePoints(user);
       if (currentPoints <= 0) {
-        showToast(`Você não possui pontos ativos no momento (cada venda gera ${POINTS_PER_SALE} pontos válidos por até ${MAX_POINTS_MONTHS} meses).`, 'error');
+        showToast(`Você não possui pontos ativos no momento. Pode comprar direto no Stripe (${item.priceEur} €).`, 'error');
         return;
       }
 
@@ -2060,7 +2187,7 @@
         remainingEur = Math.max(0, item.priceEur - (pointsUsed * EURO_PER_POINT));
       } else {
         if (currentPoints < item.pointsCost) {
-          showToast(`Você precisa de ${item.pointsCost} pontos para resgatar "${item.title}".`, 'error');
+          showToast(`Você precisa de ${item.pointsCost} pontos para resgatar "${item.title}" (ou use o botão de compra Stripe).`, 'error');
           return;
         }
         pointsUsed = item.pointsCost;
@@ -2098,6 +2225,8 @@
       const title = form.title.value.trim();
       const category = form.category.value;
       const priceEur = Math.max(5, Number(form.priceEur.value) || 10);
+      const rawStripeUrl = form.stripeUrl ? form.stripeUrl.value.trim() : '';
+      const stripeUrl = isValidStripeUrl(rawStripeUrl) ? rawStripeUrl : STRIPE_PAYMENT_LINK;
       const releaseDate = form.releaseDate ? form.releaseDate.value.trim() : '';
       const releaseTime = form.releaseTime ? form.releaseTime.value.trim() : '';
       const description = form.description.value.trim();
@@ -2120,6 +2249,7 @@
         category,
         priceEur,
         pointsCost: priceEur,
+        stripeUrl,
         releaseDate,
         releaseTime,
         allowPartialAbatement: category === 'Mentoria',
@@ -2129,7 +2259,7 @@
 
       saveState();
       form.reset();
-      showToast(`"${title}" anunciado na plataforma!`);
+      showToast(`"${title}" anunciado na plataforma com link Stripe!`);
       render();
     }
 
@@ -2139,6 +2269,7 @@
         return;
       }
       appState.data.storeItems = appState.data.storeItems.filter(i => i.id !== itemId);
+      if (appState.saleRouteItemId === itemId) appState.saleRouteItemId = '';
       saveState();
       showToast('Item removido.');
       render();
@@ -2588,8 +2719,9 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && landingMenuOpen) {
-        closeLandingMenu();
+      if (e.key === 'Escape') {
+        if (appState.saleRouteItemId) closeSaleRoute();
+        if (landingMenuOpen) closeLandingMenu();
       }
     });
 
@@ -3316,7 +3448,7 @@
                   </div>
                   <div class="flex flex-wrap gap-3">
                     <button onclick="setActiveTab('live')" class="gold-btn px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider">Ao Vivo</button>
-                    <button onclick="setActiveTab('points')" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-champanhe/50 text-perola hover:bg-white/10">Meus Pontos</button>
+                    <button onclick="setActiveTab('points')" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-champanhe/50 text-perola hover:bg-white/10">Marketplace</button>
                     <button onclick="setActiveTab('rooms')" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-champanhe/50 text-perola hover:bg-white/10">Ver Salas</button>
                     <button onclick="setActiveTab('videos')" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider border border-champanhe/50 text-perola hover:bg-white/10">Treinamentos</button>
                   </div>
@@ -3676,12 +3808,12 @@
                 <div class="space-y-6">
                   <div class="gold-arc-bg text-perola rounded-3xl p-7 border border-champanhe/35 shadow-luxury flex flex-col md:flex-row md:items-center justify-between gap-6">
                     <div>
-                      <p class="text-xs uppercase tracking-widest text-champanhe font-bold">Sistema de Pontuação</p>
+                      <p class="text-xs uppercase tracking-widest text-champanhe font-bold">Marketplace • Compra Direta & Pontos</p>
                       <h2 class="font-editorial text-3xl sm:text-4xl font-semibold mt-1">
                         Seu Saldo Ativo: ${userPoints} pontos (${userPoints * EURO_PER_POINT} € em crédito)
                       </h2>
                       <p class="text-sm text-nude/85 mt-1">
-                        Cada venda gera <strong>${POINTS_PER_SALE} pontos</strong>, acumuláveis por <strong>até ${MAX_POINTS_MONTHS} meses</strong> no máximo, para crédito na compra de produtos, infoprodutos ou mentorias da plataforma.
+                        Compre diretamente via <strong>Stripe</strong> (sem precisar de pontos) ou use os seus pontos (<strong>${POINTS_PER_SALE} pts/venda</strong>, até <strong>${MAX_POINTS_MONTHS} meses</strong>) para resgatar ou abater mentorias.
                       </p>
                     </div>
                     <div class="flex flex-col gap-2 shrink-0 max-w-sm w-full">
@@ -3707,10 +3839,10 @@
                           <option value="Infoproduto">Infoproduto</option>
                           <option value="Mentoria">Mentoria</option>
                         </select>
-                        <input type="number" name="priceEur" min="5" value="25" required class="px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                        <input type="number" name="priceEur" min="5" value="25" required placeholder="Valor em €" class="px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
                       </div>
-                      <div class="grid sm:grid-cols-2 gap-3 items-center">
-                        <span class="text-xs font-bold uppercase text-ameixa">Data & Horário de Lançamento / Agenda:</span>
+                      <div class="grid sm:grid-cols-2 gap-3">
+                        <input type="url" name="stripeUrl" placeholder="Link do Stripe para venda direta (https://buy.stripe.com/...)" class="px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm font-mono" />
                         ${renderDateAndTimeInputs({ groupKey: 'mkt-prod-sched', dateName: 'releaseDate', timeName: 'releaseTime', datePlaceholder: 'Data (clique p/ calendário)', timePlaceholder: 'Horário' })}
                       </div>
                       <input type="text" name="description" placeholder="Descrição do produto ou link de acesso" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
@@ -3734,6 +3866,7 @@
                               <option value="Mentoria" ${item.category === 'Mentoria' ? 'selected' : ''}>Mentoria</option>
                             </select>
                             <input type="number" name="priceEur" min="5" value="${item.priceEur}" required class="w-full px-3 py-2 rounded-xl bg-perola border border-nude-dark text-xs" />
+                            <input type="url" name="stripeUrl" value="${escapeHtml(getStoreItemStripeUrl(item))}" placeholder="Link Stripe (https://buy.stripe.com/...)" class="w-full px-3 py-2 rounded-xl bg-perola border border-nude-dark text-xs font-mono" />
                             ${renderDateAndTimeInputs({ groupKey: 'edit-prod-' + item.id, dateName: 'releaseDate', timeName: 'releaseTime', dateValue: item.releaseDate || '', timeValue: item.releaseTime || '' })}
                             <input type="text" name="description" value="${escapeHtml(item.description)}" class="w-full px-3 py-2 rounded-xl bg-perola border border-nude-dark text-xs" />
                             <label class="block text-[11px] text-ameixa/75">PDF opcional (até 4 MB):
@@ -3746,14 +3879,22 @@
                           </form>
                         `;
                       }
+                      const isHighlighted = appState.highlightedProductId === item.id;
                       return `
-                        <div class="bg-white rounded-2xl p-6 border border-nude-dark shadow-luxury flex flex-col justify-between gap-4">
+                        <div
+                          id="product-card-${item.id}"
+                          class="bg-white rounded-2xl p-6 border shadow-luxury flex flex-col justify-between gap-4 ${isHighlighted ? 'ring-2 ring-champanhe border-champanhe' : 'border-nude-dark'}">
                           <div>
                             <div class="flex items-center justify-between gap-2">
                               <span class="px-3 py-1 rounded-full bg-nude text-bordo text-xs font-bold">${escapeHtml(item.category)}</span>
-                              <button type="button" onclick="shareStoreItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-perola border border-nude-dark text-[11px] font-bold text-bordo hover:bg-nude">
-                                Partilhar
-                              </button>
+                              <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="openSaleRoute('${item.id}')" class="px-2.5 py-1 rounded-lg bg-nude text-[11px] font-bold text-bordo hover:bg-champanhe/30">
+                                  Rota Venda
+                                </button>
+                                <button type="button" onclick="shareStoreItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-perola border border-nude-dark text-[11px] font-bold text-bordo hover:bg-nude">
+                                  Partilhar
+                                </button>
+                              </div>
                             </div>
                             <h3 class="font-editorial text-2xl text-bordo font-semibold mt-2">${escapeHtml(item.title)}</h3>
                             ${item.releaseDate ? `<p class="text-[11px] font-bold text-champanhe-dark mt-1">Agenda: ${escapeHtml(item.releaseDate)}${item.releaseTime ? ' • ' + escapeHtml(item.releaseTime) : ''}</p>` : ''}
@@ -3769,7 +3910,10 @@
                               <span>Valor: ${item.priceEur} €</span>
                               <span>Custo: ${item.pointsCost} pts</span>
                             </div>
-                            <button onclick="handleRedeemStoreItem('${item.id}')" class="gold-btn w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                            <button type="button" onclick="buyStoreItemDirectStripe('${item.id}')" class="bg-bordo hover:bg-bordo-light text-perola w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                              Comprar Agora (Stripe • ${item.priceEur} €)
+                            </button>
+                            <button type="button" onclick="handleRedeemStoreItem('${item.id}')" class="gold-btn w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
                               ${item.allowPartialAbatement ? 'Usar Pontos para Abater Mentoria' : 'Resgatar com Pontos'}
                             </button>
                             ${canProducts ? `
@@ -4112,6 +4256,10 @@
                         </div>
                       </div>
                       <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Link do Stripe para Venda Direta</label>
+                        <input type="url" name="stripeUrl" placeholder="https://buy.stripe.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm font-mono" />
+                      </div>
+                      <div>
                         <label class="block text-xs font-bold uppercase text-ameixa mb-1">Calendário & Horário</label>
                         ${renderDateAndTimeInputs({ groupKey: 'adm-prod-sched', dateName: 'releaseDate', timeName: 'releaseTime', datePlaceholder: 'Data (clique p/ calendário)', timePlaceholder: 'Horário' })}
                       </div>
@@ -4124,7 +4272,7 @@
                         <input type="file" name="pdfFile" accept="application/pdf,.pdf" class="w-full text-xs text-ameixa file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-nude file:text-bordo" />
                       </div>
                       <button type="submit" class="bg-bordo text-perola hover:bg-bordo-light w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
-                        Publicar Item Resgatável
+                        Publicar Item Resgatável & Vendável
                       </button>
                     </form>
                   </div>
@@ -4260,50 +4408,60 @@
                         <input type="file" name="pdfFile" accept="application/pdf,.pdf" class="w-full text-xs text-ameixa file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-nude file:text-bordo" />
                       </div>
                       <button type="submit" class="gold-btn w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
-                        Adicionar Atividade
+                        Publicar Atividade
                       </button>
                     </form>
                   </div>
 
                   <div class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
-                    <h3 class="font-editorial text-2xl text-bordo font-semibold">
-                      Tentativas de Entrada ou Cadastro Não Efetivadas (E-mail & WhatsApp)
-                    </h3>
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Monitoramento de Tentativas Incompletas (Login / Cadastro)</h3>
                     <div class="overflow-x-auto">
-                      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                      <table class="w-full text-left border-collapse text-xs">
                         <thead>
-                          <tr class="border-b border-nude-dark text-xs uppercase text-ameixa/70">
+                          <tr class="border-b border-nude-dark uppercase text-ameixa/70">
                             <th class="py-2.5 px-3">Data</th>
-                            <th class="py-2.5 px-3">Tipo</th>
-                            <th class="py-2.5 px-3">Contato</th>
+                            <th class="py-2.5 px-3">Evento</th>
+                            <th class="py-2.5 px-3">Nome / E-mail</th>
+                            <th class="py-2.5 px-3">WhatsApp</th>
                             <th class="py-2.5 px-3">Motivo</th>
-                            <th class="py-2.5 px-3">Ações Rápidas</th>
                           </tr>
                         </thead>
                         <tbody class="divide-y divide-nude">
-                          ${appState.data.unfinishedAttempts.length ? appState.data.unfinishedAttempts.map(item => {
-                            const mailPack = buildFollowUpEmailText(item);
-                            const mailHref = `mailto:${encodeURIComponent(item.email || '')}?subject=${encodeURIComponent(mailPack.subject)}&body=${encodeURIComponent(mailPack.body)}`;
-                            const waPhone = item.phone || '';
-                            const waHref = `https://wa.me/${encodeURIComponent(waPhone)}?text=${encodeURIComponent(buildFollowUpWhatsAppText(item))}`;
-                            return `
-                              <tr>
-                                <td class="py-3 px-3 whitespace-nowrap">${escapeHtml(item.createdAt)}</td>
-                                <td class="py-3 px-3 font-bold text-bordo">${escapeHtml(item.eventType)}</td>
-                                <td class="py-3 px-3">
-                                  <p class="font-semibold">${escapeHtml(item.name)}</p>
-                                  <p class="text-xs text-ameixa/70">${escapeHtml(item.email || 'Sem e-mail')} ${item.phone ? '• ' + escapeHtml(item.phone) : ''}</p>
-                                </td>
-                                <td class="py-3 px-3">${escapeHtml(item.reason)}</td>
-                                <td class="py-3 px-3">
-                                  <div class="flex flex-wrap gap-1.5">
-                                    ${item.email ? `<a href="${mailHref}" class="px-2.5 py-1 rounded-lg bg-bordo text-perola text-xs font-semibold">E-mail</a>` : ''}
-                                    ${item.phone ? `<a href="${waHref}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-champanhe text-ameixa text-xs font-bold">WhatsApp</a>` : ''}
-                                  </div>
-                                </td>
-                              </tr>
-                            `;
-                          }).join('') : `<tr><td colspan="5" class="py-4 px-3 text-ameixa/65">Nenhuma tentativa não efetivada registada até agora.</td></tr>`}
+                          ${appState.data.unfinishedAttempts.length ? appState.data.unfinishedAttempts.map(l => `
+                            <tr>
+                              <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(l.createdAt)}</td>
+                              <td class="py-2.5 px-3 font-bold text-bordo">${escapeHtml(l.eventType)}</td>
+                              <td class="py-2.5 px-3">${escapeHtml(l.name)}<br><span class="text-ameixa/65">${escapeHtml(l.email || '-')}</span></td>
+                              <td class="py-2.5 px-3 font-mono">${escapeHtml(l.phone || '-')}</td>
+                              <td class="py-2.5 px-3">${escapeHtml(l.reason)}</td>
+                            </tr>
+                          `).join('') : `<tr><td colspan="5" class="py-4 px-3 text-ameixa/65">Nenhuma tentativa incompleta registada até o momento.</td></tr>`}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Registo de Ocorrências de Cópia de Mídia & Coima</h3>
+                    <div class="overflow-x-auto">
+                      <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                          <tr class="border-b border-nude-dark uppercase text-ameixa/70">
+                            <th class="py-2.5 px-3">Data</th>
+                            <th class="py-2.5 px-3">Tipo</th>
+                            <th class="py-2.5 px-3">Utilizador</th>
+                            <th class="py-2.5 px-3">Detalhe</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-nude">
+                          ${appState.data.copyIncidents.length ? appState.data.copyIncidents.map(c => `
+                            <tr>
+                              <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(c.createdAt)}</td>
+                              <td class="py-2.5 px-3 font-bold text-red-900">${escapeHtml(c.type)}</td>
+                              <td class="py-2.5 px-3">${escapeHtml(c.userName)}</td>
+                              <td class="py-2.5 px-3">${escapeHtml(c.detail)}</td>
+                            </tr>
+                          `).join('') : `<tr><td colspan="4" class="py-4 px-3 text-ameixa/65">Nenhuma ocorrência registada até o momento.</td></tr>`}
                         </tbody>
                       </table>
                     </div>
@@ -4313,169 +4471,156 @@
             </main>
           </div>
 
-          <footer class="bg-ameixa text-nude/80 py-6 border-t border-champanhe/25 mt-auto">
+          <footer class="bg-ameixa text-nude/80 py-6 border-t border-champanhe/25">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
               <span>${t('footer_rights')}</span>
-              <button type="button" onclick="${appState.currentUser ? `setActiveTab('privacy')` : `navigateTo('privacy')`}" class="text-champanhe-light hover:text-champanhe underline">
-                ${t('footer_privacy')}
-              </button>
-              <span>${t('footer_dev')} <strong class="text-champanhe">Crearis Core Tech</strong></span>
+              <div class="flex items-center gap-4">
+                <button onclick="setActiveTab('privacy')" class="text-champanhe-light hover:text-champanhe underline">${t('footer_privacy')}</button>
+                <span>${t('footer_dev')} <strong class="text-champanhe">Crearis Core Tech</strong></span>
+              </div>
             </div>
           </footer>
         </div>
       `;
     }
-  </script>
 
-  <div id="app"></div>
-  <div id="toast-container" class="fixed bottom-4 right-4 z-[150] flex flex-col gap-2 pointer-events-none"></div>
-
-  <script>
     function render() {
       const root = document.getElementById('app');
       if (!root) return;
 
-      try {
-        if (appState.view === 'landing') {
-          root.innerHTML = renderLandingPage();
-        } else if (appState.view === 'auth') {
-          root.innerHTML = renderAuthPage();
-        } else if (appState.view === 'success') {
-          root.innerHTML = renderSuccessPage();
-        } else if (appState.view === 'privacy') {
-          root.innerHTML = renderPrivacyPage();
-        } else {
-          root.innerHTML = renderPortalApp();
-        }
+      if (appState.view === 'auth') {
+        root.innerHTML = renderAuthPage();
+      } else if (appState.view === 'success') {
+        root.innerHTML = renderSuccessPage();
+      } else if (appState.view === 'privacy') {
+        root.innerHTML = renderPrivacyPage();
+      } else if (appState.view === 'app' && appState.currentUser) {
+        root.innerHTML = renderPortalApp();
+      } else {
+        root.innerHTML = renderLandingPage();
+      }
 
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          window.lucide.createIcons();
-        }
-      } catch (err) {
-        console.error('Erro ao renderizar aplicação:', err);
-        root.innerHTML = `
-          <div style="padding:24px;font-family:sans-serif;">
-            <h2>Falha ao renderizar a interface</h2>
-            <p>${escapeHtml(err && err.message ? err.message : String(err))}</p>
-          </div>
-        `;
+      const saleModalHost = document.getElementById('sale-route-container');
+      if (saleModalHost) {
+        saleModalHost.innerHTML = renderSaleRouteModal();
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+
+      if (typeof focusHighlightedProductCard === 'function') {
+        focusHighlightedProductCard();
       }
     }
 
-    restoreSessionUser();
-    applyQueryNavigation();
-    try {
-      document.documentElement.setAttribute('lang', (appState && appState.locale) || detectDeviceLocale());
-    } catch (e) {}
-
-    render();
-
-    if (window.location.protocol !== 'file:') {
-      pullSharedStateFromServer({ forceRender: false }).catch(() => {});
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        document.documentElement.setAttribute('lang', appState.locale || detectDeviceLocale());
+      } catch (e) {}
+      restoreSessionUser();
+      applyQueryNavigation();
+      render();
+      pullSharedStateFromServer({ forceRender: true });
       startSharedStatePolling();
-    } else {
-      console.warn('Executando via file://: sincronização remota pausada para evitar bloqueio de origem (null). Use um servidor HTTP local para testar a API.');
-    }
+      syncCrearisVioSalesFromApi({ silent: true });
+      setInterval(() => {
+        syncCrearisVioSalesFromApi({ silent: true });
+      }, 30000);
+    });
   </script>
 
   <script>
-    // --- FASE 2: EMBAIXADORAS, PDFs, EDIÇÃO, PARTILHA & VÍDEOS POR SALA ---
-    let phase2UiState = {
-      editingStoreItemId: null,
-      editingActivity: null
+    const phase2UiState = {
+      editingActivity: null,
+      editingStoreItemId: null
     };
+
+    const MAX_PDF_BYTES = 4 * 1024 * 1024;
 
     function readPdfFileAsDataUrl(file) {
       return new Promise((resolve, reject) => {
-        if (!file) return resolve(null);
-        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-        if (!isPdf) {
-          return reject(new Error('Selecione um ficheiro no formato PDF (.pdf).'));
+        if (!file) {
+          resolve(null);
+          return;
         }
-        if (file.size > 4 * 1024 * 1024) {
-          return reject(new Error('O PDF deve ter no máximo 4 MB para sincronização rápida.'));
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+        if (!isPdf) {
+          reject(new Error('Selecione um ficheiro PDF válido (.pdf).'));
+          return;
+        }
+        if (file.size > MAX_PDF_BYTES) {
+          reject(new Error('O PDF excede o limite de 4 MB para sincronização na plataforma.'));
+          return;
         }
         const reader = new FileReader();
-        reader.onload = () => resolve({
-          name: file.name,
-          dataUrl: String(reader.result || ''),
-          sizeKb: Math.max(1, Math.round(file.size / 1024))
-        });
+        reader.onload = () => {
+          resolve({
+            name: file.name || 'documento.pdf',
+            size: file.size || 0,
+            dataUrl: String(reader.result || '')
+          });
+        };
         reader.onerror = () => reject(new Error('Falha ao ler o ficheiro PDF.'));
         reader.readAsDataURL(file);
       });
     }
 
-    function triggerPdfDownload(pdfObj, fallbackTitle = 'documento') {
-      if (!pdfObj || !pdfObj.dataUrl) {
+    function triggerPdfDownload(pdfDoc, fallbackTitle = 'documento') {
+      if (!pdfDoc || !pdfDoc.dataUrl) {
         showToast('Nenhum PDF anexado a este item.', 'error');
         return;
       }
       const link = document.createElement('a');
-      link.href = pdfObj.dataUrl;
-      const baseName = (pdfObj.name || fallbackTitle).replace(/\.pdf$/i, '') + '.pdf';
-      link.download = baseName;
+      link.href = pdfDoc.dataUrl;
+      const safeName = (pdfDoc.name || `${fallbackTitle}.pdf`).replace(/[^a-zA-Z0-9._-]/g, '_');
+      link.download = safeName.toLowerCase().endsWith('.pdf') ? safeName : `${safeName}.pdf`;
       document.body.appendChild(link);
       link.click();
       link.remove();
-      showToast(`A descarregar PDF: ${baseName}`);
+      showToast(`A descarregar ${link.download}...`);
+    }
+
+    function buildProductShareUrl(itemId) {
+      const cleanId = encodeURIComponent(String(itemId || ''));
+      const href = String(window.location.href || '');
+      if (href.startsWith('file://') || !href.startsWith('http')) {
+        return `${VIO_BASE_URL}/?produto=${cleanId}#marketplace`;
+      }
+      try {
+        const u = new URL(href);
+        u.searchParams.set('produto', itemId);
+        u.hash = `venda/${cleanId}`;
+        return u.toString();
+      } catch (e) {
+        return `${VIO_BASE_URL}/?produto=${cleanId}#marketplace`;
+      }
     }
 
     function shareStoreItem(itemId) {
       const item = appState.data.storeItems.find(i => i.id === itemId);
       if (!item) return;
-      const shareText = `${item.title} (${item.category}) — ${item.priceEur} € / ${item.pointsCost} pts no Círculo de Excelência (cada venda no VIO = ${POINTS_PER_SALE} pts por até ${MAX_POINTS_MONTHS} meses).`;
+      const shareUrl = buildProductShareUrl(itemId);
+      const text = `${item.title} (${item.priceEur} € / ${item.pointsCost} pts) — Círculo de Excelência: ${shareUrl}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          showToast(`Link de "${item.title}" copiado para partilhar!`);
+        }).catch(() => {});
+      }
       if (navigator.share) {
-        navigator.share({ title: item.title, text: shareText, url: window.location.href }).catch(() => {
-          copyTextToClipboard(shareText, 'Detalhes do produto copiados para partilhar!');
-        });
-      } else {
-        copyTextToClipboard(shareText, 'Detalhes do produto copiados para partilhar!');
+        navigator.share({
+          title: item.title,
+          text,
+          url: shareUrl
+        }).catch(() => {});
       }
-    }
-
-    function openEditStoreItem(itemId) {
-      phase2UiState.editingStoreItemId = itemId;
-      render();
-    }
-
-    function cancelEditStoreItem() {
-      phase2UiState.editingStoreItemId = null;
-      render();
-    }
-
-    async function handleUpdateStoreItem(e, itemId) {
-      e.preventDefault();
-      if (!canAnnounceProducts(appState.currentUser)) return;
-      const item = appState.data.storeItems.find(i => i.id === itemId);
-      if (!item) return;
-      const form = e.target;
-      item.title = form.title.value.trim() || item.title;
-      item.category = form.category.value || item.category;
-      item.priceEur = Math.max(5, Number(form.priceEur.value) || item.priceEur);
-      item.pointsCost = item.priceEur;
-      item.allowPartialAbatement = item.category === 'Mentoria';
-      if (form.releaseDate) item.releaseDate = form.releaseDate.value.trim();
-      if (form.releaseTime) item.releaseTime = form.releaseTime.value.trim();
-      item.description = form.description.value.trim();
-
-      const pdfInput = form.pdfFile;
-      if (pdfInput && pdfInput.files && pdfInput.files[0]) {
-        try {
-          item.pdfDoc = await readPdfFileAsDataUrl(pdfInput.files[0]);
-        } catch (err) {
-          showToast(err.message, 'error');
-          return;
-        }
-      }
-
-      phase2UiState.editingStoreItemId = null;
-      saveState();
-      showToast(`"${item.title}" atualizado com sucesso!`);
-      render();
     }
 
     function openEditActivity(roomId, activityId) {
+      if (!canManageRoomsOrActivities(appState.currentUser)) {
+        showToast('Sem permissão para editar atividades.', 'error');
+        return;
+      }
       phase2UiState.editingActivity = { roomId, activityId };
       render();
     }
@@ -4487,7 +4632,10 @@
 
     async function handleUpdateActivity(e, roomId, activityId) {
       e.preventDefault();
-      if (!canManageRoomsOrActivities(appState.currentUser)) return;
+      if (!canManageRoomsOrActivities(appState.currentUser)) {
+        showToast('Sem permissão para editar atividades.', 'error');
+        return;
+      }
       const room = appState.data.rooms.find(r => r.id === roomId);
       if (!room) return;
       const act = room.activities.find(a => a.id === activityId);
@@ -4496,13 +4644,12 @@
       const form = e.target;
       act.title = form.title.value.trim() || act.title;
       act.date = form.date.value.trim() || act.date;
-      if (form.time) act.time = form.time.value.trim();
+      act.time = form.time ? form.time.value.trim() : (act.time || '');
       act.description = form.description.value.trim();
 
-      const pdfInput = form.pdfFile;
-      if (pdfInput && pdfInput.files && pdfInput.files[0]) {
+      if (form.pdfFile && form.pdfFile.files && form.pdfFile.files[0]) {
         try {
-          act.pdfDoc = await readPdfFileAsDataUrl(pdfInput.files[0]);
+          act.pdfDoc = await readPdfFileAsDataUrl(form.pdfFile.files[0]);
         } catch (err) {
           showToast(err.message, 'error');
           return;
@@ -4511,9 +4658,93 @@
 
       phase2UiState.editingActivity = null;
       saveState();
-      showToast(`Atividade "${act.title}" atualizada!`);
+      showToast('Atividade atualizada!');
       render();
     }
+
+    function openEditStoreItem(itemId) {
+      if (!canAnnounceProducts(appState.currentUser)) {
+        showToast('Sem permissão para editar itens.', 'error');
+        return;
+      }
+      phase2UiState.editingStoreItemId = itemId;
+      render();
+    }
+
+    function cancelEditStoreItem() {
+      phase2UiState.editingStoreItemId = null;
+      render();
+    }
+
+    async function handleUpdateStoreItem(e, itemId) {
+      e.preventDefault();
+      if (!canAnnounceProducts(appState.currentUser)) {
+        showToast('Sem permissão para editar itens.', 'error');
+        return;
+      }
+      const item = appState.data.storeItems.find(i => i.id === itemId);
+      if (!item) return;
+
+      const form = e.target;
+      item.title = form.title.value.trim() || item.title;
+      item.category = form.category.value || item.category;
+      item.priceEur = Math.max(5, Number(form.priceEur.value) || item.priceEur);
+      item.pointsCost = item.priceEur;
+      item.allowPartialAbatement = item.category === 'Mentoria';
+      const rawStripe = form.stripeUrl ? form.stripeUrl.value.trim() : '';
+      item.stripeUrl = isValidStripeUrl(rawStripe) ? rawStripe : getStoreItemStripeUrl(item);
+      item.releaseDate = form.releaseDate ? form.releaseDate.value.trim() : (item.releaseDate || '');
+      item.releaseTime = form.releaseTime ? form.releaseTime.value.trim() : (item.releaseTime || '');
+      item.description = form.description.value.trim();
+
+      if (form.pdfFile && form.pdfFile.files && form.pdfFile.files[0]) {
+        try {
+          item.pdfDoc = await readPdfFileAsDataUrl(form.pdfFile.files[0]);
+        } catch (err) {
+          showToast(err.message, 'error');
+          return;
+        }
+      }
+
+      phase2UiState.editingStoreItemId = null;
+      saveState();
+      showToast('Item atualizado!');
+      render();
+    }
+
+    let _lastFocusedProductId = '';
+    function focusHighlightedProductCard() {
+      const id = appState.highlightedProductId;
+      if (!id || _lastFocusedProductId === id) return;
+      const el = document.getElementById(`product-card-${id}`);
+      if (el) {
+        _lastFocusedProductId = id;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    (function applyPhase2DeepLinkOnLoad() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const prodParam = (params.get('produto') || params.get('item') || '').trim();
+        const hashMatch = String(window.location.hash || '').match(/produto[=/]([a-zA-Z0-9_-]+)|venda[=/]([a-zA-Z0-9_-]+)/);
+        const resolvedId = prodParam || (hashMatch ? (hashMatch[1] || hashMatch[2]) : '');
+        if (resolvedId && appState.data.storeItems.some(i => i.id === resolvedId)) {
+          appState.highlightedProductId = resolvedId;
+          if (hashMatch && hashMatch[2]) {
+            appState.saleRouteItemId = resolvedId;
+          }
+          if (appState.currentUser && appState.view === 'app') {
+            appState.activeTab = 'points';
+          }
+        }
+      } catch (e) {}
+    })();
   </script>
+</head>
+<body class="bg-perola text-ameixa antialiased selection:bg-champanhe/35 selection:text-ameixa">
+  <div id="app"></div>
+  <div id="sale-route-container"></div>
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 pointer-events-none"></div>
 </body>
 </html>

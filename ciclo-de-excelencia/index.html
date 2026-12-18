@@ -18,65 +18,89 @@
       theme: {
         extend: {
           colors: {
-            bordo: { DEFAULT: '#4A1220', light: '#631A2C', dark: '#380C17' },
-            ameixa: { DEFAULT: '#2A0810', deep: '#1D040A' },
-            champanhe: { DEFAULT: '#C59B5F', light: '#DFC191', gold: '#D4AF37', dark: '#A37B42' },
-            perola: { DEFAULT: '#FAF7F2', pure: '#FFFFFF' },
-            nude: { DEFAULT: '#EFE6DC', dark: '#E2D4C5' }
+            bordo: '#4A0E17',
+            'bordo-light': '#6B1825',
+            ameixa: '#23070C',
+            champanhe: '#D4AF6A',
+            'champanhe-light': '#E8CE9B',
+            'champanhe-dark': '#9E7B3B',
+            perola: '#FBF8F3',
+            'perola-pure': '#FFFFFF',
+            nude: '#F3EAE0',
+            'nude-dark': '#E3D3C3'
           },
           fontFamily: {
-            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            editorial: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            'sans-ui': ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
           },
           boxShadow: {
-            'luxury': '0 20px 50px -15px rgba(42, 8, 16, 0.14)',
-            'gold': '0 10px 30px -10px rgba(197, 155, 95, 0.35)',
+            luxury: '0 14px 36px -10px rgba(35, 7, 12, 0.14)'
           }
         }
       }
-    }
+    };
   </script>
 
   <style>
-    body { background-color: #FAF7F2; color: #2A0810; font-family: 'Plus Jakarta Sans', sans-serif; }
-    .font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #EFE6DC; }
-    ::-webkit-scrollbar-thumb { background: #C59B5F; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #4A1220; }
-    .gold-arc-bg {
-      background-image:
-        radial-gradient(circle at 0% 50%, rgba(197, 155, 95, 0.22) 0%, transparent 45%),
-        radial-gradient(circle at 100% 10%, rgba(197, 155, 95, 0.18) 0%, transparent 40%),
-        linear-gradient(135deg, #2A0810 0%, #4A1220 55%, #340B15 100%);
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #FBF8F3;
+      color: #23070C;
     }
+
+    .font-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
     .gold-gradient-text {
-      background: linear-gradient(135deg, #DFC191 0%, #C59B5F 50%, #E7CE9F 100%);
+      background: linear-gradient(120deg, #E8CE9B 0%, #D4AF6A 48%, #B88E46 100%);
       -webkit-background-clip: text;
-      background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .gold-btn {
-      background: linear-gradient(135deg, #C59B5F 0%, #D7B47E 50%, #B88B4E 100%);
-      color: #2A0810;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .gold-btn:hover { transform: translateY(-1px); box-shadow: 0 12px 28px -6px rgba(197, 155, 95, 0.5); filter: brightness(1.05); }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-fade-in { animation: fadeIn 0.35s ease-out forwards; }
-    .protected-media { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  </style>
-</head>
-<body class="antialiased selection:bg-champanhe selection:text-ameixa">
 
-  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
-  <div id="app" class="min-h-screen flex flex-col"></div>
+    .gold-arc-bg {
+      background:
+        radial-gradient(circle at 85% 18%, rgba(212, 175, 106, 0.22), transparent 46%),
+        radial-gradient(circle at 12% 85%, rgba(212, 175, 106, 0.14), transparent 52%),
+        linear-gradient(135deg, #23070C 0%, #4A0E17 58%, #2E0910 100%);
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #E8CE9B 0%, #D4AF6A 55%, #B88E46 100%);
+      color: #23070C;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      box-shadow: 0 10px 24px -8px rgba(212, 175, 106, 0.55);
+    }
+
+    .gold-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+      box-shadow: 0 14px 28px -8px rgba(212, 175, 106, 0.72);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease forwards;
+    }
+  </style>
 
   <script>
     // Pontuação: cada venda = 2 pontos (válidos por até 6 meses) para crédito em produtos e mentorias
     const STORAGE_KEY = 'circulo_excelencia_prod_v2';
+    const SESSION_STORAGE_KEY = 'ce_active_session_v1';
     const LEGACY_KEYS = ['circulo_excelencia_prod_v1', 'ciclo_excelencia_platform_v4', 'ce_users_v1'];
-    const ADMIN_INVITE_CODE = 'CREARIS-ADM-2026';
+    const ADMIN_INVITE_CODE = 'CREARIS-PAULA-ADM-2026';
+    const AMBASSADOR_INVITE_CODE = 'CREARIS-EMBAIXADORA-2026';
     const STRIPE_PAYMENT_LINK = 'https://buy.stripe.com/8x24gz3J6cA384d9461Nu03';
     const VIO_WHATSAPP_NUMBER = '17543244066';
     const VIO_WHATSAPP_DISPLAY = '+1 (754) 324-4066';
@@ -87,11 +111,46 @@
     const EURO_PER_POINT = 1; // 1 ponto = 1 € em produtos e mentorias
     const MAX_POINTS_MONTHS = 6; // Acumuláveis por até 6 meses no máximo
     const MAX_UNPAID_DAYS = 60; // Bloqueio após mais de 2 meses (60 dias) sem pagamento
-    const AUTOMATION_WEBHOOK_URL = ''; // Opcional: URL de webhook (Make/n8n/API) para disparo automático externo
+    const AUTOMATION_WEBHOOK_URL = '';
 
     LEGACY_KEYS.forEach((k) => {
       try { localStorage.removeItem(k); } catch (e) {}
     });
+
+    function isAuthorizedAdminIdentity(nameOrEmail) {
+      const val = String(nameOrEmail || '').trim().toLowerCase();
+      if (!val) return false;
+      const tokens = val.split(/[^a-z0-9]+/).filter(Boolean);
+      return tokens.includes('crearis') || tokens.includes('paula') || val.includes('crearis') || val.includes('paula');
+    }
+
+    function canUserAdmin(user) {
+      if (!user) return false;
+      return user.role === 'admin' && (isAuthorizedAdminIdentity(user.name) || isAuthorizedAdminIdentity(user.email) || Boolean(user.admVerified));
+    }
+
+    function isAmbassador(user) {
+      return Boolean(user && user.role === 'ambassador');
+    }
+
+    function canPublishLiveOrVideo(user) {
+      return Boolean(user && (canUserAdmin(user) || isAmbassador(user)));
+    }
+
+    function canManageRoomsOrActivities(user) {
+      return Boolean(user && (canUserAdmin(user) || isAmbassador(user)));
+    }
+
+    function canAnnounceProducts(user) {
+      return Boolean(user && (canUserAdmin(user) || isAmbassador(user)));
+    }
+
+    function getRoleLabel(user) {
+      if (!user) return 'Visitante';
+      if (canUserAdmin(user)) return 'ADM';
+      if (isAmbassador(user)) return 'Embaixadora';
+      return 'Membro';
+    }
 
     // --- SELETOR DE BANDEIRA / IDIOMA ---
     const COUNTRY_LOCALE_OPTIONS = [
@@ -161,7 +220,7 @@
         card_feat_3_desc: 'Válidos por até 6 meses para produtos e mentorias',
         card_feat_4_title: 'Proteção de Dados',
         card_feat_4_desc: 'Segurança de dados e coima legal por cópia de mídia',
-        card_auth_note: 'Acesso autenticado de Membros e ADM',
+        card_auth_note: 'Acesso autenticado de Membros, Embaixadoras e ADM',
         card_access_btn: 'Aceder Plataforma →',
         about_eyebrow: 'Conceito & Propósito',
         about_title: 'Uma comunidade de mulheres. Uma rede de poder. Um movimento de crescimento.',
@@ -200,6 +259,7 @@
         tab_crearis: 'Vendas Crearis (API)',
         tab_admin: 'Painel ADM',
         auth_member_area: 'Área de Membro',
+        auth_ambassador_area: 'Área de Embaixadora',
         auth_admin_area: 'Área Administrativa'
       },
       'es-ES': {
@@ -234,7 +294,7 @@
         card_feat_3_desc: 'Válidos hasta 6 meses para productos y mentorías',
         card_feat_4_title: 'Protección de Datos',
         card_feat_4_desc: 'Seguridad de datos y sanción legal por copia de contenido',
-        card_auth_note: 'Acceso autenticado de Miembros y ADM',
+        card_auth_note: 'Acceso autenticado de Miembros, Embajadoras y ADM',
         card_access_btn: 'Acceder a la Plataforma →',
         about_eyebrow: 'Concepto y Propósito',
         about_title: 'Una comunidad de mujeres. Una red de poder. Un movimiento de crecimiento.',
@@ -273,6 +333,7 @@
         tab_crearis: 'Ventas Crearis (API)',
         tab_admin: 'Panel ADM',
         auth_member_area: 'Área de Miembro',
+        auth_ambassador_area: 'Área de Embajadora',
         auth_admin_area: 'Área Administrativa'
       },
       'pt-BR': {
@@ -307,7 +368,7 @@
         card_feat_3_desc: 'Válidos por até 6 meses para produtos e mentorias',
         card_feat_4_title: 'Proteção de Dados',
         card_feat_4_desc: 'Segurança de dados e multa legal por cópia de mídia',
-        card_auth_note: 'Acesso autenticado de Membros e ADM',
+        card_auth_note: 'Acesso autenticado de Membros, Embaixadoras e ADM',
         card_access_btn: 'Acessar Plataforma →',
         about_eyebrow: 'Conceito & Propósito',
         about_title: 'Uma comunidade de mulheres. Uma rede de poder. Um movimento de crescimento.',
@@ -346,6 +407,7 @@
         tab_crearis: 'Vendas Crearis (API)',
         tab_admin: 'Painel ADM',
         auth_member_area: 'Área de Membro',
+        auth_ambassador_area: 'Área de Embaixadora',
         auth_admin_area: 'Área Administrativa'
       },
       'en': {
@@ -380,7 +442,7 @@
         card_feat_3_desc: 'Valid for up to 6 months for products & mentorships',
         card_feat_4_title: 'Data Protection',
         card_feat_4_desc: 'Data security & legal penalty for unauthorized copying',
-        card_auth_note: 'Authenticated access for Members & ADMIN',
+        card_auth_note: 'Authenticated access for Members, Ambassadors & ADMIN',
         card_access_btn: 'Access Platform →',
         about_eyebrow: 'Concept & Purpose',
         about_title: 'A community of women. A network of power. A growth movement.',
@@ -419,6 +481,7 @@
         tab_crearis: 'Crearis Sales (API)',
         tab_admin: 'ADMIN Panel',
         auth_member_area: 'Member Area',
+        auth_ambassador_area: 'Ambassador Area',
         auth_admin_area: 'Admin Area'
       }
     };
@@ -556,7 +619,6 @@
       return `https://wa.me/${VIO_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     }
 
-    // Registo de violação / coima por cópia de imagem ou vídeo
     function registerMediaCopyPenalty(sourceType, detailText) {
       const actor = appState.currentUser;
       const incident = {
@@ -581,9 +643,8 @@
       );
     }
 
-    // Verifica se está há mais de 2 meses (60 dias) sem pagamento
     function isOverdueMoreThanTwoMonths(user) {
-      if (!user || user.role === 'admin') return false;
+      if (!user || canUserAdmin(user)) return false;
       if (user.paymentBlocked === true || user.subscriptionStatus === 'BLOQUEADA_2M') return true;
       const refDateStr = user.lastPaidAt || user.paidUntil || user.joinedAtIso;
       if (!refDateStr) return false;
@@ -594,7 +655,7 @@
     }
 
     const VIO_SYNC_SUBSCRIPTION_URL = 'https://vioapi.creariscoretech.com/api/circulo-excelencia/sincronizar-assinatura';
-    const VIO_SYNC_TOKEN = ''; // Não coloque token secreto em HTML público; envie via backend/automação
+    const VIO_SYNC_TOKEN = '';
 
     function formatWhatsAppForVio(phone) {
       const digits = normalizePhoneExtension(phone);
@@ -646,13 +707,12 @@
       });
     }
 
-    // Regista quem tentou entrar ou cadastrar e não efetivou + dispara/prepara e-mail e WhatsApp
     function trackUnfinishedAttempt({ eventType, name, email, phone, reason }) {
       const cleanEmail = (email || '').trim().toLowerCase();
       const cleanPhone = (phone || '').replace(/\D+/g, '');
       const lead = {
         id: 'lead-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        eventType, // 'LOGIN_FALHOU' | 'CADASTRO_NAO_EFETIVADO'
+        eventType,
         name: (name || (cleanEmail ? cleanEmail.split('@')[0] : 'Visitante')).trim(),
         email: cleanEmail,
         phone: cleanPhone,
@@ -695,6 +755,189 @@
 
     function buildFollowUpWhatsAppText(lead) {
       return `Olá ${lead.name}! Vimos que tentou ${lead.eventType === 'LOGIN_FALHOU' ? 'entrar na plataforma' : 'efetivar o cadastro'} no Círculo de Excelência. Precisa de ajuda para concluir o seu acesso?`;
+    }
+
+    // --- CALENDÁRIO POPOVER DATA & HORÁRIO (PARA ATIVIDADES, VÍDEOS, AO VIVO, PRODUTOS E INFOPRODUTOS) ---
+    let dateTimePickerState = {
+      activeTargetKey: null,
+      viewYear: 2026,
+      viewMonth: 11 // 0-indexed (11 = Dezembro 2026)
+    };
+
+    function parseScheduleString(rawVal) {
+      const str = String(rawVal || '').trim();
+      const dateMatch = str.match(/(\d{2}\/\d{2}\/\d{4})/);
+      const timeMatch = str.match(/(\d{1,2}:\d{2}(?:h)?|\d{1,2}h(?:\d{2})?)/i);
+      let dateStr = dateMatch ? dateMatch[1] : '';
+      let timeStr = timeMatch ? timeMatch[1].replace(/h/i, ':00').replace(/:00:00$/, ':00') : '19:00';
+      if (timeStr.length === 4 && timeStr.indexOf(':') === 1) timeStr = '0' + timeStr;
+      if (!/^\d{2}:\d{2}$/.test(timeStr)) timeStr = '19:00';
+      return { dateStr, timeStr };
+    }
+
+    function formatDateBrPt(year, month0, day) {
+      const dd = String(day).padStart(2, '0');
+      const mm = String(month0 + 1).padStart(2, '0');
+      return `${dd}/${mm}/${year}`;
+    }
+
+    function openDateTimePicker(targetKey, currentDateVal = '', currentTimeVal = '') {
+      dateTimePickerState.activeTargetKey = targetKey;
+      const parsed = parseScheduleString(currentDateVal);
+      if (parsed.dateStr) {
+        const parts = parsed.dateStr.split('/');
+        const d = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        const y = parseInt(parts[2], 10);
+        if (!Number.isNaN(y) && !Number.isNaN(m) && m >= 0 && m <= 11) {
+          dateTimePickerState.viewYear = y;
+          dateTimePickerState.viewMonth = m;
+        }
+      } else {
+        const now = new Date();
+        dateTimePickerState.viewYear = now.getFullYear();
+        dateTimePickerState.viewMonth = now.getMonth();
+      }
+      renderDateTimePopoverOnly(currentDateVal, currentTimeVal);
+    }
+
+    function closeDateTimePicker() {
+      dateTimePickerState.activeTargetKey = null;
+      const pop = document.getElementById('ce-dt-popover');
+      if (pop) pop.remove();
+    }
+
+    function stepPickerMonth(delta) {
+      let m = dateTimePickerState.viewMonth + delta;
+      let y = dateTimePickerState.viewYear;
+      while (m < 0) { m += 12; y -= 1; }
+      while (m > 11) { m -= 12; y += 1; }
+      dateTimePickerState.viewMonth = m;
+      dateTimePickerState.viewYear = y;
+      renderDateTimePopoverOnly();
+    }
+
+    function applyPickedDateAndTime(targetKey, dateStr, timeStr, combineIntoSingle = false, singleFieldName = 'date') {
+      const cleanDate = String(dateStr || '').trim();
+      const cleanTime = String(timeStr || '19:00').trim();
+      const container = document.querySelector(`[data-dt-group="${targetKey}"]`);
+      if (container) {
+        const dInput = container.querySelector('[data-dt-date-input]');
+        const tInput = container.querySelector('[data-dt-time-input]');
+        const sInput = container.querySelector(`[name="${singleFieldName}"]`);
+        if (dInput) dInput.value = cleanDate;
+        if (tInput) tInput.value = cleanTime;
+        if (sInput) {
+          sInput.value = combineIntoSingle ? (cleanDate ? `${cleanDate} • ${cleanTime}` : '') : cleanDate;
+        }
+      }
+      closeDateTimePicker();
+    }
+
+    function renderDateTimePopoverOnly(presetDate = '', presetTime = '') {
+      const key = dateTimePickerState.activeTargetKey;
+      if (!key) return;
+      const anchor = document.querySelector(`[data-dt-group="${key}"]`);
+      if (!anchor) return;
+
+      const existing = document.getElementById('ce-dt-popover');
+      if (existing) existing.remove();
+
+      const dInput = anchor.querySelector('[data-dt-date-input]');
+      const tInput = anchor.querySelector('[data-dt-time-input]');
+      const currentDate = (dInput ? dInput.value : presetDate) || '';
+      const currentTime = (tInput ? tInput.value : presetTime) || '19:00';
+      const combineSingle = anchor.getAttribute('data-dt-combine') === '1';
+      const singleFieldName = anchor.getAttribute('data-dt-single-name') || 'date';
+
+      const year = dateTimePickerState.viewYear;
+      const month = dateTimePickerState.viewMonth;
+      const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+      const firstDayWeek = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      let cellsHtml = '';
+      for (let i = 0; i < firstDayWeek; i++) {
+        cellsHtml += `<span></span>`;
+      }
+      for (let day = 1; day <= daysInMonth; day++) {
+        const formatted = formatDateBrPt(year, month, day);
+        const isSelected = currentDate === formatted;
+        cellsHtml += `
+          <button
+            type="button"
+            onclick="applyPickedDateAndTime('${key}', '${formatted}', document.getElementById('ce-pop-time-input').value, ${combineSingle}, '${singleFieldName}')"
+            class="w-7 h-7 rounded-lg text-[11px] font-bold transition-colors ${isSelected ? 'bg-bordo text-perola' : 'hover:bg-nude text-ameixa'}">
+            ${day}
+          </button>
+        `;
+      }
+
+      const pop = document.createElement('div');
+      pop.id = 'ce-dt-popover';
+      pop.className = 'fixed z-[120] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[310px] bg-white border border-champanhe rounded-2xl shadow-luxury p-4 text-ameixa animate-fade-in';
+      pop.innerHTML = `
+        <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-nude">
+          <span class="text-xs font-bold uppercase tracking-wider text-bordo">Calendário & Horário</span>
+          <button type="button" onclick="closeDateTimePicker()" class="text-xs font-bold text-ameixa/60 hover:text-bordo">✕</button>
+        </div>
+
+        <div class="flex items-center justify-between mb-2">
+          <button type="button" onclick="stepPickerMonth(-1)" class="px-2 py-1 rounded-lg bg-perola border border-nude-dark text-xs font-bold hover:bg-nude">‹</button>
+          <span class="text-xs font-bold text-bordo">${monthNames[month]} ${year}</span>
+          <button type="button" onclick="stepPickerMonth(1)" class="px-2 py-1 rounded-lg bg-perola border border-nude-dark text-xs font-bold hover:bg-nude">›</button>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-ameixa/60 mb-1">
+          <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center mb-3">
+          ${cellsHtml}
+        </div>
+
+        <div class="pt-2.5 border-t border-nude flex items-center justify-between gap-2">
+          <label class="text-[11px] font-bold text-ameixa">Horário:</label>
+          <input id="ce-pop-time-input" type="time" value="${escapeHtml(currentTime)}" class="px-2.5 py-1.5 rounded-xl bg-perola border border-nude-dark text-xs font-mono text-bordo" />
+          <button
+            type="button"
+            onclick="applyPickedDateAndTime('${key}', '${escapeHtml(currentDate || formatDateBrPt(year, month, 18))}', document.getElementById('ce-pop-time-input').value, ${combineSingle}, '${singleFieldName}')"
+            class="gold-btn px-3 py-1.5 rounded-xl text-[11px] font-bold">
+            Aplicar
+          </button>
+        </div>
+      `;
+      document.body.appendChild(pop);
+    }
+
+    function renderDateAndTimeInputs({ groupKey, dateName = 'date', timeName = 'time', dateValue = '', timeValue = '', datePlaceholder = 'Data (clique p/ calendário)', timePlaceholder = 'Horário', combineIntoSingle = false, required = false }) {
+      const parsed = parseScheduleString(dateValue);
+      const initialDate = dateValue.includes('•') ? parsed.dateStr : dateValue;
+      const initialTime = timeValue || (dateValue.includes('•') ? parsed.timeStr : '');
+      return `
+        <div data-dt-group="${groupKey}" data-dt-combine="${combineIntoSingle ? '1' : '0'}" data-dt-single-name="${escapeHtml(dateName)}" class="grid grid-cols-2 gap-2">
+          ${combineIntoSingle ? `<input type="hidden" name="${escapeHtml(dateName)}" value="${escapeHtml(dateValue)}" />` : ''}
+          <input
+            type="text"
+            ${combineIntoSingle ? '' : `name="${escapeHtml(dateName)}"`}
+            data-dt-date-input
+            readonly
+            ${required ? 'required' : ''}
+            value="${escapeHtml(initialDate)}"
+            placeholder="${escapeHtml(datePlaceholder)}"
+            onclick="openDateTimePicker('${groupKey}', this.value, this.parentElement.querySelector('[data-dt-time-input]')?.value || '')"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-xs sm:text-sm cursor-pointer"
+          />
+          <input
+            type="time"
+            name="${escapeHtml(timeName)}"
+            data-dt-time-input
+            value="${escapeHtml(initialTime)}"
+            placeholder="${escapeHtml(timePlaceholder)}"
+            onchange="if(this.closest('[data-dt-group]').getAttribute('data-dt-combine')==='1'){const d=this.closest('[data-dt-group]').querySelector('[data-dt-date-input]')?.value||'';const h=this.closest('[data-dt-group]').querySelector('[name=\'${escapeHtml(dateName)}\']');if(h&&d)h.value=d+' • '+this.value;}"
+            class="w-full px-3 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-xs sm:text-sm font-mono"
+          />
+        </div>
+      `;
     }
 
     const INITIAL_PLATFORM_DATA = {
@@ -754,6 +997,7 @@
           type: 'Reunião ao Vivo',
           host: 'Direção & Curadoria CE',
           scheduledAt: 'A definir pela ADM',
+          scheduledTime: '',
           streamUrl: '',
           notes: 'Sala de transmissão e reunião ao vivo para membros.'
         }
@@ -765,6 +1009,9 @@
           category: 'Infoproduto',
           priceEur: 25,
           pointsCost: 25,
+          releaseDate: '',
+          releaseTime: '',
+          pdfDoc: null,
           description: 'Guia prático e modelos para estruturar ofertas de alto valor.'
         },
         {
@@ -773,6 +1020,9 @@
           category: 'Produto',
           priceEur: 40,
           pointsCost: 40,
+          releaseDate: '',
+          releaseTime: '',
+          pdfDoc: null,
           description: 'Produto anunciado pelas administradoras resgatável com pontos acumulados (válidos por até 6 meses).'
         },
         {
@@ -781,7 +1031,10 @@
           category: 'Mentoria',
           priceEur: 120,
           pointsCost: 120,
+          releaseDate: '',
+          releaseTime: '',
           allowPartialAbatement: true,
+          pdfDoc: null,
           description: 'Use os seus pontos acumulados por até 6 meses (cada venda = 2 pontos) para abater parcial ou totalmente o valor desta mentoria.'
         }
       ],
@@ -795,18 +1048,95 @@
     let _lastServerUpdatedTs = 0;
     let _ceSyncTimer = null;
     let _isPushingState = false;
+    let _pushDebounceTimer = null;
+
+    function normalizeUserRecord(u, roomsList) {
+      if (!u || typeof u !== 'object') return null;
+      const roomIdsSource = Array.isArray(roomsList) && roomsList.length ? roomsList : INITIAL_PLATFORM_DATA.rooms;
+      const name = String(u.name || '').trim() || 'Membro';
+      const email = String(u.email || '').trim().toLowerCase();
+      let role = u.role === 'ambassador' ? 'ambassador' : (u.role === 'admin' ? 'admin' : 'member');
+      const admVerified = role === 'admin' && (isAuthorizedAdminIdentity(name) || isAuthorizedAdminIdentity(email) || Boolean(u.admVerified));
+      if (role === 'admin' && !admVerified) {
+        role = 'member';
+      }
+      const roomIds = Array.isArray(u.roomIds) ? Array.from(new Set(u.roomIds)) : [INITIAL_ROOM_ID];
+      if ((role === 'admin' || role === 'ambassador') && Array.isArray(roomIdsSource)) {
+        roomIdsSource.forEach((r) => {
+          if (r && r.id && !roomIds.includes(r.id)) roomIds.push(r.id);
+        });
+      }
+      return {
+        ...u,
+        name,
+        email,
+        phone: String(u.phone || '').trim(),
+        password: String(u.password || ''),
+        role,
+        admVerified,
+        specialty: String(u.specialty || 'Comunidade').trim(),
+        points: Math.max(0, Number(u.points) || 0),
+        pointsCode: String(u.pointsCode || generatePointsRefCode(email, u.phone || '')),
+        bio: String(u.bio || ''),
+        joinedAt: u.joinedAt || new Date().toLocaleDateString('pt-PT'),
+        joinedAtIso: u.joinedAtIso || new Date().toISOString(),
+        avatarInitials: u.avatarInitials || getInitials(name),
+        roomIds,
+        completedVideos: Array.isArray(u.completedVideos) ? u.completedVideos : [],
+        redeemedItems: Array.isArray(u.redeemedItems) ? u.redeemedItems : []
+      };
+    }
 
     function normalizePlatformData(raw) {
       const base = JSON.parse(JSON.stringify(INITIAL_PLATFORM_DATA));
       if (!raw || typeof raw !== 'object') return base;
+      const rooms = Array.isArray(raw.rooms) && raw.rooms.length
+        ? raw.rooms.map((r) => ({
+            ...r,
+            activities: Array.isArray(r.activities) ? r.activities.map((a) => ({
+              ...a,
+              date: String(a.date || ''),
+              time: String(a.time || ''),
+              pdfDoc: a.pdfDoc || null,
+              participantsConfirmed: Array.isArray(a.participantsConfirmed) ? a.participantsConfirmed : []
+            })) : []
+          }))
+        : base.rooms;
+      const users = Array.isArray(raw.users)
+        ? raw.users.map((u) => normalizeUserRecord(u, rooms)).filter(Boolean)
+        : [];
+      const videos = Array.isArray(raw.videos)
+        ? raw.videos.map((v) => ({
+            ...v,
+            roomId: String(v.roomId || 'all'),
+            roomName: String(v.roomName || ''),
+            scheduledDate: String(v.scheduledDate || ''),
+            scheduledTime: String(v.scheduledTime || '')
+          }))
+        : [];
+      const liveSessions = Array.isArray(raw.liveSessions)
+        ? raw.liveSessions.map((l) => ({
+            ...l,
+            scheduledAt: String(l.scheduledAt || ''),
+            scheduledTime: String(l.scheduledTime || '')
+          }))
+        : base.liveSessions;
+      const storeItems = Array.isArray(raw.storeItems)
+        ? raw.storeItems.map((it) => ({
+            ...it,
+            releaseDate: String(it.releaseDate || ''),
+            releaseTime: String(it.releaseTime || ''),
+            pdfDoc: it.pdfDoc || null
+          }))
+        : base.storeItems;
       return {
         ...base,
         ...raw,
-        users: Array.isArray(raw.users) ? raw.users : [],
-        rooms: Array.isArray(raw.rooms) && raw.rooms.length ? raw.rooms : base.rooms,
-        videos: Array.isArray(raw.videos) ? raw.videos : [],
-        liveSessions: Array.isArray(raw.liveSessions) ? raw.liveSessions : base.liveSessions,
-        storeItems: Array.isArray(raw.storeItems) ? raw.storeItems : base.storeItems,
+        users,
+        rooms,
+        videos,
+        liveSessions,
+        storeItems,
         salesLog: Array.isArray(raw.salesLog) ? raw.salesLog : [],
         messages: Array.isArray(raw.messages) ? raw.messages : [],
         unfinishedAttempts: Array.isArray(raw.unfinishedAttempts) ? raw.unfinishedAttempts : [],
@@ -819,7 +1149,7 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.rooms)) {
+          if (parsed && typeof parsed === 'object') {
             return normalizePlatformData(parsed);
           }
         }
@@ -829,14 +1159,49 @@
       return JSON.parse(JSON.stringify(INITIAL_PLATFORM_DATA));
     }
 
-    function saveState({ syncRemote = true } = {}) {
+    function persistSessionUser(user) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.data));
-      } catch (e) {
-        console.warn('Erro ao salvar localStorage:', e);
-      }
+        if (!user || !user.id) {
+          sessionStorage.removeItem(SESSION_STORAGE_KEY);
+          return;
+        }
+        sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+          id: user.id,
+          email: user.email || '',
+          activeTab: (typeof appState !== 'undefined' && appState.activeTab) || 'dashboard',
+          selectedRoomId: (typeof appState !== 'undefined' && appState.selectedRoomId) || INITIAL_ROOM_ID
+        }));
+      } catch (e) {}
+    }
 
-      if (!syncRemote) return;
+    function restoreSessionUser() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed) return;
+        const found = appState.data.users.find(
+          (u) => (parsed.id && u.id === parsed.id) || (parsed.email && u.email.toLowerCase() === String(parsed.email).toLowerCase())
+        );
+        if (found) {
+          appState.currentUser = found;
+          appState.view = 'app';
+          const requestedTab = parsed.activeTab || (canUserAdmin(found) ? 'admin' : 'dashboard');
+          if (requestedTab === 'crearis' && !canUserAdmin(found)) {
+            appState.activeTab = 'dashboard';
+          } else if (requestedTab === 'admin' && !canUserAdmin(found)) {
+            appState.activeTab = 'dashboard';
+          } else {
+            appState.activeTab = requestedTab;
+          }
+          if (parsed.selectedRoomId) {
+            appState.selectedRoomId = parsed.selectedRoomId;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function pushStateToSharedDbNow() {
       _isPushingState = true;
       fetch(CE_STATE_API_URL, {
         method: 'POST',
@@ -858,16 +1223,38 @@
         });
     }
 
+    function saveState({ syncRemote = true } = {}) {
+      try {
+        appState.data = normalizePlatformData(appState.data);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.data));
+        refreshCurrentUserReference();
+        if (appState.currentUser) {
+          persistSessionUser(appState.currentUser);
+        }
+      } catch (e) {
+        console.warn('Erro ao salvar localStorage:', e);
+      }
+
+      if (!syncRemote) return;
+      if (_pushDebounceTimer) clearTimeout(_pushDebounceTimer);
+      _pushDebounceTimer = setTimeout(() => {
+        pushStateToSharedDbNow();
+      }, 250);
+    }
+
     function refreshCurrentUserReference() {
       if (!appState.currentUser) return;
-      const found = appState.data.users.find((u) => u.id === appState.currentUser.id);
+      const found = appState.data.users.find((u) => u.id === appState.currentUser.id || (appState.currentUser.email && u.email.toLowerCase() === appState.currentUser.email.toLowerCase()));
       if (found) {
         appState.currentUser = found;
+        if (!canUserAdmin(found) && (appState.activeTab === 'crearis' || appState.activeTab === 'admin')) {
+          appState.activeTab = 'dashboard';
+        }
       }
     }
 
     async function pullSharedStateFromServer({ forceRender = false } = {}) {
-      if (_isPushingState) return;
+      if (_isPushingState || _pushDebounceTimer) return;
       try {
         const resp = await fetch(CE_STATE_API_URL, { cache: 'no-store' });
         if (!resp.ok) return;
@@ -923,13 +1310,14 @@
       data: loadState(),
       currentUser: null,
       locale: detectDeviceLocale(),
-      view: 'landing', // 'landing' | 'auth' | 'success' | 'privacy' | 'app'
+      view: 'landing',
       authPortal: 'member',
       authMode: 'login',
       registeredSuccessEmail: '',
-      activeTab: 'dashboard', // 'dashboard' | 'rooms' | 'videos' | 'live' | 'points' | 'chat' | 'profile' | 'privacy' | 'crearis' | 'admin'
+      activeTab: 'dashboard',
       selectedRoomId: INITIAL_ROOM_ID,
       selectedVideoId: '',
+      videoFilterRoomId: 'all',
       chatChannel: 'geral',
       mobileMenuOpen: false
     };
@@ -980,11 +1368,11 @@
     function escapeHtml(str) {
       if (!str) return '';
       return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, '');
     }
 
     function getInitials(name) {
@@ -1142,8 +1530,17 @@
     }
 
     function setActiveTab(tab) {
+      if ((tab === 'crearis' || tab === 'admin') && !canUserAdmin(appState.currentUser)) {
+        showToast('Acesso restrito às administradoras (CREARIS e Paula).', 'error');
+        appState.activeTab = 'dashboard';
+        render();
+        return;
+      }
       appState.activeTab = tab;
       appState.mobileMenuOpen = false;
+      if (appState.currentUser) {
+        persistSessionUser(appState.currentUser);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       render();
     }
@@ -1154,15 +1551,14 @@
         return;
       }
       appState.view = 'app';
-      appState.activeTab = tab;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      render();
+      setActiveTab(tab);
     }
 
     function handleRegister(e) {
       e.preventDefault();
       const form = e.target;
       const isAdminPortal = appState.authPortal === 'admin';
+      const isAmbassadorPortal = appState.authPortal === 'ambassador';
       const name = form.name.value.trim();
       const email = form.email.value.trim().toLowerCase();
       const phone = form.phone ? form.phone.value.trim() : '';
@@ -1194,10 +1590,49 @@
           showToast('Chave exclusiva de ADM inválida. Cadastro de administradora bloqueado.', 'error');
           return;
         }
+        if (!isAuthorizedAdminIdentity(name) && !isAuthorizedAdminIdentity(email)) {
+          trackUnfinishedAttempt({
+            eventType: 'CADASTRO_NAO_EFETIVADO',
+            name,
+            email,
+            phone,
+            reason: 'Acesso administrativo restrito à CREARIS e à Paula'
+          });
+          showToast('O acesso de administrador é restrito à CREARIS e à Paula.', 'error');
+          return;
+        }
+      }
+
+      if (isAmbassadorPortal) {
+        const ambCode = form.ambassadorCode ? form.ambassadorCode.value.trim() : '';
+        if (ambCode !== AMBASSADOR_INVITE_CODE) {
+          trackUnfinishedAttempt({
+            eventType: 'CADASTRO_NAO_EFETIVADO',
+            name,
+            email,
+            phone,
+            reason: 'Código de convite de Embaixadora inválido'
+          });
+          showToast('Código de convite de Embaixadora inválido.', 'error');
+          return;
+        }
       }
 
       const exists = appState.data.users.some(u => u.email.toLowerCase() === email);
       if (exists) {
+        if (isAmbassadorPortal) {
+          const existingUser = appState.data.users.find(u => u.email.toLowerCase() === email);
+          existingUser.role = 'ambassador';
+          existingUser.admVerified = false;
+          if (password) existingUser.password = password;
+          appState.data.rooms.forEach(r => {
+            if (!Array.isArray(existingUser.roomIds)) existingUser.roomIds = [];
+            if (!existingUser.roomIds.includes(r.id)) existingUser.roomIds.push(r.id);
+          });
+          saveState();
+          loginUser(existingUser);
+          return;
+        }
         trackUnfinishedAttempt({
           eventType: 'CADASTRO_NAO_EFETIVADO',
           name,
@@ -1214,13 +1649,16 @@
 
       const pointsCode = generatePointsRefCode(email, phone);
       const nowIso = new Date().toISOString();
-      const newUser = {
-        id: (isAdminPortal ? 'adm-' : 'usr-') + Date.now(),
+      const assignedRole = isAdminPortal ? 'admin' : (isAmbassadorPortal ? 'ambassador' : 'member');
+      const elevated = isAdminPortal || isAmbassadorPortal;
+      const newUser = normalizeUserRecord({
+        id: (isAdminPortal ? 'adm-' : (isAmbassadorPortal ? 'amb-' : 'usr-')) + Date.now(),
         name,
         email,
         phone,
         password,
-        role: isAdminPortal ? 'admin' : 'member',
+        role: assignedRole,
+        admVerified: isAdminPortal,
         specialty,
         points: 0,
         pointsCode,
@@ -1228,16 +1666,18 @@
         paymentBlocked: false,
         bio: isAdminPortal
           ? `Administradora autorizada do Círculo de Excelência (${specialty}).`
-          : `Membro do Círculo de Excelência (${specialty}). Cada venda gera ${POINTS_PER_SALE} pontos válidos por até ${MAX_POINTS_MONTHS} meses.`,
+          : (isAmbassadorPortal
+              ? `Embaixadora do Círculo de Excelência (${specialty}).`
+              : `Membro do Círculo de Excelência (${specialty}). Cada venda gera ${POINTS_PER_SALE} pontos válidos por até ${MAX_POINTS_MONTHS} meses.`),
         joinedAt: new Date().toLocaleDateString('pt-PT'),
         joinedAtIso: nowIso,
         avatarInitials: getInitials(name),
-        roomIds: isAdminPortal
+        roomIds: elevated
           ? appState.data.rooms.map(r => r.id)
           : [INITIAL_ROOM_ID],
         completedVideos: [],
         redeemedItems: []
-      };
+      }, appState.data.rooms);
 
       appState.data.users.push(newUser);
       saveState();
@@ -1251,6 +1691,11 @@
         return;
       }
 
+      if (isAmbassadorPortal) {
+        loginUser(newUser);
+        return;
+      }
+
       const checkoutUrl = `${STRIPE_PAYMENT_LINK}?prefilled_email=${encodeURIComponent(email)}`;
       showToast('Cadastro concluído! Direcionando para o pagamento...');
       window.location.href = checkoutUrl;
@@ -1260,38 +1705,65 @@
       e.preventDefault();
       const form = e.target;
       const isAdminPortal = appState.authPortal === 'admin';
+      const isAmbassadorPortal = appState.authPortal === 'ambassador';
       const email = form.email.value.trim().toLowerCase();
       const password = form.password.value.trim();
       const inviteCode = form.inviteCode ? form.inviteCode.value.trim() : '';
+      const ambassadorCode = form.ambassadorCode ? form.ambassadorCode.value.trim() : '';
 
-      if (isAdminPortal && inviteCode && inviteCode === ADMIN_INVITE_CODE) {
+      if (isAdminPortal) {
+        if (inviteCode !== ADMIN_INVITE_CODE) {
+          trackUnfinishedAttempt({
+            eventType: 'LOGIN_FALHOU',
+            email,
+            phone: '',
+            reason: 'Chave de acesso ADM inválida'
+          });
+          showToast('Chave de acesso ADM inválida. Use a chave exclusiva da CREARIS e Paula.', 'error');
+          return;
+        }
+
         let adminUser = appState.data.users.find(u => u.email.toLowerCase() === email);
+        const candidateName = adminUser ? adminUser.name : (email ? email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : '');
+        if (!isAuthorizedAdminIdentity(candidateName) && !isAuthorizedAdminIdentity(email)) {
+          trackUnfinishedAttempt({
+            eventType: 'LOGIN_FALHOU',
+            name: candidateName,
+            email,
+            phone: '',
+            reason: 'Acesso administrativo restrito à CREARIS e à Paula'
+          });
+          showToast('Acesso de administrador restrito à CREARIS e à Paula.', 'error');
+          return;
+        }
+
         const nowIso = new Date().toISOString();
         if (!adminUser) {
-          const fallbackName = email ? email.split('@')[0].replace(/[._-]+/g, ' ').replace(/ \w/g, c => c.toUpperCase()) : 'Administradora ADM';
-          adminUser = {
+          adminUser = normalizeUserRecord({
             id: 'adm-' + Date.now(),
-            name: fallbackName || 'Administradora ADM',
-            email: email || 'admin@comunidadecirculodeexcelencia.com',
+            name: candidateName || 'CREARIS / Paula',
+            email,
             phone: '',
             password: password || 'adm-chave-2026',
             role: 'admin',
+            admVerified: true,
             specialty: 'Administração & Curadoria',
             points: 0,
-            pointsCode: generatePointsRefCode(email || 'admin@comunidadecirculodeexcelencia.com'),
+            pointsCode: generatePointsRefCode(email),
             lastPaidAt: nowIso,
             paymentBlocked: false,
-            bio: 'Administradora autorizada do Círculo de Excelência via chave de acesso.',
+            bio: 'Administradora autorizada do Círculo de Excelência (CREARIS / Paula).',
             joinedAt: new Date().toLocaleDateString('pt-PT'),
             joinedAtIso: nowIso,
-            avatarInitials: getInitials(fallbackName || 'Administradora ADM'),
+            avatarInitials: getInitials(candidateName || 'CREARIS'),
             roomIds: appState.data.rooms.map(r => r.id),
             completedVideos: [],
             redeemedItems: []
-          };
+          }, appState.data.rooms);
           appState.data.users.push(adminUser);
         } else {
           adminUser.role = 'admin';
+          adminUser.admVerified = true;
           if (password) adminUser.password = password;
           appState.data.rooms.forEach(r => {
             if (!Array.isArray(adminUser.roomIds)) adminUser.roomIds = [];
@@ -1300,6 +1772,61 @@
         }
         saveState();
         loginUser(adminUser);
+        return;
+      }
+
+      if (isAmbassadorPortal && ambassadorCode) {
+        if (ambassadorCode !== AMBASSADOR_INVITE_CODE) {
+          trackUnfinishedAttempt({
+            eventType: 'LOGIN_FALHOU',
+            email,
+            phone: '',
+            reason: 'Código de convite de Embaixadora inválido'
+          });
+          showToast('Código de convite de Embaixadora inválido.', 'error');
+          return;
+        }
+
+        let ambUser = appState.data.users.find(u => u.email.toLowerCase() === email);
+        if (!ambUser) {
+          const nowIso = new Date().toISOString();
+          const fallbackName = email ? email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : 'Embaixadora';
+          ambUser = normalizeUserRecord({
+            id: 'amb-' + Date.now(),
+            name: fallbackName,
+            email,
+            phone: '',
+            password: password || 'amb-convite-2026',
+            role: 'ambassador',
+            admVerified: false,
+            specialty: 'Embaixadora da Comunidade',
+            points: 0,
+            pointsCode: generatePointsRefCode(email),
+            lastPaidAt: nowIso,
+            paymentBlocked: false,
+            bio: 'Embaixadora do Círculo de Excelência.',
+            joinedAt: new Date().toLocaleDateString('pt-PT'),
+            joinedAtIso: nowIso,
+            avatarInitials: getInitials(fallbackName),
+            roomIds: appState.data.rooms.map(r => r.id),
+            completedVideos: [],
+            redeemedItems: []
+          }, appState.data.rooms);
+          appState.data.users.push(ambUser);
+        } else {
+          if (password && ambUser.password && ambUser.password !== password) {
+            showToast('Senha incorreta para esta conta.', 'error');
+            return;
+          }
+          ambUser.role = 'ambassador';
+          ambUser.admVerified = false;
+          appState.data.rooms.forEach(r => {
+            if (!Array.isArray(ambUser.roomIds)) ambUser.roomIds = [];
+            if (!ambUser.roomIds.includes(r.id)) ambUser.roomIds.push(r.id);
+          });
+        }
+        saveState();
+        loginUser(ambUser);
         return;
       }
 
@@ -1314,29 +1841,17 @@
           phone: '',
           reason: 'E-mail ou senha incorretos / conta não encontrada'
         });
-        showToast(
-          isAdminPortal
-            ? 'E-mail ou senha incorretos, ou chave de acesso ADM inválida.'
-            : 'E-mail ou senha incorretos.',
-          'error'
-        );
+        showToast('E-mail ou senha incorretos.', 'error');
         return;
       }
 
-      if (isAdminPortal && user.role !== 'admin') {
-        trackUnfinishedAttempt({
-          eventType: 'LOGIN_FALHOU',
-          name: user.name,
-          email: user.email,
-          phone: user.phone || '',
-          reason: 'Tentou entrar no portal ADM sem permissão'
-        });
-        showToast('Esta conta não possui acesso de ADM. Use o Login de Membro.', 'error');
-        return;
-      }
-
-      if (!isAdminPortal && user.role === 'admin') {
+      if (canUserAdmin(user)) {
         showToast('Esta conta pertence ao ADM. Utilize o acesso exclusivo de ADM.', 'error');
+        return;
+      }
+
+      if (isAmbassadorPortal && !isAmbassador(user)) {
+        showToast('Esta conta ainda não está definida como Embaixadora. Insira o código de convite de Embaixadora ou solicite ao ADM.', 'error');
         return;
       }
 
@@ -1361,10 +1876,11 @@
     function loginUser(user) {
       appState.currentUser = user;
       appState.view = 'app';
-      appState.activeTab = user.role === 'admin' ? 'admin' : 'dashboard';
-      appState.selectedRoomId = user.role === 'admin' ? 'room-negocios' : INITIAL_ROOM_ID;
+      appState.activeTab = canUserAdmin(user) ? 'admin' : 'dashboard';
+      appState.selectedRoomId = (canUserAdmin(user) || isAmbassador(user)) ? 'room-negocios' : INITIAL_ROOM_ID;
       appState.registeredSuccessEmail = '';
-      if (user.role !== 'admin' && !isOverdueMoreThanTwoMonths(user)) {
+      persistSessionUser(user);
+      if (!canUserAdmin(user) && !isOverdueMoreThanTwoMonths(user)) {
         syncVioSubscriptionForUser(user, { active: true, days: 35 });
       }
       showToast(`Bem-vinda de volta, ${user.name}!`);
@@ -1375,11 +1891,11 @@
       appState.currentUser = null;
       appState.view = 'landing';
       appState.activeTab = 'dashboard';
+      persistSessionUser(null);
       showToast('Sessão encerrada com segurança.');
       render();
     }
 
-    // Processa venda real do Vio pelo extensor de ID (WhatsApp/código) e credita 2 pontos (válidos por até 6 meses)
     function processCrearisVioSaleWebhook(payload) {
       const data = payload || {};
       const externalSaleId = String(data.saleId || data.orderId || data.transaction_id || '').trim();
@@ -1510,7 +2026,10 @@
 
     function handleCrearisManualSyncTest(e) {
       e.preventDefault();
-      if (appState.currentUser?.role !== 'admin') return;
+      if (!canUserAdmin(appState.currentUser)) {
+        showToast('Acesso restrito às administradoras (CREARIS e Paula).', 'error');
+        return;
+      }
       const form = e.target;
       const res = window.receiveCrearisVioWebhook({
         saleId: form.saleId.value.trim(),
@@ -1569,16 +2088,31 @@
       render();
     }
 
-    function handleAdminAddStoreItem(e) {
+    async function handleAdminAddStoreItem(e) {
       e.preventDefault();
-      if (appState.currentUser?.role !== 'admin') return;
+      if (!canAnnounceProducts(appState.currentUser)) {
+        showToast('Sem permissão para anunciar produtos.', 'error');
+        return;
+      }
       const form = e.target;
       const title = form.title.value.trim();
       const category = form.category.value;
       const priceEur = Math.max(5, Number(form.priceEur.value) || 10);
+      const releaseDate = form.releaseDate ? form.releaseDate.value.trim() : '';
+      const releaseTime = form.releaseTime ? form.releaseTime.value.trim() : '';
       const description = form.description.value.trim();
 
       if (!title) return;
+
+      let pdfDoc = null;
+      if (form.pdfFile && form.pdfFile.files && form.pdfFile.files[0]) {
+        try {
+          pdfDoc = await readPdfFileAsDataUrl(form.pdfFile.files[0]);
+        } catch (err) {
+          showToast(err.message, 'error');
+          return;
+        }
+      }
 
       appState.data.storeItems.unshift({
         id: 'item-' + Date.now(),
@@ -1586,18 +2120,24 @@
         category,
         priceEur,
         pointsCost: priceEur,
+        releaseDate,
+        releaseTime,
         allowPartialAbatement: category === 'Mentoria',
-        description: description || 'Item disponível na plataforma do Círculo de Excelência.'
+        description: description || 'Item disponível na plataforma do Círculo de Excelência.',
+        pdfDoc
       });
 
       saveState();
       form.reset();
-      showToast(`"${title}" adicionado à loja/mentorias!`);
+      showToast(`"${title}" anunciado na plataforma!`);
       render();
     }
 
     function handleAdminDeleteStoreItem(itemId) {
-      if (appState.currentUser?.role !== 'admin') return;
+      if (!canUserAdmin(appState.currentUser)) {
+        showToast('Apenas administradoras podem excluir itens.', 'error');
+        return;
+      }
       appState.data.storeItems = appState.data.storeItems.filter(i => i.id !== itemId);
       saveState();
       showToast('Item removido.');
@@ -1605,7 +2145,7 @@
     }
 
     function renderAdminDeleteStoreItemButton(itemId) {
-      if (appState.currentUser?.role !== 'admin') return '';
+      if (!canUserAdmin(appState.currentUser)) return '';
       return `
         <button
           type="button"
@@ -1618,38 +2158,56 @@
 
     function handleAdminAddLiveSession(e) {
       e.preventDefault();
-      if (appState.currentUser?.role !== 'admin') return;
+      if (!appState.currentUser) {
+        navigateTo('auth', 'login', 'member');
+        return;
+      }
+      if (!canPublishLiveOrVideo(appState.currentUser)) {
+        showToast('Apenas Embaixadoras e Administradoras (CREARIS e Paula) podem publicar vídeos ou reuniões ao vivo.', 'error');
+        return;
+      }
       const form = e.target;
-      const title = form.title.value.trim();
-      const type = form.type.value;
-      const host = form.host.value.trim() || 'Administração CE';
-      const scheduledAt = form.scheduledAt.value.trim() || 'Ao Vivo Agora';
-      const streamUrl = form.streamUrl.value.trim();
-      const notes = form.notes.value.trim();
+      const title = (form.title && form.title.value ? form.title.value : '').trim();
+      const type = (form.type && form.type.value) ? form.type.value : 'Vídeo ao Vivo';
+      const host = (form.host && form.host.value ? form.host.value : '').trim() || appState.currentUser.name || 'Administração CE';
+      const rawDate = (form.scheduledAt && form.scheduledAt.value ? form.scheduledAt.value : '').trim();
+      const rawTime = (form.time && form.time.value ? form.time.value : '').trim();
+      const scheduledAt = rawDate || (rawTime ? `Hoje • ${rawTime}` : 'Ao Vivo Agora');
+      const streamUrl = (form.streamUrl && form.streamUrl.value ? form.streamUrl.value : '').trim();
+      const notes = (form.notes && form.notes.value ? form.notes.value : '').trim();
 
       if (!title) {
         showToast('Informe o título do vídeo ou reunião ao vivo.', 'error');
         return;
       }
 
+      if (!Array.isArray(appState.data.liveSessions)) {
+        appState.data.liveSessions = [];
+      }
+
       appState.data.liveSessions.unshift({
-        id: 'live-' + Date.now(),
+        id: 'live-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
         title,
         type,
         host,
         scheduledAt,
+        scheduledTime: rawTime,
         streamUrl,
-        notes: notes || 'Transmissão / reunião ao vivo para a comunidade.'
+        notes: notes || 'Transmissão / reunião ao vivo para a comunidade.',
+        createdBy: appState.currentUser.name
       });
 
       saveState();
       form.reset();
-      showToast(`${type} publicada na rota Ao Vivo!`);
+      showToast(`${type} "${title}" publicada e ativa na aba Ao Vivo!`);
       render();
     }
 
     function handleAdminDeleteLiveSession(liveId) {
-      if (appState.currentUser?.role !== 'admin') return;
+      if (!canPublishLiveOrVideo(appState.currentUser)) {
+        showToast('Apenas Embaixadoras e Administradoras podem remover transmissões ao vivo.', 'error');
+        return;
+      }
       appState.data.liveSessions = appState.data.liveSessions.filter(l => l.id !== liveId);
       saveState();
       showToast('Transmissão/reunião ao vivo removida.');
@@ -1657,7 +2215,10 @@
     }
 
     function handleAdminRemoveMember(targetUserId) {
-      if (appState.currentUser?.role !== 'admin') return;
+      if (!canUserAdmin(appState.currentUser)) {
+        showToast('Acesso restrito às administradoras (CREARIS e Paula).', 'error');
+        return;
+      }
       if (targetUserId === appState.currentUser.id) {
         showToast('Não é possível remover a sua própria conta ADM.', 'error');
         return;
@@ -1670,7 +2231,10 @@
     }
 
     function handleAdminTogglePaymentOverdue(targetUserId) {
-      if (appState.currentUser?.role !== 'admin') return;
+      if (!canUserAdmin(appState.currentUser)) {
+        showToast('Acesso restrito às administradoras (CREARIS e Paula).', 'error');
+        return;
+      }
       const target = appState.data.users.find(u => u.id === targetUserId);
       if (!target) return;
 
@@ -1692,7 +2256,10 @@
     }
 
     function handleAdminDeleteActivity(roomId, activityId) {
-      if (appState.currentUser?.role !== 'admin') return;
+      if (!canManageRoomsOrActivities(appState.currentUser)) {
+        showToast('Sem permissão para remover atividades.', 'error');
+        return;
+      }
       const room = appState.data.rooms.find(r => r.id === roomId);
       if (!room) return;
       room.activities = room.activities.filter(a => a.id !== activityId);
@@ -1702,7 +2269,10 @@
     }
 
     function handleAdminDeleteVideo(videoId) {
-      if (appState.currentUser?.role !== 'admin') return;
+      if (!canPublishLiveOrVideo(appState.currentUser)) {
+        showToast('Sem permissão para remover vídeos.', 'error');
+        return;
+      }
       appState.data.videos = appState.data.videos.filter(v => v.id !== videoId);
       if (appState.selectedVideoId === videoId) {
         appState.selectedVideoId = appState.data.videos[0]?.id || '';
@@ -1712,27 +2282,43 @@
       render();
     }
 
-    function toggleUserAdminRole(targetUserId) {
-      if (appState.currentUser?.role !== 'admin') {
-        showToast('Apenas administradoras podem alterar perfis.', 'error');
+    function setUserRoleFromAdmin(targetUserId, newRole) {
+      if (!canUserAdmin(appState.currentUser)) {
+        showToast('Apenas administradoras (CREARIS e Paula) podem alterar perfis.', 'error');
         return;
       }
       const user = appState.data.users.find(u => u.id === targetUserId);
       if (!user) return;
 
-      if (user.id === appState.currentUser.id) {
+      if (user.id === appState.currentUser.id && newRole !== 'admin') {
         showToast('Não é possível remover o próprio acesso de ADM aqui.', 'error');
         return;
       }
 
-      user.role = user.role === 'admin' ? 'member' : 'admin';
-      if (user.role === 'admin') {
+      if (newRole === 'admin') {
+        if (!isAuthorizedAdminIdentity(user.name) && !isAuthorizedAdminIdentity(user.email)) {
+          showToast('O acesso de administrador é restrito à CREARIS e à Paula.', 'error');
+          return;
+        }
+        user.role = 'admin';
+        user.admVerified = true;
+      } else if (newRole === 'ambassador') {
+        user.role = 'ambassador';
+        user.admVerified = false;
+      } else {
+        user.role = 'member';
+        user.admVerified = false;
+      }
+
+      if (user.role === 'admin' || user.role === 'ambassador') {
         appState.data.rooms.forEach(r => {
+          if (!Array.isArray(user.roomIds)) user.roomIds = [];
           if (!user.roomIds.includes(r.id)) user.roomIds.push(r.id);
         });
       }
+
       saveState();
-      showToast(`${user.name} agora possui perfil ${user.role === 'admin' ? 'ADM' : 'MEMBRO'}.`);
+      showToast(`${user.name} agora possui perfil ${getRoleLabel(user)}.`);
       render();
     }
 
@@ -1742,15 +2328,15 @@
       const room = appState.data.rooms.find(r => r.id === roomId);
       if (!user || !room) return;
 
-      const isAdminActor = appState.currentUser?.role === 'admin';
-      if (!isAdminActor && !user.roomIds.includes(roomId) && roomId !== INITIAL_ROOM_ID) {
+      const isElevatedActor = canManageRoomsOrActivities(appState.currentUser);
+      if (!isElevatedActor && !user.roomIds.includes(roomId) && roomId !== INITIAL_ROOM_ID) {
         showToast(`A "${room.name}" é liberada pelas ADMs.`, 'error');
         return;
       }
 
       const idx = user.roomIds.indexOf(roomId);
       if (idx > -1) {
-        if (roomId === INITIAL_ROOM_ID && user.role !== 'admin') {
+        if (roomId === INITIAL_ROOM_ID && !canManageRoomsOrActivities(user)) {
           showToast('A Sala de Treinamento permanece liberada no início.', 'error');
           return;
         }
@@ -1843,11 +2429,20 @@
 
     function handleAdminAddVideo(e) {
       e.preventDefault();
+      if (!canPublishLiveOrVideo(appState.currentUser)) {
+        showToast('Apenas Embaixadoras e Administradoras podem publicar vídeos.', 'error');
+        return;
+      }
       const form = e.target;
       const title = form.title.value.trim();
       const category = form.category.value.trim();
+      const roomId = (form.roomId && form.roomId.value) ? form.roomId.value : 'all';
+      const targetRoom = appState.data.rooms.find(r => r.id === roomId);
+      const roomName = roomId === 'all' ? 'Todas as Salas' : (targetRoom ? targetRoom.name : 'Sala');
       const mentor = form.mentor.value.trim() || 'Mentoria Oficial CE';
       const duration = form.duration.value.trim() || '30:00';
+      const scheduledDate = form.scheduledDate ? form.scheduledDate.value.trim() : '';
+      const scheduledTime = form.time ? form.time.value.trim() : '';
       const videoUrl = form.videoUrl.value.trim();
       const description = form.description.value.trim();
 
@@ -1860,8 +2455,12 @@
         id: 'vid-' + Date.now(),
         title,
         category,
+        roomId,
+        roomName,
         mentor,
         duration,
+        scheduledDate,
+        scheduledTime,
         description: description || 'Treinamento exclusivo da comunidade Círculo de Excelência.',
         videoUrl,
         addedAt: new Date().toLocaleDateString('pt-PT')
@@ -1871,12 +2470,16 @@
       appState.selectedVideoId = newVideo.id;
       saveState();
       form.reset();
-      showToast('Novo treinamento com link direto publicado na biblioteca!');
+      showToast(`Vídeo publicado para "${roomName}" na biblioteca!`);
       render();
     }
 
     function handleAdminAddRoom(e) {
       e.preventDefault();
+      if (!canManageRoomsOrActivities(appState.currentUser)) {
+        showToast('Apenas Embaixadoras e Administradoras podem criar novas salas.', 'error');
+        return;
+      }
       const form = e.target;
       const name = form.name.value.trim();
       const tag = form.tag.value.trim() || 'Exclusivo';
@@ -1905,12 +2508,17 @@
       render();
     }
 
-    function handleAdminAddActivity(e) {
+    async function handleAdminAddActivity(e) {
       e.preventDefault();
+      if (!canManageRoomsOrActivities(appState.currentUser)) {
+        showToast('Apenas Embaixadoras e Administradoras podem publicar atividades.', 'error');
+        return;
+      }
       const form = e.target;
       const roomId = form.roomId.value;
       const title = form.title.value.trim();
       const date = form.date.value.trim() || 'Em breve';
+      const time = form.time ? form.time.value.trim() : '';
       const description = form.description.value.trim();
 
       const room = appState.data.rooms.find(r => r.id === roomId);
@@ -1919,11 +2527,23 @@
         return;
       }
 
+      let pdfDoc = null;
+      if (form.pdfFile && form.pdfFile.files && form.pdfFile.files[0]) {
+        try {
+          pdfDoc = await readPdfFileAsDataUrl(form.pdfFile.files[0]);
+        } catch (err) {
+          showToast(err.message, 'error');
+          return;
+        }
+      }
+
       room.activities.unshift({
         id: 'act-' + Date.now(),
         title,
         date,
+        time,
         description: description || 'Atividade prática da comunidade.',
+        pdfDoc,
         participantsConfirmed: []
       });
 
@@ -1947,41 +2567,112 @@
       }
     });
 
+    let landingMenuOpen = false;
+
+    function toggleLandingMenu(e) {
+      if (e) e.stopPropagation();
+      landingMenuOpen = !landingMenuOpen;
+      render();
+    }
+
+    function closeLandingMenu() {
+      if (!landingMenuOpen) return;
+      landingMenuOpen = false;
+      render();
+    }
+
+    document.addEventListener('click', (e) => {
+      if (landingMenuOpen && !e.target.closest('#landing-more-menu-wrap')) {
+        closeLandingMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && landingMenuOpen) {
+        closeLandingMenu();
+      }
+    });
+
     function renderLandingPage() {
       return `
         <header class="sticky top-0 z-50 bg-perola/95 backdrop-blur border-b border-nude-dark text-ameixa">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
-            <a href="#inicio" class="flex items-center gap-3 shrink-0">
-              ${renderMonogramSVG('w-11 h-11')}
-              <div>
-                <span class="block font-editorial text-lg sm:text-xl tracking-[0.14em] text-bordo font-semibold leading-none">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <a href="#inicio" class="flex items-center gap-3 shrink-0 min-w-0">
+              ${renderMonogramSVG('w-10 h-10')}
+              <div class="min-w-0">
+                <span class="block font-editorial text-base sm:text-lg tracking-[0.12em] text-bordo font-semibold leading-none whitespace-nowrap">
                   CÍRCULO DE EXCELÊNCIA
                 </span>
-                <span class="block text-[10px] tracking-[0.2em] uppercase text-ameixa/70 mt-1">
+                <span class="block text-[10px] tracking-[0.18em] uppercase text-ameixa/70 mt-1 whitespace-nowrap">
                   ${t('brand_subtitle')}
                 </span>
               </div>
             </a>
 
-            <nav class="hidden xl:flex items-center gap-6 text-xs sm:text-sm font-medium text-ameixa/85">
+            <nav class="hidden xl:flex items-center gap-5 text-xs font-medium text-ameixa/85">
               <a href="#inicio" class="hover:text-bordo transition-colors whitespace-nowrap">${t('nav_home')}</a>
               <a href="#sobre-nos" class="hover:text-bordo transition-colors whitespace-nowrap">${t('nav_about')}</a>
               <a href="#a-comunidade" class="hover:text-bordo transition-colors whitespace-nowrap">${t('nav_community')}</a>
               <a href="#salas-mentorias" class="hover:text-bordo transition-colors whitespace-nowrap">${t('nav_rooms')}</a>
-              <button type="button" onclick="navigateTo('privacy')" class="hover:text-bordo transition-colors whitespace-nowrap">${t('nav_privacy')}</button>
             </nav>
 
             <div class="flex items-center gap-2 shrink-0">
-              ${renderLocaleSelector(false)}
-              <button onclick="navigateTo('auth', 'login', 'member')" class="px-4 py-2 rounded-full text-xs font-semibold border border-nude-dark bg-white text-ameixa hover:border-bordo transition-colors">
+              <button type="button" onclick="navigateTo('auth', 'login', 'member')" class="px-3.5 py-2 rounded-full text-xs font-semibold border border-nude-dark bg-white text-ameixa hover:border-bordo transition-colors whitespace-nowrap">
                 ${t('btn_login')}
               </button>
-              <button onclick="navigateTo('auth', 'register', 'member')" class="bg-bordo hover:bg-bordo-light text-perola px-4 py-2.5 rounded-full text-xs font-bold transition-colors">
+              <button type="button" onclick="navigateTo('auth', 'register', 'member')" class="bg-bordo hover:bg-bordo-light text-perola px-4 py-2 rounded-full text-xs font-bold transition-colors whitespace-nowrap">
                 ${t('btn_join')}
               </button>
-              <button onclick="navigateTo('auth', 'login', 'admin')" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border border-champanhe/60 text-bordo hover:bg-nude transition-colors">
-                <i data-lucide="shield" class="w-3.5 h-3.5"></i> ${t('btn_adm')}
-              </button>
+
+              <div id="landing-more-menu-wrap" class="relative">
+                <button
+                  type="button"
+                  aria-expanded="${landingMenuOpen ? 'true' : 'false'}"
+                  aria-controls="landing-more-menu"
+                  onclick="toggleLandingMenu(event)"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border border-champanhe/70 bg-nude/80 text-bordo hover:bg-nude transition-colors whitespace-nowrap">
+                  <i data-lucide="${landingMenuOpen ? 'x' : 'sliders-horizontal'}" class="w-3.5 h-3.5"></i>
+                  <span>Menu / Acesso</span>
+                </button>
+
+                ${landingMenuOpen ? `
+                  <div
+                    id="landing-more-menu"
+                    class="absolute right-0 mt-2 w-64 rounded-2xl bg-white border border-champanhe/60 shadow-luxury p-3 space-y-2 z-50 animate-fade-in">
+                    <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-champanhe-dark">
+                      Portais & Navegação
+                    </div>
+                    <button
+                      type="button"
+                      onclick="closeLandingMenu(); navigateTo('auth', 'login', 'ambassador');"
+                      class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-ameixa hover:bg-perola text-left">
+                      <span>Embaixadoras</span>
+                      <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-bordo"></i>
+                    </button>
+                    <button
+                      type="button"
+                      onclick="closeLandingMenu(); navigateTo('auth', 'login', 'admin');"
+                      class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-ameixa hover:bg-perola text-left">
+                      <span class="inline-flex items-center gap-1.5">
+                        <i data-lucide="shield" class="w-3.5 h-3.5 text-bordo"></i> ${t('btn_adm')}
+                      </span>
+                      <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-bordo"></i>
+                    </button>
+                    <button
+                      type="button"
+                      onclick="closeLandingMenu(); navigateTo('privacy');"
+                      class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-ameixa hover:bg-perola text-left">
+                      <span>${t('nav_privacy')}</span>
+                      <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-bordo"></i>
+                    </button>
+
+                    <div class="pt-2 mt-1 border-t border-nude flex items-center justify-between px-2">
+                      <span class="text-[11px] font-semibold text-ameixa/75">Idioma</span>
+                      ${renderLocaleSelector(false)}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
             </div>
           </div>
         </header>
@@ -2158,6 +2849,9 @@
               <button onclick="navigateTo('privacy')" class="text-champanhe-light hover:text-champanhe underline">
                 ${t('footer_privacy')}
               </button>
+              <button onclick="navigateTo('auth', 'login', 'ambassador')" class="text-champanhe-light/80 hover:text-champanhe underline">
+                Acesso Embaixadoras
+              </button>
               <button onclick="navigateTo('auth', 'login', 'admin')" class="text-champanhe-light/80 hover:text-champanhe underline">
                 ${t('footer_adm')}
               </button>
@@ -2204,6 +2898,7 @@
 
     function renderAuthPage() {
       const isAdminPortal = appState.authPortal === 'admin';
+      const isAmbassadorPortal = appState.authPortal === 'ambassador';
       const isRegister = appState.authMode === 'register';
       const defaultLoginEmail = appState.registeredSuccessEmail
         || localStorage.getItem('ce_last_registered_email')
@@ -2235,31 +2930,40 @@
               <div class="lg:col-span-5 gold-arc-bg text-perola rounded-3xl p-7 border border-champanhe/35 shadow-luxury space-y-6">
                 <div>
                   <p class="text-xs uppercase tracking-widest text-champanhe font-bold mb-2">
-                    ${isAdminPortal ? 'Portal Exclusivo da Administração' : 'Acesso à Plataforma'}
+                    ${isAdminPortal ? 'Portal Exclusivo da Administração' : (isAmbassadorPortal ? 'Portal de Embaixadoras' : 'Acesso à Plataforma')}
                   </p>
                   <h1 class="font-editorial text-3xl sm:text-4xl font-semibold leading-tight">
                     ${isAdminPortal
                       ? 'Cadastro e login exclusivos de <span class="gold-gradient-text italic">ADM</span>.'
-                      : 'Inicie a sua jornada de <span class="gold-gradient-text italic">excelência</span>.'}
+                      : (isAmbassadorPortal
+                          ? 'Acesso e convite direto de <span class="gold-gradient-text italic">Embaixadora</span>.'
+                          : 'Inicie a sua jornada de <span class="gold-gradient-text italic">excelência</span>.')}
                   </h1>
                   <p class="text-sm text-nude/80 mt-3 leading-relaxed">
                     ${isAdminPortal
-                      ? 'O cadastro de ADM exige chave de convite exclusiva e o login só autentica contas administrativas.'
-                      : 'Cada venda gera 2 pontos válidos por até 6 meses para crédito em produtos, infoprodutos ou mentorias da plataforma. Contas com mais de 2 meses sem pagamento têm o login bloqueado.'}
+                      ? 'Acesso administrativo restrito à CREARIS e à Paula mediante chave exclusiva de administração.'
+                      : (isAmbassadorPortal
+                          ? 'Embaixadoras podem entrar com conta promovida pelo ADM ou usar o código de convite direto de Embaixadora.'
+                          : 'Cada venda gera 2 pontos válidos por até 6 meses para crédito em produtos, infoprodutos ou mentorias da plataforma. Contas com mais de 2 meses sem pagamento têm o login bloqueado.')}
                   </p>
                 </div>
 
                 <div class="pt-4 border-t border-champanhe/25 space-y-2">
                   <p class="text-xs uppercase tracking-widest text-champanhe-light font-semibold">Selecionar Portal</p>
-                  <div class="grid grid-cols-2 gap-2">
+                  <div class="grid grid-cols-3 gap-2">
                     <button
                       onclick="appState.authPortal = 'member'; appState.authMode = 'login'; render();"
-                      class="py-2.5 px-3 rounded-xl text-xs font-bold border transition-colors ${!isAdminPortal ? 'bg-champanhe text-ameixa border-champanhe' : 'bg-white/5 text-perola border-champanhe/30 hover:bg-white/10'}">
-                      Portal Membro
+                      class="py-2.5 px-2 rounded-xl text-xs font-bold border transition-colors ${!isAdminPortal && !isAmbassadorPortal ? 'bg-champanhe text-ameixa border-champanhe' : 'bg-white/5 text-perola border-champanhe/30 hover:bg-white/10'}">
+                      Membro
+                    </button>
+                    <button
+                      onclick="appState.authPortal = 'ambassador'; appState.authMode = 'login'; render();"
+                      class="py-2.5 px-2 rounded-xl text-xs font-bold border transition-colors ${isAmbassadorPortal ? 'bg-champanhe text-ameixa border-champanhe' : 'bg-white/5 text-perola border-champanhe/30 hover:bg-white/10'}">
+                      Embaixadoras
                     </button>
                     <button
                       onclick="appState.authPortal = 'admin'; appState.authMode = 'login'; render();"
-                      class="py-2.5 px-3 rounded-xl text-xs font-bold border transition-colors ${isAdminPortal ? 'bg-champanhe text-ameixa border-champanhe' : 'bg-white/5 text-perola border-champanhe/30 hover:bg-white/10'}">
+                      class="py-2.5 px-2 rounded-xl text-xs font-bold border transition-colors ${isAdminPortal ? 'bg-champanhe text-ameixa border-champanhe' : 'bg-white/5 text-perola border-champanhe/30 hover:bg-white/10'}">
                       Portal ADM
                     </button>
                   </div>
@@ -2271,12 +2975,12 @@
                   <button
                     onclick="appState.authMode = 'login'; render();"
                     class="flex-1 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${!isRegister ? 'bg-bordo text-perola shadow-sm' : 'text-ameixa/75 hover:text-bordo'}">
-                    ${isAdminPortal ? 'Login Exclusivo ADM' : 'Login'}
+                    ${isAdminPortal ? 'Login Exclusivo ADM' : (isAmbassadorPortal ? 'Login / Convite Embaixadora' : 'Login')}
                   </button>
                   <button
                     onclick="appState.authMode = 'register'; render();"
                     class="flex-1 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${isRegister ? 'bg-bordo text-perola shadow-sm' : 'text-ameixa/75 hover:text-bordo'}">
-                    ${isAdminPortal ? 'Cadastro Exclusivo ADM' : 'Cadastro'}
+                    ${isAdminPortal ? 'Cadastro Exclusivo ADM' : (isAmbassadorPortal ? 'Cadastro Convite Embaixadora' : 'Cadastro')}
                   </button>
                 </div>
 
@@ -2284,24 +2988,26 @@
                   <form onsubmit="handleRegister(event)" class="space-y-4">
                     <div>
                       <h2 class="font-editorial text-3xl text-bordo font-semibold">
-                        ${isAdminPortal ? 'Cadastro Exclusivo de ADM' : 'Criar Conta de Membro'}
+                        ${isAdminPortal ? 'Cadastro Exclusivo de ADM' : (isAmbassadorPortal ? 'Cadastro Direto de Embaixadora' : 'Criar Conta de Membro')}
                       </h2>
                       <p class="text-xs sm:text-sm text-ameixa/70 mt-1">
                         ${isAdminPortal
-                          ? 'Requer chave de convite exclusiva da administração para criar uma conta ADM.'
-                          : 'Adesão da comunidade: <strong class="text-bordo">30 € / mês</strong>. Sem necessidade de IBAN no cadastro.'}
+                          ? 'Restrito à CREARIS e à Paula com chave exclusiva de convite ADM.'
+                          : (isAmbassadorPortal
+                              ? 'Acesso direto de Embaixadora mediante código de convite válido ou promoção feita pelo ADM.'
+                              : 'Adesão da comunidade: <strong class="text-bordo">30 € / mês</strong>. Sem necessidade de IBAN no cadastro.')}
                       </p>
                     </div>
 
                     <div>
                       <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Nome Completo</label>
-                      <input type="text" name="name" required placeholder="${isAdminPortal ? 'Ex.: Diretora Executiva' : 'Ex.: Ana Paula Costa'}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                      <input type="text" name="name" required placeholder="${isAdminPortal ? 'Ex.: CREARIS ou Paula' : 'Ex.: Ana Paula Costa'}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
                     </div>
 
                     <div class="grid sm:grid-cols-2 gap-4">
                       <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">E-mail</label>
-                        <input type="email" name="email" required placeholder="${isAdminPortal ? 'direcao@comunidadecirculodeexcelencia.com' : 'ana@empresa.com'}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                        <input type="email" name="email" required placeholder="${isAdminPortal ? 'paula@comunidadecirculodeexcelencia.com' : 'ana@empresa.com'}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
                       </div>
                       <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">WhatsApp (gerará o seu ID exclusivo Vio)</label>
@@ -2311,8 +3017,15 @@
 
                     <div>
                       <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Área / Cargo</label>
-                      <input type="text" name="specialty" required placeholder="${isAdminPortal ? 'Gestão & Curadoria' : 'Ex.: Empresária / Advogada'}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                      <input type="text" name="specialty" required placeholder="${isAdminPortal ? 'Gestão & Curadoria' : (isAmbassadorPortal ? 'Embaixadora Regional / Temática' : 'Ex.: Empresária / Advogada')}" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
                     </div>
+
+                    ${isAmbassadorPortal ? `
+                      <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Código de Convite Direto de Embaixadora</label>
+                        <input type="password" name="ambassadorCode" required placeholder="Insira o código de convite da Embaixadora" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-champanhe/60 focus:outline-none focus:border-bordo text-sm" />
+                      </div>
+                    ` : ''}
 
                     ${isAdminPortal ? `
                       <div>
@@ -2327,19 +3040,21 @@
                     </div>
 
                     <button type="submit" class="gold-btn w-full py-3.5 rounded-xl text-xs font-bold uppercase tracking-widest">
-                      ${isAdminPortal ? 'Concluir Cadastro Exclusivo de ADM' : 'Concluir Cadastro e Ir para Pagamento'}
+                      ${isAdminPortal ? 'Concluir Cadastro Exclusivo de ADM' : (isAmbassadorPortal ? 'Entrar como Embaixadora com Convite' : 'Concluir Cadastro e Ir para Pagamento')}
                     </button>
                   </form>
                 ` : `
                   <form onsubmit="handleLogin(event)" autocomplete="off" class="space-y-4">
                     <div>
                       <h2 class="font-editorial text-3xl text-bordo font-semibold">
-                        ${isAdminPortal ? 'Login Exclusivo de ADM' : 'Entrar na Comunidade'}
+                        ${isAdminPortal ? 'Login Exclusivo de ADM' : (isAmbassadorPortal ? 'Acesso de Embaixadora' : 'Entrar na Comunidade')}
                       </h2>
                       <p class="text-xs sm:text-sm text-ameixa/70 mt-1">
                         ${isAdminPortal
-                          ? 'Acesso autenticado exclusivamente para contas com perfil de administradora.'
-                          : 'Acesse com o seu e-mail e senha cadastrados.'}
+                          ? 'Acesso autenticado exclusivamente para CREARIS e Paula.'
+                          : (isAmbassadorPortal
+                              ? 'Entre com o seu e-mail e senha já promovidos pelo ADM ou informe o código de convite direto de Embaixadora.'
+                              : 'Acesse com o seu e-mail e senha cadastrados.')}
                       </p>
                     </div>
 
@@ -2349,19 +3064,26 @@
                     </div>
 
                     <div>
-                      <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Senha ${isAdminPortal ? '(opcional se usar a chave de acesso)' : ''}</label>
-                      <input type="password" name="password" ${isAdminPortal ? '' : 'required'} placeholder="Digite a sua senha" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
+                      <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Senha ${isAdminPortal || isAmbassadorPortal ? '(opcional se usar código válido)' : ''}</label>
+                      <input type="password" name="password" ${isAdminPortal || isAmbassadorPortal ? '' : 'required'} placeholder="Digite a sua senha" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-nude-dark focus:outline-none focus:border-bordo text-sm" />
                     </div>
+
+                    ${isAmbassadorPortal ? `
+                      <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Código de Convite Direto de Embaixadora (Opcional se já promovida pelo ADM)</label>
+                        <input type="password" name="ambassadorCode" placeholder="Insira o código de convite da Embaixadora" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-champanhe/60 focus:outline-none focus:border-bordo text-sm" />
+                      </div>
+                    ` : ''}
 
                     ${isAdminPortal ? `
                       <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-ameixa mb-1.5">Chave de Acesso ADM</label>
-                        <input type="password" name="inviteCode" placeholder="Ex.: CREARIS-ADM-2026" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-champanhe/60 focus:outline-none focus:border-bordo text-sm" />
+                        <input type="password" name="inviteCode" required placeholder="Insira a chave exclusiva ADM" class="w-full px-4 py-2.5 rounded-xl bg-perola border border-champanhe/60 focus:outline-none focus:border-bordo text-sm" />
                       </div>
                     ` : ''}
 
                     <button type="submit" class="gold-btn w-full py-3.5 rounded-xl text-xs font-bold uppercase tracking-widest">
-                      ${isAdminPortal ? 'Entrar no Painel Exclusivo ADM' : 'Entrar na Plataforma'}
+                      ${isAdminPortal ? 'Entrar no Painel Exclusivo ADM' : (isAmbassadorPortal ? 'Entrar na Área de Embaixadora' : 'Entrar na Plataforma')}
                     </button>
                   </form>
                 `}
@@ -2510,7 +3232,12 @@
       const user = appState.currentUser;
       if (!user) return renderAuthPage();
 
-      const isAdmin = user.role === 'admin';
+      const isAdmin = canUserAdmin(user);
+      const isAmb = isAmbassador(user);
+      const canLiveOrVideo = canPublishLiveOrVideo(user);
+      const canRoomsOrAct = canManageRoomsOrActivities(user);
+      const canProducts = canAnnounceProducts(user);
+      const roleBadge = getRoleLabel(user);
       const userPoints = getUserActivePoints(user);
 
       const navItems = [
@@ -2518,7 +3245,7 @@
         { id: 'rooms', label: t('tab_rooms'), icon: 'door-open' },
         { id: 'videos', label: t('tab_videos'), icon: 'play-circle' },
         { id: 'live', label: t('tab_live'), icon: 'radio' },
-        { id: 'points', label: `${t('tab_points')} (${userPoints})`, icon: 'award' },
+        { id: 'points', label: `marketplace (${userPoints})`, icon: 'award' },
         { id: 'chat', label: t('tab_chat'), icon: 'message-square' },
         { id: 'privacy', label: t('tab_privacy'), icon: 'shield-alert' },
         { id: 'profile', label: t('tab_profile'), icon: 'user-circle' }
@@ -2528,7 +3255,7 @@
         navItems.push({ id: 'admin', label: t('tab_admin'), icon: 'shield-check' });
       }
 
-      const myRooms = appState.data.rooms.filter(r => isAdmin || r.id === INITIAL_ROOM_ID || user.roomIds.includes(r.id));
+      const myRooms = appState.data.rooms.filter(r => isAdmin || isAmb || r.id === INITIAL_ROOM_ID || user.roomIds.includes(r.id));
       const waUrl = getVioWhatsAppUrl(user);
 
       return `
@@ -2541,7 +3268,7 @@
                   CÍRCULO DE EXCELÊNCIA
                 </span>
                 <span class="block text-[10px] tracking-[0.18em] uppercase text-nude/80 mt-1 truncate">
-                  ${isAdmin ? t('auth_admin_area') : t('auth_member_area')}
+                  ${isAdmin ? t('auth_admin_area') : (isAmb ? t('auth_ambassador_area') : t('auth_member_area'))}
                 </span>
               </div>
             </div>
@@ -2550,7 +3277,7 @@
               ${renderLocaleSelector(true)}
               <div class="hidden sm:block text-right">
                 <p class="text-xs font-bold text-perola whitespace-nowrap">${escapeHtml(user.name)}</p>
-                <p class="text-[11px] text-champanhe-light whitespace-nowrap">${userPoints} pts (${userPoints * EURO_PER_POINT} €) • ${isAdmin ? 'ADM' : 'Membro'}</p>
+                <p class="text-[11px] text-champanhe-light whitespace-nowrap">${userPoints} pts (${userPoints * EURO_PER_POINT} €) • ${escapeHtml(roleBadge)}</p>
               </div>
               <button type="button" onclick="logoutUser()" class="shrink-0 whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold border border-champanhe/60 bg-bordo/70 text-champanhe-light hover:bg-champanhe hover:text-ameixa transition-colors">
                 ${t('btn_logout')}
@@ -2583,7 +3310,7 @@
               ${appState.activeTab === 'dashboard' ? `
                 <div class="gold-arc-bg text-perola rounded-3xl p-7 sm:p-9 border border-champanhe/35 shadow-luxury flex flex-col md:flex-row md:items-center justify-between gap-6">
                   <div>
-                    <p class="text-xs uppercase tracking-widest text-champanhe font-bold mb-1">Comunidade Privada</p>
+                    <p class="text-xs uppercase tracking-widest text-champanhe font-bold mb-1">Comunidade Privada • ${escapeHtml(roleBadge)}</p>
                     <h1 class="font-editorial text-3xl sm:text-4xl font-semibold">Bem-vinda, ${escapeHtml(user.name)}!</h1>
                     <p class="text-sm text-nude/85 mt-2">${escapeHtml(user.specialty)} • Saldo ativo: <strong>${userPoints} pontos (${userPoints * EURO_PER_POINT} € em crédito)</strong></p>
                   </div>
@@ -2620,7 +3347,7 @@
                 <div class="space-y-6">
                   <div class="flex flex-wrap gap-2">
                     ${appState.data.rooms.map(r => {
-                      const unlocked = isAdmin || r.id === INITIAL_ROOM_ID || user.roomIds.includes(r.id);
+                      const unlocked = isAdmin || isAmb || r.id === INITIAL_ROOM_ID || user.roomIds.includes(r.id);
                       return `
                         <button
                           onclick="appState.selectedRoomId = '${r.id}'; render();"
@@ -2633,7 +3360,7 @@
 
                   ${(() => {
                     const room = appState.data.rooms.find(r => r.id === appState.selectedRoomId) || appState.data.rooms[0];
-                    const unlocked = isAdmin || room.id === INITIAL_ROOM_ID || user.roomIds.includes(room.id);
+                    const unlocked = isAdmin || isAmb || room.id === INITIAL_ROOM_ID || user.roomIds.includes(room.id);
                     if (!unlocked) {
                       return `
                         <div class="bg-white rounded-3xl p-8 border border-nude-dark shadow-luxury space-y-4">
@@ -2646,7 +3373,8 @@
                         </div>
                       `;
                     }
-                    const isMember = user.roomIds.includes(room.id) || room.id === INITIAL_ROOM_ID;
+                    const isMember = user.roomIds.includes(room.id) || room.id === INITIAL_ROOM_ID || isAmb || isAdmin;
+                    const roomVideos = appState.data.videos.filter(v => v.roomId === room.id || v.roomId === 'all');
                     return `
                       <div class="bg-white rounded-3xl p-7 border border-nude-dark shadow-luxury space-y-6">
                         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-nude pb-5">
@@ -2665,22 +3393,77 @@
                           </div>
                         </div>
 
+                        ${canRoomsOrAct ? `
+                          <div class="grid lg:grid-cols-2 gap-4">
+                            <form onsubmit="handleAdminAddRoom(event)" class="bg-perola rounded-2xl p-5 border border-nude-dark space-y-3">
+                              <h3 class="font-editorial text-xl text-bordo font-semibold">Criar Nova Sala de Atividade</h3>
+                              <input type="text" name="name" required placeholder="Nome da Sala" class="w-full px-3.5 py-2 rounded-xl bg-white border border-nude-dark text-xs" />
+                              <div class="grid grid-cols-2 gap-2">
+                                <input type="text" name="tag" placeholder="Tag (Ex.: Embaixadora)" class="w-full px-3.5 py-2 rounded-xl bg-white border border-nude-dark text-xs" />
+                                <input type="text" name="schedule" placeholder="Horário (Ex.: Quartas • 18h)" class="w-full px-3.5 py-2 rounded-xl bg-white border border-nude-dark text-xs" />
+                              </div>
+                              <input type="text" name="subtitle" required placeholder="Propósito da sala" class="w-full px-3.5 py-2 rounded-xl bg-white border border-nude-dark text-xs" />
+                              <button type="submit" class="bg-bordo text-perola hover:bg-bordo-light w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">Criar Sala</button>
+                            </form>
+
+                            <form onsubmit="handleAdminAddActivity(event)" class="bg-perola rounded-2xl p-5 border border-nude-dark space-y-3">
+                              <h3 class="font-editorial text-xl text-bordo font-semibold">Publicar Atividade na Sala</h3>
+                              <select name="roomId" class="w-full px-3.5 py-2 rounded-xl bg-white border border-nude-dark text-xs">
+                                ${appState.data.rooms.map(r => `<option value="${r.id}" ${r.id === room.id ? 'selected' : ''}>${escapeHtml(r.name)}</option>`).join('')}
+                              </select>
+                              <input type="text" name="title" required placeholder="Título da atividade" class="w-full px-3.5 py-2 rounded-xl bg-white border border-nude-dark text-xs" />
+                              ${renderDateAndTimeInputs({ groupKey: 'room-act-' + room.id, dateName: 'date', timeName: 'time', datePlaceholder: 'Data (clique p/ calendário)', timePlaceholder: 'Horário' })}
+                              <input type="text" name="description" placeholder="Descrição da atividade" class="w-full px-3.5 py-2 rounded-xl bg-white border border-nude-dark text-xs" />
+                              <label class="block text-[11px] font-semibold text-ameixa/75">Material PDF opcional (até 4 MB):
+                                <input type="file" name="pdfFile" accept="application/pdf,.pdf" class="mt-1 block w-full text-xs text-ameixa file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-nude file:text-bordo" />
+                              </label>
+                              <button type="submit" class="gold-btn w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">Publicar Atividade</button>
+                            </form>
+                          </div>
+                        ` : ''}
+
                         <div class="grid md:grid-cols-2 gap-4">
                           ${room.activities.length ? room.activities.map(act => {
                             const confirmed = act.participantsConfirmed.includes(user.id);
+                            const isEditingAct = phase2UiState.editingActivity && phase2UiState.editingActivity.roomId === room.id && phase2UiState.editingActivity.activityId === act.id;
+                            if (isEditingAct && canRoomsOrAct) {
+                              return `
+                                <form onsubmit="handleUpdateActivity(event, '${room.id}', '${act.id}')" class="bg-white rounded-2xl p-5 border border-champanhe space-y-2.5 shadow-luxury">
+                                  <p class="text-xs font-bold uppercase text-bordo">Editar Atividade</p>
+                                  <input type="text" name="title" value="${escapeHtml(act.title)}" required class="w-full px-3 py-2 rounded-xl bg-perola border border-nude-dark text-xs" />
+                                  ${renderDateAndTimeInputs({ groupKey: 'edit-act-' + act.id, dateName: 'date', timeName: 'time', dateValue: act.date, timeValue: act.time || '' })}
+                                  <input type="text" name="description" value="${escapeHtml(act.description)}" class="w-full px-3 py-2 rounded-xl bg-perola border border-nude-dark text-xs" />
+                                  <label class="block text-[11px] text-ameixa/75">Novo PDF (opcional):
+                                    <input type="file" name="pdfFile" accept="application/pdf,.pdf" class="mt-1 block w-full text-xs" />
+                                  </label>
+                                  <div class="flex gap-2 pt-1">
+                                    <button type="submit" class="gold-btn px-4 py-2 rounded-xl text-xs font-bold">Guardar</button>
+                                    <button type="button" onclick="cancelEditActivity()" class="px-4 py-2 rounded-xl text-xs font-bold border border-nude-dark text-ameixa">Cancelar</button>
+                                  </div>
+                                </form>
+                              `;
+                            }
                             return `
                               <div class="bg-perola rounded-2xl p-5 border border-nude-dark space-y-3">
                                 <div class="flex items-center justify-between gap-2">
-                                  <span class="text-xs font-bold text-champanhe-dark uppercase tracking-wider">${escapeHtml(act.date)}</span>
+                                  <span class="text-xs font-bold text-champanhe-dark uppercase tracking-wider">${escapeHtml(act.date)}${act.time ? ' • ' + escapeHtml(act.time) : ''}</span>
                                   <span class="text-xs text-ameixa/65">${act.participantsConfirmed.length} confirmada(s)</span>
                                 </div>
                                 <h3 class="font-editorial text-xl text-bordo font-semibold">${escapeHtml(act.title)}</h3>
                                 <p class="text-xs sm:text-sm text-ameixa/80">${escapeHtml(act.description)}</p>
+                                ${act.pdfDoc && act.pdfDoc.dataUrl ? `
+                                  <button type="button" onclick="triggerPdfDownload(appState.data.rooms.find(r=>r.id==='${room.id}')?.activities.find(a=>a.id==='${act.id}')?.pdfDoc, '${escapeHtml(act.title)}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border border-bordo text-bordo hover:bg-bordo hover:text-perola transition-colors inline-flex items-center gap-1.5">
+                                    <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Descarregar PDF (${escapeHtml(act.pdfDoc.name || 'material.pdf')})
+                                  </button>
+                                ` : ''}
                                 <div class="flex flex-wrap items-center gap-2">
                                   <button onclick="toggleActivityConfirmation('${room.id}', '${act.id}')" class="px-4 py-2 rounded-xl text-xs font-bold ${confirmed ? 'bg-bordo text-perola' : 'gold-btn'}">
                                     ${confirmed ? '✓ Presença Confirmada' : 'Confirmar Participação'}
                                   </button>
-                                  ${isAdmin ? `
+                                  ${canRoomsOrAct ? `
+                                    <button onclick="openEditActivity('${room.id}', '${act.id}')" class="px-3 py-2 rounded-xl text-xs font-bold border border-bordo text-bordo hover:bg-nude">
+                                      Editar
+                                    </button>
                                     <button onclick="handleAdminDeleteActivity('${room.id}', '${act.id}')" class="px-3 py-2 rounded-xl text-xs font-bold bg-red-900 text-white hover:bg-red-800">
                                       Retirar Atividade
                                     </button>
@@ -2690,6 +3473,30 @@
                             `;
                           }).join('') : `<p class="text-sm text-ameixa/65 col-span-2">Nenhuma atividade cadastrada nesta sala no momento.</p>`}
                         </div>
+
+                        <div class="pt-5 border-t border-nude space-y-3">
+                          <div class="flex items-center justify-between gap-2">
+                            <h3 class="font-editorial text-2xl text-bordo font-semibold">Vídeos da Sala (${roomVideos.length})</h3>
+                            <button type="button" onclick="appState.videoFilterRoomId = '${room.id}'; setActiveTab('videos');" class="text-xs font-bold text-bordo hover:underline">
+                              Ver na aba de Vídeos →
+                            </button>
+                          </div>
+                          ${roomVideos.length ? `
+                            <div class="grid md:grid-cols-2 gap-4">
+                              ${roomVideos.map(rv => `
+                                <div class="bg-perola rounded-2xl p-4 border border-nude-dark flex items-center justify-between gap-3">
+                                  <div class="min-w-0">
+                                    <span class="text-[11px] font-bold uppercase text-champanhe-dark">${escapeHtml(rv.category)} • ${escapeHtml(rv.duration)}</span>
+                                    <p class="font-editorial text-lg text-bordo font-semibold truncate">${escapeHtml(rv.title)}</p>
+                                  </div>
+                                  <button type="button" onclick="appState.selectedVideoId = '${rv.id}'; appState.videoFilterRoomId = 'all'; setActiveTab('videos');" class="gold-btn px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">
+                                    Assistir
+                                  </button>
+                                </div>
+                              `).join('')}
+                            </div>
+                          ` : `<p class="text-xs text-ameixa/65">Nenhum vídeo publicado especificamente para esta sala no momento.</p>`}
+                        </div>
                       </div>
                     `;
                   })()}
@@ -2697,62 +3504,138 @@
               ` : ''}
 
               ${appState.activeTab === 'videos' ? `
-                <div class="grid lg:grid-cols-12 gap-7">
-                  <div class="lg:col-span-8 space-y-4">
-                    ${(() => {
-                      const vid = appState.data.videos.find(v => v.id === appState.selectedVideoId) || appState.data.videos[0];
-                      if (!vid) {
-                        return `<div class="bg-white rounded-3xl p-8 border border-nude-dark shadow-luxury text-sm text-ameixa/75">Nenhum vídeo publicado na biblioteca ainda. As ADMs podem adicionar novos vídeos no Painel ADM.</div>`;
-                      }
-                      const done = user.completedVideos.includes(vid.id);
-                      return `
-                        ${renderVideoPlayer(vid.videoUrl, vid.title)}
-                        <div class="bg-white rounded-2xl p-6 border border-nude-dark shadow-luxury space-y-3">
-                          <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="px-3 py-1 rounded-full bg-nude text-bordo text-xs font-semibold">${escapeHtml(vid.category)}</span>
-                            <div class="flex items-center gap-2">
-                              <button onclick="toggleVideoCompleted('${vid.id}')" class="px-4 py-1.5 rounded-full text-xs font-bold ${done ? 'bg-bordo text-perola' : 'gold-btn'}">
-                                ${done ? '✓ Concluído' : 'Marcar como Concluído'}
-                              </button>
-                              ${isAdmin ? `
-                                <button onclick="handleAdminDeleteVideo('${vid.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-red-900 text-white hover:bg-red-800">
-                                  Retirar Vídeo
-                                </button>
-                              ` : ''}
-                            </div>
-                          </div>
-                          <h2 class="font-editorial text-2xl sm:text-3xl text-bordo font-semibold">${escapeHtml(vid.title)}</h2>
-                          <p class="text-xs text-ameixa/65">Mentoria: <strong>${escapeHtml(vid.mentor)}</strong> • Duração: ${escapeHtml(vid.duration)}</p>
-                          <p class="text-sm text-ameixa/85 leading-relaxed">${escapeHtml(vid.description)}</p>
-                          <p class="text-[11px] text-bordo font-semibold pt-2 border-t border-nude">
-                            Cópia não autorizada deste vídeo está sujeita a coima nos termos da lei vigente.
-                          </p>
-                        </div>
-                      `;
-                    })()}
+                <div class="space-y-6">
+                  ${canLiveOrVideo ? `
+                    <form onsubmit="handleAdminAddVideo(event)" class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
+                      <h3 class="font-editorial text-2xl text-bordo font-semibold">Publicar Vídeo Gravado na Sala</h3>
+                      <div class="grid sm:grid-cols-3 gap-3">
+                        <input type="text" name="title" required placeholder="Título do vídeo" class="px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                        <input type="text" name="category" required placeholder="Categoria" class="px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                        <select name="roomId" class="px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm font-semibold text-bordo">
+                          <option value="all">Todas as Salas</option>
+                          ${appState.data.rooms.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('')}
+                        </select>
+                      </div>
+                      <div class="grid sm:grid-cols-3 gap-3">
+                        <input type="text" name="mentor" placeholder="Autora / Mentora" class="px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                        <input type="text" name="duration" placeholder="Duração (Ex.: 25:00)" class="px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                        ${renderDateAndTimeInputs({ groupKey: 'vid-sched', dateName: 'scheduledDate', timeName: 'time', datePlaceholder: 'Data (clique p/ calendário)', timePlaceholder: 'Horário' })}
+                      </div>
+                      <input type="url" name="videoUrl" required placeholder="Link direto (YouTube, Vimeo ou .mp4)" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                      <input type="text" name="description" placeholder="Descrição do vídeo" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                      <button type="submit" class="gold-btn px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider">Publicar Vídeo Gravado</button>
+                    </form>
+                  ` : ''}
+
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="appState.videoFilterRoomId = 'all'; render();" class="px-3.5 py-1.5 rounded-full text-xs font-bold ${appState.videoFilterRoomId === 'all' ? 'bg-bordo text-perola' : 'bg-white text-ameixa border border-nude-dark'}">
+                      Todas as Salas
+                    </button>
+                    ${appState.data.rooms.map(r => `
+                      <button type="button" onclick="appState.videoFilterRoomId = '${r.id}'; render();" class="px-3.5 py-1.5 rounded-full text-xs font-bold ${appState.videoFilterRoomId === r.id ? 'bg-bordo text-perola' : 'bg-white text-ameixa border border-nude-dark'}">
+                        ${escapeHtml(r.name)}
+                      </button>
+                    `).join('')}
                   </div>
 
-                  <div class="lg:col-span-4 space-y-3">
-                    <h3 class="font-editorial text-2xl text-bordo font-semibold">Biblioteca de Vídeos</h3>
-                    ${appState.data.videos.length ? appState.data.videos.map(v => `
-                      <div class="p-4 rounded-2xl border transition-all ${appState.selectedVideoId === v.id ? 'bg-bordo text-perola border-bordo shadow-luxury' : 'bg-white text-ameixa border-nude-dark hover:border-bordo'}">
-                        <button onclick="appState.selectedVideoId = '${v.id}'; render();" class="w-full text-left">
-                          <span class="block text-[11px] uppercase tracking-wider opacity-75">${escapeHtml(v.category)} • ${escapeHtml(v.duration)}</span>
-                          <span class="block font-editorial text-lg font-semibold mt-0.5">${escapeHtml(v.title)}</span>
-                        </button>
-                        ${isAdmin ? `
-                          <button onclick="handleAdminDeleteVideo('${v.id}')" class="mt-2 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-900 text-white hover:bg-red-800">
-                            Retirar Vídeo
-                          </button>
-                        ` : ''}
+                  ${(() => {
+                    const filteredVideos = appState.videoFilterRoomId === 'all'
+                      ? appState.data.videos
+                      : appState.data.videos.filter(v => v.roomId === appState.videoFilterRoomId || v.roomId === 'all');
+                    const vid = filteredVideos.find(v => v.id === appState.selectedVideoId) || filteredVideos[0];
+                    return `
+                      <div class="grid lg:grid-cols-12 gap-7">
+                        <div class="lg:col-span-8 space-y-4">
+                          ${(() => {
+                            if (!vid) {
+                              return `<div class="bg-white rounded-3xl p-8 border border-nude-dark shadow-luxury text-sm text-ameixa/75">Nenhum vídeo publicado para esta seleção ainda.</div>`;
+                            }
+                            const done = user.completedVideos.includes(vid.id);
+                            const vRoom = appState.data.rooms.find(r => r.id === vid.roomId);
+                            const vRoomLabel = vid.roomName || (vid.roomId === 'all' ? 'Todas as Salas' : (vRoom ? vRoom.name : 'Sala'));
+                            return `
+                              ${renderVideoPlayer(vid.videoUrl, vid.title)}
+                              <div class="bg-white rounded-2xl p-6 border border-nude-dark shadow-luxury space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                  <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-3 py-1 rounded-full bg-nude text-bordo text-xs font-semibold">${escapeHtml(vid.category)}</span>
+                                    <span class="px-3 py-1 rounded-full bg-champanhe/25 text-bordo text-xs font-bold">Sala: ${escapeHtml(vRoomLabel)}</span>
+                                  </div>
+                                  <div class="flex items-center gap-2">
+                                    <button onclick="toggleVideoCompleted('${vid.id}')" class="px-4 py-1.5 rounded-full text-xs font-bold ${done ? 'bg-bordo text-perola' : 'gold-btn'}">
+                                      ${done ? '✓ Concluído' : 'Marcar como Concluído'}
+                                    </button>
+                                    ${canLiveOrVideo ? `
+                                      <button onclick="handleAdminDeleteVideo('${vid.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-red-900 text-white hover:bg-red-800">
+                                        Retirar Vídeo
+                                      </button>
+                                    ` : ''}
+                                  </div>
+                                </div>
+                                <h2 class="font-editorial text-2xl sm:text-3xl text-bordo font-semibold">${escapeHtml(vid.title)}</h2>
+                                <p class="text-xs text-ameixa/65">Mentoria: <strong>${escapeHtml(vid.mentor)}</strong> • Duração: ${escapeHtml(vid.duration)}${vid.scheduledDate ? ' • Data: ' + escapeHtml(vid.scheduledDate) : ''}${vid.scheduledTime ? ' • ' + escapeHtml(vid.scheduledTime) : ''}</p>
+                                <p class="text-sm text-ameixa/85 leading-relaxed">${escapeHtml(vid.description)}</p>
+                                <p class="text-[11px] text-bordo font-semibold pt-2 border-t border-nude">
+                                  Cópia não autorizada deste vídeo está sujeita a coima nos termos da lei vigente.
+                                </p>
+                              </div>
+                            `;
+                          })()}
+                        </div>
+
+                        <div class="lg:col-span-4 space-y-3">
+                          <h3 class="font-editorial text-2xl text-bordo font-semibold">Biblioteca de Vídeos</h3>
+                          ${filteredVideos.length ? filteredVideos.map(v => {
+                            const vRoom = appState.data.rooms.find(r => r.id === v.roomId);
+                            const vRoomLabel = v.roomName || (v.roomId === 'all' ? 'Todas as Salas' : (vRoom ? vRoom.name : 'Sala'));
+                            return `
+                              <div class="p-4 rounded-2xl border transition-all ${vid && vid.id === v.id ? 'bg-bordo text-perola border-bordo shadow-luxury' : 'bg-white text-ameixa border-nude-dark hover:border-bordo'}">
+                                <button onclick="appState.selectedVideoId = '${v.id}'; render();" class="w-full text-left">
+                                  <span class="block text-[11px] uppercase tracking-wider opacity-75">${escapeHtml(v.category)} • ${escapeHtml(vRoomLabel)}</span>
+                                  <span class="block font-editorial text-lg font-semibold mt-0.5">${escapeHtml(v.title)}</span>
+                                </button>
+                                ${canLiveOrVideo ? `
+                                  <button onclick="handleAdminDeleteVideo('${v.id}')" class="mt-2 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-900 text-white hover:bg-red-800">
+                                    Retirar Vídeo
+                                  </button>
+                                ` : ''}
+                              </div>
+                            `;
+                          }).join('') : `<p class="text-xs text-ameixa/65">Sem vídeos no momento.</p>`}
+                        </div>
                       </div>
-                    `).join('') : `<p class="text-xs text-ameixa/65">Sem vídeos no momento.</p>`}
-                  </div>
+                    `;
+                  })()}
                 </div>
               ` : ''}
 
               ${appState.activeTab === 'live' ? `
                 <div class="space-y-6">
+                  ${canLiveOrVideo ? `
+                    <form onsubmit="handleAdminAddLiveSession(event)" class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
+                      <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-editorial text-2xl text-bordo font-semibold">Criar / Publicar Vídeo ou Reunião ao Vivo</h3>
+                        <span class="px-3 py-1 rounded-full bg-nude text-bordo text-xs font-bold">${escapeHtml(roleBadge)}</span>
+                      </div>
+                      <div class="grid sm:grid-cols-3 gap-3">
+                        <input type="text" name="title" required placeholder="Título da live ou reunião" class="px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                        <select name="type" class="px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm">
+                          <option value="Vídeo ao Vivo">Vídeo ao Vivo</option>
+                          <option value="Reunião ao Vivo">Reunião ao Vivo</option>
+                        </select>
+                        ${renderDateAndTimeInputs({ groupKey: 'live-sched', dateName: 'scheduledAt', timeName: 'time', datePlaceholder: 'Data (clique p/ calendário)', timePlaceholder: 'Horário', combineIntoSingle: true })}
+                      </div>
+                      <div class="grid sm:grid-cols-2 gap-3">
+                        <input type="text" name="host" value="${escapeHtml(user.name)}" placeholder="Apresentadora / Anfitriã" class="px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                        <input type="url" name="streamUrl" placeholder="Link direto da live (YouTube, Meet, Zoom, etc.)" class="px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                      </div>
+                      <input type="text" name="notes" placeholder="Observações ou link direto de apoio" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                      <button type="submit" class="gold-btn px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
+                        Criar / Publicar ao Vivo Agora
+                      </button>
+                    </form>
+                  ` : ''}
+
                   <div class="bg-white rounded-3xl p-7 border border-nude-dark shadow-luxury space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-nude pb-4">
                       <div>
@@ -2775,9 +3658,9 @@
                           ${live.streamUrl ? `
                             <div class="pt-2">${renderVideoPlayer(live.streamUrl, live.title)}</div>
                           ` : `
-                            <p class="text-xs text-ameixa/65 italic">Link de transmissão/reunião ao vivo será disponibilizado ou atualizado pela ADM.</p>
+                            <p class="text-xs text-ameixa/65 italic">Link de transmissão/reunião ao vivo será disponibilizado ou atualizado pela ADM ou Embaixadora.</p>
                           `}
-                          ${isAdmin ? `
+                          ${canLiveOrVideo ? `
                             <button onclick="handleAdminDeleteLiveSession('${live.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-900 text-white hover:bg-red-800">
                               Retirar ao Vivo
                             </button>
@@ -2814,26 +3697,91 @@
                     </div>
                   </div>
 
-                  <div class="grid md:grid-cols-3 gap-5">
-                    ${appState.data.storeItems.map(item => `
-                      <div class="bg-white rounded-2xl p-6 border border-nude-dark shadow-luxury flex flex-col justify-between gap-4">
-                        <div>
-                          <span class="px-3 py-1 rounded-full bg-nude text-bordo text-xs font-bold">${escapeHtml(item.category)}</span>
-                          <h3 class="font-editorial text-2xl text-bordo font-semibold mt-2">${escapeHtml(item.title)}</h3>
-                          <p class="text-xs sm:text-sm text-ameixa/75 mt-1">${escapeHtml(item.description)}</p>
-                        </div>
-                        <div class="pt-3 border-t border-nude space-y-2">
-                          <div class="flex items-center justify-between text-xs font-bold text-bordo">
-                            <span>Valor: ${item.priceEur} €</span>
-                            <span>Custo: ${item.pointsCost} pts</span>
-                          </div>
-                          <button onclick="handleRedeemStoreItem('${item.id}')" class="gold-btn w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
-                            ${item.allowPartialAbatement ? 'Usar Pontos para Abater Mentoria' : 'Resgatar com Pontos'}
-                          </button>
-                          ${renderAdminDeleteStoreItemButton(item.id)}
-                        </div>
+                  ${canProducts ? `
+                    <form onsubmit="handleAdminAddStoreItem(event)" class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury space-y-4">
+                      <h3 class="font-editorial text-2xl text-bordo font-semibold">Anunciar Novo Produto / Infoproduto / Mentoria</h3>
+                      <div class="grid sm:grid-cols-3 gap-3">
+                        <input type="text" name="title" required placeholder="Título do produto" class="px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                        <select name="category" class="px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm">
+                          <option value="Produto">Produto</option>
+                          <option value="Infoproduto">Infoproduto</option>
+                          <option value="Mentoria">Mentoria</option>
+                        </select>
+                        <input type="number" name="priceEur" min="5" value="25" required class="px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
                       </div>
-                    `).join('')}
+                      <div class="grid sm:grid-cols-2 gap-3 items-center">
+                        <span class="text-xs font-bold uppercase text-ameixa">Data & Horário de Lançamento / Agenda:</span>
+                        ${renderDateAndTimeInputs({ groupKey: 'mkt-prod-sched', dateName: 'releaseDate', timeName: 'releaseTime', datePlaceholder: 'Data (clique p/ calendário)', timePlaceholder: 'Horário' })}
+                      </div>
+                      <input type="text" name="description" placeholder="Descrição do produto ou link de acesso" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                      <label class="block text-xs font-semibold text-ameixa/75">PDF anexo opcional (até 4 MB):
+                        <input type="file" name="pdfFile" accept="application/pdf,.pdf" class="mt-1 block w-full text-xs text-ameixa file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-nude file:text-bordo" />
+                      </label>
+                      <button type="submit" class="bg-bordo text-perola hover:bg-bordo-light px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">Anunciar Produto</button>
+                    </form>
+                  ` : ''}
+
+                  <div class="grid md:grid-cols-3 gap-5">
+                    ${appState.data.storeItems.map(item => {
+                      if (phase2UiState.editingStoreItemId === item.id && canProducts) {
+                        return `
+                          <form onsubmit="handleUpdateStoreItem(event, '${item.id}')" class="bg-white rounded-2xl p-6 border border-champanhe shadow-luxury space-y-2.5">
+                            <p class="text-xs font-bold uppercase text-bordo">Editar Item</p>
+                            <input type="text" name="title" value="${escapeHtml(item.title)}" required class="w-full px-3 py-2 rounded-xl bg-perola border border-nude-dark text-xs" />
+                            <select name="category" class="w-full px-3 py-2 rounded-xl bg-perola border border-nude-dark text-xs">
+                              <option value="Produto" ${item.category === 'Produto' ? 'selected' : ''}>Produto</option>
+                              <option value="Infoproduto" ${item.category === 'Infoproduto' ? 'selected' : ''}>Infoproduto</option>
+                              <option value="Mentoria" ${item.category === 'Mentoria' ? 'selected' : ''}>Mentoria</option>
+                            </select>
+                            <input type="number" name="priceEur" min="5" value="${item.priceEur}" required class="w-full px-3 py-2 rounded-xl bg-perola border border-nude-dark text-xs" />
+                            ${renderDateAndTimeInputs({ groupKey: 'edit-prod-' + item.id, dateName: 'releaseDate', timeName: 'releaseTime', dateValue: item.releaseDate || '', timeValue: item.releaseTime || '' })}
+                            <input type="text" name="description" value="${escapeHtml(item.description)}" class="w-full px-3 py-2 rounded-xl bg-perola border border-nude-dark text-xs" />
+                            <label class="block text-[11px] text-ameixa/75">PDF opcional (até 4 MB):
+                              <input type="file" name="pdfFile" accept="application/pdf,.pdf" class="mt-1 block w-full text-xs" />
+                            </label>
+                            <div class="flex gap-2 pt-1">
+                              <button type="submit" class="gold-btn flex-1 py-2 rounded-xl text-xs font-bold">Guardar</button>
+                              <button type="button" onclick="cancelEditStoreItem()" class="px-3 py-2 rounded-xl text-xs font-bold border border-nude-dark text-ameixa">Cancelar</button>
+                            </div>
+                          </form>
+                        `;
+                      }
+                      return `
+                        <div class="bg-white rounded-2xl p-6 border border-nude-dark shadow-luxury flex flex-col justify-between gap-4">
+                          <div>
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="px-3 py-1 rounded-full bg-nude text-bordo text-xs font-bold">${escapeHtml(item.category)}</span>
+                              <button type="button" onclick="shareStoreItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-perola border border-nude-dark text-[11px] font-bold text-bordo hover:bg-nude">
+                                Partilhar
+                              </button>
+                            </div>
+                            <h3 class="font-editorial text-2xl text-bordo font-semibold mt-2">${escapeHtml(item.title)}</h3>
+                            ${item.releaseDate ? `<p class="text-[11px] font-bold text-champanhe-dark mt-1">Agenda: ${escapeHtml(item.releaseDate)}${item.releaseTime ? ' • ' + escapeHtml(item.releaseTime) : ''}</p>` : ''}
+                            <p class="text-xs sm:text-sm text-ameixa/75 mt-1">${escapeHtml(item.description)}</p>
+                            ${item.pdfDoc && item.pdfDoc.dataUrl ? `
+                              <button type="button" onclick="triggerPdfDownload(appState.data.storeItems.find(i=>i.id==='${item.id}')?.pdfDoc, '${escapeHtml(item.title)}')" class="mt-2.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-bordo text-bordo hover:bg-bordo hover:text-perola transition-colors inline-flex items-center gap-1.5">
+                                <i data-lucide="file-down" class="w-3.5 h-3.5"></i> PDF (${escapeHtml(item.pdfDoc.name || 'documento.pdf')})
+                              </button>
+                            ` : ''}
+                          </div>
+                          <div class="pt-3 border-t border-nude space-y-2">
+                            <div class="flex items-center justify-between text-xs font-bold text-bordo">
+                              <span>Valor: ${item.priceEur} €</span>
+                              <span>Custo: ${item.pointsCost} pts</span>
+                            </div>
+                            <button onclick="handleRedeemStoreItem('${item.id}')" class="gold-btn w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                              ${item.allowPartialAbatement ? 'Usar Pontos para Abater Mentoria' : 'Resgatar com Pontos'}
+                            </button>
+                            ${canProducts ? `
+                              <button type="button" onclick="openEditStoreItem('${item.id}')" class="w-full py-2 rounded-xl text-xs font-bold border border-bordo text-bordo hover:bg-nude transition-colors">
+                                Editar Item
+                              </button>
+                            ` : ''}
+                            ${renderAdminDeleteStoreItemButton(item.id)}
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
                   </div>
                 </div>
               ` : ''}
@@ -2860,7 +3808,7 @@
                       return msgs.map(m => `
                         <div class="bg-white rounded-2xl p-4 border border-nude-dark">
                           <div class="flex items-center justify-between text-xs mb-1">
-                            <span class="font-bold text-bordo">${escapeHtml(m.userName)} ${m.userRole === 'admin' ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-nude text-[10px]">ADM</span>' : ''}</span>
+                            <span class="font-bold text-bordo">${escapeHtml(m.userName)} ${m.userRole === 'admin' ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-nude text-[10px]">ADM</span>' : (m.userRole === 'ambassador' ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-champanhe/30 text-[10px]">EMBAIXADORA</span>' : '')}</span>
                             <span class="text-ameixa/55">${escapeHtml(m.time)}</span>
                           </div>
                           <p class="text-sm text-ameixa/85">${escapeHtml(m.text)}</p>
@@ -2886,7 +3834,7 @@
                     </div>
                     <div>
                       <h2 class="font-editorial text-2xl text-bordo font-semibold">${escapeHtml(user.name)}</h2>
-                      <p class="text-xs text-ameixa/70">${escapeHtml(user.email)} • ${escapeHtml(user.specialty)}</p>
+                      <p class="text-xs text-ameixa/70">${escapeHtml(user.email)} • ${escapeHtml(user.specialty)} • <strong>${escapeHtml(roleBadge)}</strong></p>
                     </div>
                   </div>
                   <p class="text-sm text-ameixa/80">${escapeHtml(user.bio)}</p>
@@ -3045,11 +3993,11 @@
                 <div class="space-y-8">
                   <div>
                     <h2 class="font-editorial text-3xl text-bordo font-semibold">Painel Administrativo (ADM)</h2>
-                    <p class="text-xs sm:text-sm text-ameixa/75">Gestão de membros, bloqueio (> 2 meses sem pagar), pontos (${POINTS_PER_SALE} pts/venda • até ${MAX_POINTS_MONTHS} meses), ao vivo, vídeos, salas e tentativas não efetivadas</p>
+                    <p class="text-xs sm:text-sm text-ameixa/75">Acesso restrito à CREARIS e à Paula • Gestão de Embaixadoras (convite: <code class="font-mono text-bordo">${AMBASSADOR_INVITE_CODE}</code>), membros, bloqueio (> 2 meses sem pagar), pontos (${POINTS_PER_SALE} pts/venda • até ${MAX_POINTS_MONTHS} meses), ao vivo, vídeos e salas</p>
                   </div>
 
                   <div class="bg-white rounded-3xl p-6 border border-nude-dark shadow-luxury">
-                    <h3 class="font-editorial text-2xl text-bordo font-semibold mb-4">Usuárias Cadastradas, Pontos & Controle de Pagamento</h3>
+                    <h3 class="font-editorial text-2xl text-bordo font-semibold mb-4">Usuárias Cadastradas, Perfis (ADM / Embaixadora / Membro) & Pagamento</h3>
                     <div class="overflow-x-auto">
                       <table class="w-full text-left border-collapse text-sm">
                         <thead>
@@ -3062,9 +4010,11 @@
                         </thead>
                         <tbody class="divide-y divide-nude">
                           ${appState.data.users.map(u => {
-                            const isTargetAdmin = u.role === 'admin';
+                            const isTargetAdmin = canUserAdmin(u);
+                            const isTargetAmb = isAmbassador(u);
                             const overdue = isOverdueMoreThanTwoMonths(u);
                             const pts = getUserActivePoints(u);
+                            const eligibleForAdm = isAuthorizedAdminIdentity(u.name) || isAuthorizedAdminIdentity(u.email);
                             return `
                               <tr>
                                 <td class="py-3.5 px-3">
@@ -3088,10 +4038,15 @@
                                 </td>
                                 <td class="py-3.5 px-3">
                                   <div class="flex flex-wrap gap-1.5">
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isTargetAdmin ? 'bg-bordo text-perola' : 'bg-nude text-bordo'}">${isTargetAdmin ? 'ADM' : 'MEMBRO'}</span>
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isTargetAdmin ? 'bg-bordo text-perola' : (isTargetAmb ? 'bg-champanhe text-ameixa' : 'bg-nude text-bordo')}">${escapeHtml(getRoleLabel(u))}</span>
                                     ${u.id !== user.id ? `
-                                      <button onclick="toggleUserAdminRole('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-champanhe/60 text-bordo hover:bg-nude">
-                                        ${isTargetAdmin ? 'Remover ADM' : 'Promover a ADM'}
+                                      ${eligibleForAdm ? `
+                                        <button onclick="setUserRoleFromAdmin('${u.id}', '${isTargetAdmin ? 'member' : 'admin'}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-champanhe/60 text-bordo hover:bg-nude">
+                                          ${isTargetAdmin ? 'Remover ADM' : 'Promover a ADM'}
+                                        </button>
+                                      ` : ''}
+                                      <button onclick="setUserRoleFromAdmin('${u.id}', '${isTargetAmb ? 'member' : 'ambassador'}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-champanhe/60 text-bordo hover:bg-nude">
+                                        ${isTargetAmb ? 'Tornar Membro' : 'Definir Embaixadora'}
                                       </button>
                                       <button onclick="handleAdminTogglePaymentOverdue('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-nude-dark text-ameixa hover:bg-nude">
                                         ${overdue ? 'Regularizar Pagto' : 'Marcar +2m Sem Pagar'}
@@ -3157,8 +4112,16 @@
                         </div>
                       </div>
                       <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Calendário & Horário</label>
+                        ${renderDateAndTimeInputs({ groupKey: 'adm-prod-sched', dateName: 'releaseDate', timeName: 'releaseTime', datePlaceholder: 'Data (clique p/ calendário)', timePlaceholder: 'Horário' })}
+                      </div>
+                      <div>
                         <label class="block text-xs font-bold uppercase text-ameixa mb-1">Descrição</label>
                         <input type="text" name="description" placeholder="Detalhes do produto ou mentoria..." class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Material PDF Opcional (até 4 MB)</label>
+                        <input type="file" name="pdfFile" accept="application/pdf,.pdf" class="w-full text-xs text-ameixa file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-nude file:text-bordo" />
                       </div>
                       <button type="submit" class="bg-bordo text-perola hover:bg-bordo-light w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
                         Publicar Item Resgatável
@@ -3182,8 +4145,8 @@
                           </select>
                         </div>
                         <div>
-                          <label class="block text-xs font-bold uppercase text-ameixa mb-1">Data / Horário</label>
-                          <input type="text" name="scheduledAt" placeholder="Ex.: Hoje • 20h00" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                          <label class="block text-xs font-bold uppercase text-ameixa mb-1">Calendário & Horário</label>
+                          ${renderDateAndTimeInputs({ groupKey: 'adm-live-sched', dateName: 'scheduledAt', timeName: 'time', datePlaceholder: 'Data (clique p/ calendário)', timePlaceholder: 'Horário', combineIntoSingle: true })}
                         </div>
                       </div>
                       <div>
@@ -3211,13 +4174,26 @@
                           <input type="text" name="category" required placeholder="Ex.: Escala de Negócios" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
                         </div>
                         <div>
+                          <label class="block text-xs font-bold uppercase text-ameixa mb-1">Sala Destino do Vídeo</label>
+                          <select name="roomId" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm font-semibold text-bordo">
+                            <option value="all">Todas as Salas</option>
+                            ${appState.data.rooms.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('')}
+                          </select>
+                        </div>
+                      </div>
+                      <div class="grid sm:grid-cols-2 gap-3">
+                        <div>
                           <label class="block text-xs font-bold uppercase text-ameixa mb-1">Duração</label>
                           <input type="text" name="duration" placeholder="35:00" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
                         </div>
+                        <div>
+                          <label class="block text-xs font-bold uppercase text-ameixa mb-1">Mentora</label>
+                          <input type="text" name="mentor" placeholder="Nome da mentora" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                        </div>
                       </div>
                       <div>
-                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Mentora</label>
-                        <input type="text" name="mentor" placeholder="Nome da mentora" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Calendário & Horário</label>
+                        ${renderDateAndTimeInputs({ groupKey: 'adm-vid-sched', dateName: 'scheduledDate', timeName: 'time', datePlaceholder: 'Data (clique p/ calendário)', timePlaceholder: 'Horário' })}
                       </div>
                       <div>
                         <label class="block text-xs font-bold uppercase text-ameixa mb-1">Link Direto do Vídeo (YouTube, Vimeo ou .mp4)</label>
@@ -3267,19 +4243,21 @@
                           ${appState.data.rooms.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('')}
                         </select>
                       </div>
-                      <div class="grid sm:grid-cols-2 gap-3">
-                        <div>
-                          <label class="block text-xs font-bold uppercase text-ameixa mb-1">Título da Atividade</label>
-                          <input type="text" name="title" required placeholder="Ex.: Encontro de Networking" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
-                        </div>
-                        <div>
-                          <label class="block text-xs font-bold uppercase text-ameixa mb-1">Data / Horário</label>
-                          <input type="text" name="date" placeholder="Ex.: Quinta, 19h00" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
-                        </div>
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Título da Atividade</label>
+                        <input type="text" name="title" required placeholder="Ex.: Encontro de Networking" class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Calendário & Horário</label>
+                        ${renderDateAndTimeInputs({ groupKey: 'adm-act-sched', dateName: 'date', timeName: 'time', datePlaceholder: 'Data (clique p/ calendário)', timePlaceholder: 'Horário' })}
                       </div>
                       <div>
                         <label class="block text-xs font-bold uppercase text-ameixa mb-1">Descrição</label>
                         <input type="text" name="description" placeholder="Detalhes da atividade..." class="w-full px-3.5 py-2.5 rounded-xl bg-perola border border-nude-dark text-sm" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold uppercase text-ameixa mb-1">Material PDF Opcional (até 4 MB)</label>
+                        <input type="file" name="pdfFile" accept="application/pdf,.pdf" class="w-full text-xs text-ameixa file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-nude file:text-bordo" />
                       </div>
                       <button type="submit" class="gold-btn w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
                         Adicionar Atividade
@@ -3347,33 +4325,195 @@
         </div>
       `;
     }
+  </script>
 
+  <div id="app"></div>
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[150] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
     function render() {
       const root = document.getElementById('app');
       if (!root) return;
 
-      if (appState.view === 'landing') {
-        root.innerHTML = renderLandingPage();
-      } else if (appState.view === 'auth') {
-        root.innerHTML = renderAuthPage();
-      } else if (appState.view === 'success') {
-        root.innerHTML = renderSuccessPage();
-      } else if (appState.view === 'privacy') {
-        root.innerHTML = renderPrivacyPage();
-      } else {
-        root.innerHTML = renderPortalApp();
-      }
+      try {
+        if (appState.view === 'landing') {
+          root.innerHTML = renderLandingPage();
+        } else if (appState.view === 'auth') {
+          root.innerHTML = renderAuthPage();
+        } else if (appState.view === 'success') {
+          root.innerHTML = renderSuccessPage();
+        } else if (appState.view === 'privacy') {
+          root.innerHTML = renderPrivacyPage();
+        } else {
+          root.innerHTML = renderPortalApp();
+        }
 
-      if (window.lucide) {
-        lucide.createIcons();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (err) {
+        console.error('Erro ao renderizar aplicação:', err);
+        root.innerHTML = `
+          <div style="padding:24px;font-family:sans-serif;">
+            <h2>Falha ao renderizar a interface</h2>
+            <p>${escapeHtml(err && err.message ? err.message : String(err))}</p>
+          </div>
+        `;
       }
     }
 
+    restoreSessionUser();
     applyQueryNavigation();
-    try { document.documentElement.setAttribute('lang', (appState && appState.locale) || detectDeviceLocale()); } catch (e) {}
+    try {
+      document.documentElement.setAttribute('lang', (appState && appState.locale) || detectDeviceLocale());
+    } catch (e) {}
+
     render();
-    pullSharedStateFromServer({ forceRender: true });
-    startSharedStatePolling();
+
+    if (window.location.protocol !== 'file:') {
+      pullSharedStateFromServer({ forceRender: false }).catch(() => {});
+      startSharedStatePolling();
+    } else {
+      console.warn('Executando via file://: sincronização remota pausada para evitar bloqueio de origem (null). Use um servidor HTTP local para testar a API.');
+    }
+  </script>
+
+  <script>
+    // --- FASE 2: EMBAIXADORAS, PDFs, EDIÇÃO, PARTILHA & VÍDEOS POR SALA ---
+    let phase2UiState = {
+      editingStoreItemId: null,
+      editingActivity: null
+    };
+
+    function readPdfFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+        if (!isPdf) {
+          return reject(new Error('Selecione um ficheiro no formato PDF (.pdf).'));
+        }
+        if (file.size > 4 * 1024 * 1024) {
+          return reject(new Error('O PDF deve ter no máximo 4 MB para sincronização rápida.'));
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve({
+          name: file.name,
+          dataUrl: String(reader.result || ''),
+          sizeKb: Math.max(1, Math.round(file.size / 1024))
+        });
+        reader.onerror = () => reject(new Error('Falha ao ler o ficheiro PDF.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function triggerPdfDownload(pdfObj, fallbackTitle = 'documento') {
+      if (!pdfObj || !pdfObj.dataUrl) {
+        showToast('Nenhum PDF anexado a este item.', 'error');
+        return;
+      }
+      const link = document.createElement('a');
+      link.href = pdfObj.dataUrl;
+      const baseName = (pdfObj.name || fallbackTitle).replace(/\.pdf$/i, '') + '.pdf';
+      link.download = baseName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showToast(`A descarregar PDF: ${baseName}`);
+    }
+
+    function shareStoreItem(itemId) {
+      const item = appState.data.storeItems.find(i => i.id === itemId);
+      if (!item) return;
+      const shareText = `${item.title} (${item.category}) — ${item.priceEur} € / ${item.pointsCost} pts no Círculo de Excelência (cada venda no VIO = ${POINTS_PER_SALE} pts por até ${MAX_POINTS_MONTHS} meses).`;
+      if (navigator.share) {
+        navigator.share({ title: item.title, text: shareText, url: window.location.href }).catch(() => {
+          copyTextToClipboard(shareText, 'Detalhes do produto copiados para partilhar!');
+        });
+      } else {
+        copyTextToClipboard(shareText, 'Detalhes do produto copiados para partilhar!');
+      }
+    }
+
+    function openEditStoreItem(itemId) {
+      phase2UiState.editingStoreItemId = itemId;
+      render();
+    }
+
+    function cancelEditStoreItem() {
+      phase2UiState.editingStoreItemId = null;
+      render();
+    }
+
+    async function handleUpdateStoreItem(e, itemId) {
+      e.preventDefault();
+      if (!canAnnounceProducts(appState.currentUser)) return;
+      const item = appState.data.storeItems.find(i => i.id === itemId);
+      if (!item) return;
+      const form = e.target;
+      item.title = form.title.value.trim() || item.title;
+      item.category = form.category.value || item.category;
+      item.priceEur = Math.max(5, Number(form.priceEur.value) || item.priceEur);
+      item.pointsCost = item.priceEur;
+      item.allowPartialAbatement = item.category === 'Mentoria';
+      if (form.releaseDate) item.releaseDate = form.releaseDate.value.trim();
+      if (form.releaseTime) item.releaseTime = form.releaseTime.value.trim();
+      item.description = form.description.value.trim();
+
+      const pdfInput = form.pdfFile;
+      if (pdfInput && pdfInput.files && pdfInput.files[0]) {
+        try {
+          item.pdfDoc = await readPdfFileAsDataUrl(pdfInput.files[0]);
+        } catch (err) {
+          showToast(err.message, 'error');
+          return;
+        }
+      }
+
+      phase2UiState.editingStoreItemId = null;
+      saveState();
+      showToast(`"${item.title}" atualizado com sucesso!`);
+      render();
+    }
+
+    function openEditActivity(roomId, activityId) {
+      phase2UiState.editingActivity = { roomId, activityId };
+      render();
+    }
+
+    function cancelEditActivity() {
+      phase2UiState.editingActivity = null;
+      render();
+    }
+
+    async function handleUpdateActivity(e, roomId, activityId) {
+      e.preventDefault();
+      if (!canManageRoomsOrActivities(appState.currentUser)) return;
+      const room = appState.data.rooms.find(r => r.id === roomId);
+      if (!room) return;
+      const act = room.activities.find(a => a.id === activityId);
+      if (!act) return;
+
+      const form = e.target;
+      act.title = form.title.value.trim() || act.title;
+      act.date = form.date.value.trim() || act.date;
+      if (form.time) act.time = form.time.value.trim();
+      act.description = form.description.value.trim();
+
+      const pdfInput = form.pdfFile;
+      if (pdfInput && pdfInput.files && pdfInput.files[0]) {
+        try {
+          act.pdfDoc = await readPdfFileAsDataUrl(pdfInput.files[0]);
+        } catch (err) {
+          showToast(err.message, 'error');
+          return;
+        }
+      }
+
+      phase2UiState.editingActivity = null;
+      saveState();
+      showToast(`Atividade "${act.title}" atualizada!`);
+      render();
+    }
   </script>
 </body>
 </html>
